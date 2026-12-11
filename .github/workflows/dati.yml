@@ -1,0 +1,36 @@
+name: Dati dei giochi (tempi e artwork)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 1 * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dati.yml', 'tools/data.mjs']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dati
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scarica tempi di gioco e artwork
+        run: node tools/data.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Salva i dati nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A times art
+          git diff --cached --quiet || (git commit -m "Aggiorna tempi di gioco e artwork" && git pull --rebase && git push)
