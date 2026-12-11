@@ -539,7 +539,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set('state
 
 function newGame(p) {
   return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
-    notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', igdb: '', igdbCover: '', wpCover: '', art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
+    notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', igdb: '', igdbCover: '', wpCover: '', boxart: '', shotsRetro: [], art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
 }
 function setStatus(g, s) {
   g.status = s;
@@ -703,6 +703,53 @@ function highlight(name, variants) {
     for (const ch of w) { acc += ch; cut++; if (fold(acc).length >= hit.length) break; }
     return `<mark>${esc(w.slice(0, cut))}</mark>${esc(w.slice(cut))}`;
   }).join('');
+}
+
+// ---------- Tempi di gioco (HowLongToBeat, raccolta PlayMyData) ----------
+const timesShards = {};
+const tkey = s => fold(s).replace(/^the /, '');
+const tshard = k => (k.slice(0, 2) + '__').slice(0, 2).replace(/[^a-z0-9]/g, '_');
+async function timesFor(names, year) {
+  const keys = [...new Set(names.filter(Boolean).flatMap(n => { const k = tkey(n); return [k, k.replace(/ version$/, ''), k + ' version', k.split(' and ')[0], k.split(' and ')[0] + ' version']; }))].filter(k => k.length > 1);
+  for (const k of keys) {
+    const sk = tshard(k);
+    timesShards[sk] ||= fetch(`times/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const sh = await timesShards[sk], list = Object.hasOwn(sh, k) ? sh[k] : null;
+    if (!list || !list.length) continue;
+    const best = list.slice().sort((a, b) => (year ? Math.abs(a[0] - year) - Math.abs(b[0] - year) : 0) || b[4] - a[4])[0];
+    if (year && best[0] && Math.abs(best[0] - year) > 2) continue;
+    const [, main, extra, comp, count] = best;
+    return { main, extra, comp, count, src: 'hltb' };
+  }
+  return null;
+}
+
+// ---------- Artwork per console (libretro-thumbnails: scatole europee, titolo, gioco) ----------
+const artIdx = {};
+const RETRO_ART = ['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'ds', 'n3ds', 'gc', 'wii', 'wiiu', 'switch', 'ps1', 'ps2', 'ps3', 'psp', 'vita', 'md', 'sms', 'gg', 'dc', 'saturn', 'xbox', 'x360'];
+async function retroArt(platform, names) {
+  if (!RETRO_ART.includes(platform)) return null;
+  artIdx[platform] ||= fetch(`art/${platform}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+  const idx = await artIdx[platform];
+  if (!idx) return null;
+  const keys = [...new Set(names.filter(Boolean).flatMap(n => {
+    const k = tkey(n).replace(/ version$/, '');
+    return [k, k.split(' and ')[0], k.replace(/ (remastered|hd|deluxe|definitive edition|edition)$/, '')];
+  }))];
+  for (const k of keys) {
+    const row = Object.hasOwn(idx.items, k) ? idx.items[k] : null;
+    if (!row) continue;
+    const url = (folder, f) => f ? `https://raw.githubusercontent.com/libretro-thumbnails/${idx.repo}/${idx.branch}/${folder}/${encodeURIComponent(f).replace(/%2F/g, '/')}` : '';
+    return { box: url('Named_Boxarts', row[0]), title: url('Named_Titles', row[1]), snap: url('Named_Snaps', row[2]) };
+  }
+  return null;
+}
+// Completa artwork e tempi di un gioco in libreria (o di un'anteprima)
+async function finishGame(p, i) {
+  const names = [i?.enName, i?.name, p.name, ...(i?.aliases || [])];
+  const a = await retroArt(p.platform, names);
+  if (a) { p.boxart = a.box || p.boxart || ''; p.shotsRetro = [a.title, a.snap].filter(Boolean); }
+  return a;
 }
 
 // ---------- Dati IGDB pre-scaricati (copertine, popolarità, tempi di gioco) ----------
@@ -1040,7 +1087,7 @@ async function loadInfo(ref) {
     const img = enS?.thumbnail?.source || itS?.thumbnail?.source;
     if (img) i.wpCover = bigWiki(img, 600);
     const ig = await igdbData(w.igdb);
-    if (ig) { i.igdbCover = ig.cover; i.ttb = ig.ttb; i.ratings = ig.ratings; }
+    if (ig) { i.igdbCover = ig.cover; i.ttb = ig.ttb ? { ...ig.ttb, src: 'igdb' } : null; i.ratings = ig.ratings; }
   }
   if (S.settings.rawgKey.trim()) {
     try {
@@ -1062,6 +1109,8 @@ async function loadInfo(ref) {
     } catch (e) { if (!i) throw e; }
   }
   if (!i) throw new Error('notfound');
+  const ht = await timesFor([i.enName, i.name, ref.name, ...(i.aliases || [])], +String(i.released).slice(0, 4) || 0);
+  if (ht) i.ttb = ht;
   i.fetched = Date.now();
   infoCache[ck] = i;
   return i;
@@ -1092,6 +1141,7 @@ function coverSrcs(g) {
   if (g.customCover) return [[g.customCover, 1]];
   const out = [];
   if (g.steamId) for (const f of ['library_600x900_2x.jpg', 'library_600x900.jpg']) for (const h of STEAM_HOSTS) out.push([`${h}/${g.steamId}/${f}`, 1]);
+  if (g.boxart) out.splice(g.platform === 'pc' ? out.length : 0, 0, [g.boxart, 1]);
   if (g.igdbCover) out.push([igdbCover(g.igdbCover), 1]);
   if (g.wpCover) out.push([g.wpCover, 1]);
   if (g.art) out.push([rawgImg(g.art, 640), 0]);
@@ -1145,6 +1195,7 @@ function heroSrcs(g, i) {
   if (i?.art) out.push(rawgImg(i.art, 1280));
   if (g.art) out.push(rawgImg(g.art, 1280));
   if (i?.art2) out.push(rawgImg(i.art2, 1280));
+  for (const x of g.shotsRetro || []) out.push(x);
   if (g.wpCover) out.push(g.wpCover);
   if (g.customCover) out.push(g.customCover);
   return out;
@@ -1423,7 +1474,7 @@ function gameFromResult(r, status, platform) {
     art: r.art || '', released: r.released || '', platform });
   setStatus(g, status);
   S.games.push(g); save();
-  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(i => { applyInfo(g, i); if (tab !== 'search' && !cur) render(); }).catch(() => {});
+  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(async i => { applyInfo(g, i); await finishGame(g, i); save(); if (tab !== 'search' && !cur) render(); }).catch(() => {});
   return g;
 }
 
@@ -1462,8 +1513,8 @@ async function fetchDetail() {
     const i = await loadInfo(ref);
     if (cur !== me) return;
     me.info = i; me.err = '';
-    if (g) { applyInfo(g, i); if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); }
-    else if (me.preview) { const pv = me.preview; pv.steamId = pv.steamId || i.steamId; pv.art = i.art || pv.art; pv.rawgId = i.rawgId || pv.rawgId; pv.wd = i.wd || pv.wd; pv.hltbId = i.hltbId || pv.hltbId; pv.wpCover = i.wpCover || pv.wpCover; pv.igdb = i.igdb || pv.igdb; pv.igdbCover = i.igdbCover || pv.igdbCover; if (i.platforms.length) pv.platforms = i.platforms; }
+    if (g) { applyInfo(g, i); if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); await finishGame(g, i); save(); }
+    else if (me.preview) { const pv = me.preview; pv.steamId = pv.steamId || i.steamId; pv.art = i.art || pv.art; pv.rawgId = i.rawgId || pv.rawgId; pv.wd = i.wd || pv.wd; pv.hltbId = i.hltbId || pv.hltbId; pv.wpCover = i.wpCover || pv.wpCover; pv.igdb = i.igdb || pv.igdb; pv.igdbCover = i.igdbCover || pv.igdbCover; if (i.platforms.length) pv.platforms = i.platforms; pv.platform = cur?.pplat || pv.platform || pv.platforms?.[0]; await finishGame(pv, i); }
     if (!me.tint) tintFor(me);
   } catch (e) { if (cur !== me) return; me.err = errText(e); }
   renderDetail();
@@ -1664,8 +1715,8 @@ function hltbHTML(g, p, i) {
       : `<b>${v ? v + ' ore' : '–'}</b>`}</div><div class="hbar"><i data-w="${v ? v / max * 100 : 0}"></i>${g && v && g.hours ? `<em style="left:${Math.min(100, g.hours / max * 100)}%" title="Le tue ore"></em>` : ''}</div></div>`;
   }).join('');
   const any = HLTB_ROWS.some(([k]) => val(k));
-  const src = auto ? `Tempi medi da IGDB (Twitch)${auto.count ? `, calcolati su ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo i valori di HowLongToBeat.' : ''}`
-    : g ? 'Tempi non ancora disponibili per questo gioco: puoi copiarli dalla pagina di HowLongToBeat e restano salvati qui.' : 'Tempi non ancora disponibili per questo gioco.';
+  const src = auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi da IGDB (Twitch)'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
+    : g ? 'Per questo gioco i tempi non sono nella raccolta (succede soprattutto con le uscite dopo il 2023): puoi copiarli da HowLongToBeat e restano salvati qui.' : 'Tempi non disponibili per questo gioco.';
   return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
     ${g && any && g.hours ? `<p class="small" style="margin-top:4px">La linea indica le tue ${Math.round(g.hours)} ore.</p>` : ''}
     ${i?.playtime ? `<p class="small">Media dei giocatori su RAWG: ~${i.playtime} ore.</p>` : ''}
@@ -1733,7 +1784,8 @@ function renderDetail(fx = {}) {
       <div class="facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
     if (i.description) h += `<div class="box"><h3>Descrizione</h3><div class="desc ${cur.expanded ? '' : 'clip'}">${esc(i.description)}</div>
       ${i.description.length > 380 ? `<button class="more" data-act="more">${cur.expanded ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}<p class="small">${i.descLang === 'it' ? 'Da Wikipedia in italiano' : i.descLang === 'en' ? 'Da Wikipedia in inglese (non c’è una voce in italiano)' : 'Descrizione in inglese da RAWG'}${i.wikiUrl ? ` · <a href="${esc(i.wikiUrl)}" target="_blank" rel="noopener">leggi la voce completa</a>` : ''}.</p></div>`;
-    if (i.shots.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${i.shots.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
+    const shotsAll = i.shots.length ? i.shots.map(x => rawgImg(x, 640)) : (p.shotsRetro || []);
+    if (shotsAll.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${shotsAll.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
     const links = (Array.isArray(i.links) ? i.links : []).map(([t, u]) => ['Apri su ' + t, u]);
     if (i.website) links.push(['Sito ufficiale', i.website]);
     if (i.steamId && !links.some(l => /steam/i.test(l[0]))) links.unshift(['Apri su Steam', `https://store.steampowered.com/app/${i.steamId}`]);
@@ -1787,7 +1839,7 @@ function bindStage() {
 
 // ---------- Visualizzatore immagini ----------
 function openViewer(n) {
-  const list = cur?.info?.shots || [];
+  const list = cur?.info?.shots?.length ? cur.info.shots : (((cur?.uid && findGame(cur.uid)) || cur?.preview || {}).shotsRetro || []);
   const v = document.createElement('div'); v.className = 'viewer'; v.id = 'viewer';
   v.innerHTML = list.map(s => `<div><img alt="" src="${esc(rawgImg(s, 1920))}"></div>`).join('');
   const x = document.createElement('button'); x.className = 'vclose'; x.textContent = '✕'; x.setAttribute('aria-label', 'Chiudi');
@@ -2032,7 +2084,7 @@ D.onclick = e => {
   if (as && cur.preview) {
     const pv = cur.preview, s = as.dataset.addstatus;
     const plat = cur.pplat || pv.platforms?.[0] || pv.platform || 'pc';
-    const g2 = newGame({ name: cur.info?.name || pv.name, wd: pv.wd || '', rawgId: pv.rawgId || 0, hltbId: pv.hltbId || '', igdb: pv.igdb || '', igdbCover: pv.igdbCover || '', wpCover: pv.wpCover || '', art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
+    const g2 = newGame({ boxart: plat === pv.platform ? pv.boxart || '' : '', shotsRetro: plat === pv.platform ? pv.shotsRetro || [] : [], name: cur.info?.name || pv.name, wd: pv.wd || '', rawgId: pv.rawgId || 0, hltbId: pv.hltbId || '', igdb: pv.igdb || '', igdbCover: pv.igdbCover || '', wpCover: pv.wpCover || '', art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
     setStatus(g2, s); S.games.push(g2);
     if (cur.info) applyInfo(g2, cur.info); else save();
     g2.medals = medalsFor(g2, cur.info).filter(m => m.ok).map(m => m.id);
@@ -2073,11 +2125,11 @@ D.addEventListener('input', e => {
   save();
 });
 D.addEventListener('change', async e => {
-  if (e.target.matches('[data-pplat]')) { cur.pplat = e.target.value; if (cur.preview) cur.preview.platform = cur.pplat; cur.flipped = 0; return renderDetail(); }
+  if (e.target.matches('[data-pplat]')) { cur.pplat = e.target.value; if (cur.preview) { cur.preview.platform = cur.pplat; cur.preview.boxart = ''; cur.preview.shotsRetro = []; finishGame(cur.preview, cur.info).then(() => renderDetail()); } cur.flipped = 0; return renderDetail(); }
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
   const f = e.target.dataset.field;
   if (f === 'store') { g.store = e.target.value; save(); }
-  if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; save(); renderDetail(); }
+  if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; g.boxart = ''; g.shotsRetro = []; save(); renderDetail(); finishGame(g, cur.info).then(() => { save(); renderDetail(); }); }
   if (f === 'startedAt' || f === 'finishedAt') renderStatsOnly(checkMedals(g));
   if (e.target.dataset.hltb) { refreshHltb(); renderStatsOnly(checkMedals(g)); }
   if (e.target.matches('[data-cover]') && e.target.files[0]) { g.customCover = await shrinkImage(e.target.files[0]); g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
@@ -2096,9 +2148,10 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
-  const todo = S.games.filter(g => g.source !== 'custom' && !g.wd && !g.customCover && !g.info).slice(0, 12);
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
+  todo.forEach(g => { g.artChecked = 1; });
   for (const g of todo) {
-    try { applyInfo(g, await loadInfo({ name: g.name, steamId: g.steamId, rawgId: g.rawgId })); } catch {}
+    try { const i = await loadInfo({ name: g.name, steamId: g.steamId, rawgId: g.rawgId }); applyInfo(g, i); await finishGame(g, i); save(); } catch {}
     if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
   }

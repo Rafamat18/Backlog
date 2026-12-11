@@ -52,8 +52,9 @@ async function buildTimes() {
       const main = +get('main') || 0, extra = +get('extra') || 0, comp = +get('completionist') || 0;
       if (!(main > 0 || extra > 0 || comp > 0)) continue;
       seen.add(id);
-      const ts = +get('first_release_date');
-      const year = ts > 0 ? new Date(ts * 1000).getUTCFullYear() : 0;
+      const raw = String(get('first_release_date') || '').trim();
+      const ts = +raw;
+      const year = ts > 1e8 ? new Date(ts * 1000).getUTCFullYear() : (raw.match(/(19|20)\d\d/) || [0])[0] * 1 || 0;
       const polled = +get('people_polled') || 0;
       const k = key(name);
       ((out[shard(k)] ||= Object.create(null))[k] ||= []).push([year, half(main), half(extra), half(comp), polled]);
@@ -61,6 +62,14 @@ async function buildTimes() {
       if (!sample && /emerald/i.test(name)) sample = [name, main, extra, comp, polled];
     }
   }
+  try {
+    const extra = JSON.parse(await (await import('node:fs/promises')).readFile('tools/times-extra.json', 'utf8'));
+    for (const [name, v] of Object.entries(extra)) {
+      if (name.startsWith('_')) continue;
+      const k = key(name);
+      ((out[shard(k)] ||= Object.create(null))[k] ||= []).unshift(v); n++;
+    }
+  } catch (e) { console.log('Nessun file di tempi aggiuntivi', e.message); }
   console.log('Giochi con tempi:', n, 'esempio:', sample);
   if (!n) return false;
   await rm('times', { recursive: true, force: true });
@@ -91,6 +100,10 @@ function titleKey(file) {
   return key(base).replace(/ version$/, '');
 }
 function region(file) {
+  const alt = /\((Alt|Alternate)[^)]*\)/i.test(file) ? 0.5 : 0;
+  return regionBase(file) - alt;
+}
+function regionBase(file) {
   if (/\((?:[^)]*\b)?(Europe|Italy)\b/i.test(file) || /\bIt\b/.test(file)) return 4;
   if (/\(World\)/i.test(file)) return 3;
   if (/\((?:[^)]*\b)?USA\b/i.test(file)) return 2;

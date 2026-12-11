@@ -6,7 +6,7 @@ on:
     - cron: '41 4 1 * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/dati.yml', 'tools/data.mjs']
+    paths: ['.github/workflows/dati.yml', 'tools/data.mjs', 'tools/times-extra.json']
 
 permissions:
   contents: write
