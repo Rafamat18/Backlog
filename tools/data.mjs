@@ -29,11 +29,19 @@ function* csvRows(text) {
 
 async function buildTimes() {
   const files = ['PC', 'PlayStation', 'Nintendo', 'Xbox'];
-  const seen = new Set(), out = {};
+  const seen = new Set(), out = Object.create(null);
   let n = 0, sample = null;
   for (const f of files) {
-    const r = await fetch(`https://zenodo.org/records/10797761/files/all_games_${f}.csv?download=1`);
-    if (!r.ok) { console.log('Download fallito', f, r.status); continue; }
+    const urls = [`https://huggingface.co/datasets/claudioDsi94/PlayMyData/resolve/main/all_games_${f}.csv`,
+                  `https://zenodo.org/records/10797761/files/all_games_${f}.csv?download=1`];
+    let r = null;
+    for (const u of urls) {
+      try { r = await fetch(u, { headers: { 'User-Agent': 'backlog-app-data/1.0 (+https://github.com/Rafamat18/Backlog)' } }); } catch (e) { r = null; }
+      if (r && r.ok) break;
+      console.log('Download fallito', f, u, r && r.status);
+      r = null;
+    }
+    if (!r) continue;
     const text = await r.text();
     let head = null;
     for (const row of csvRows(text)) {
@@ -48,7 +56,7 @@ async function buildTimes() {
       const year = ts > 0 ? new Date(ts * 1000).getUTCFullYear() : 0;
       const polled = +get('people_polled') || 0;
       const k = key(name);
-      ((out[shard(k)] ||= {})[k] ||= []).push([year, half(main), half(extra), half(comp), polled]);
+      ((out[shard(k)] ||= Object.create(null))[k] ||= []).push([year, half(main), half(extra), half(comp), polled]);
       n++;
       if (!sample && /emerald/i.test(name)) sample = [name, main, extra, comp, polled];
     }
@@ -100,7 +108,7 @@ async function buildArt() {
       const root = await gh(`/repos/libretro-thumbnails/${repo}/git/trees/${branch}`);
       const items = {};
       ['Named_Boxarts', 'Named_Titles', 'Named_Snaps'].forEach((f, idx) => items[f] = idx);
-      const best = {};
+      const best = Object.create(null);
       for (const folder of ['Named_Boxarts', 'Named_Titles', 'Named_Snaps']) {
         const ent = root.tree.find(t => t.path === folder && t.type === 'tree');
         if (!ent) continue;
@@ -114,7 +122,7 @@ async function buildArt() {
           if (sc > row[col][1]) row[col] = [t.path, sc];
         }
       }
-      const out = {};
+      const out = Object.create(null);
       for (const [k, r] of Object.entries(best)) out[k] = r.map(x => x[0]);
       await writeFile(`art/${plat}.json`, JSON.stringify({ repo, branch, items: out }));
       meta[plat] = Object.keys(out).length;
