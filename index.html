@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backlog</title>
+<meta name="description" content="Backlog dei videogiochi PC e Switch: da giocare, in corso, completati.">
+<meta name="theme-color" id="themeColor" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Backlog">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{const t=JSON.parse(localStorage.getItem('backlog-theme')||'"auto"');if(t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#ececf1,#2c2c2e);
+  --ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--line:light-dark(#d1d1d6,#38383a);
+  --bar:light-dark(rgba(249,249,249,.86),rgba(22,22,24,.86));
+  --accent:#ff5a35;--blue:#0a84ff;--orange:#ff9f0a;--green:#30d158;--red:#ff3b30;--switch:#e60012;
+  --tint:var(--accent);--tint-ink:var(--accent);--tint-soft:color-mix(in srgb,var(--accent) 16%,transparent);--tint-btn:var(--accent);--tint-bg:var(--bg);
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);
+  --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+img{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);padding:calc(var(--st) + 6px) calc(16px + var(--sr)) 10px calc(16px + var(--sl))}
+.top>*{max-width:1100px;margin-inline:auto}
+.top .row{display:flex;align-items:center;gap:4px;min-height:44px;justify-content:flex-end}
+.top h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:2px auto 10px}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--accent);transition:transform .2s var(--spring)}
+.ibtn:active{transform:scale(.85)}
+.ibtn svg{width:24px;height:24px}
+.field{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:11px;padding:0 10px;height:38px}
+.field svg{width:17px;height:17px;color:var(--sub);flex:none}
+.field input{flex:1;border:0;background:none;outline:none;font-size:16px;height:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 calc(16px + var(--sr)) calc(100px + var(--sb)) calc(16px + var(--sl))}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:15px;margin:14px 0 10px;gap:10px}
+.meta select{border:0;background:none;color:var(--accent);font-size:15px;text-align:right;appearance:none;-webkit-appearance:none}
+.pf{display:flex;gap:8px;margin:0 0 16px}
+.pf button{height:32px;padding:0 14px;border-radius:16px;background:var(--card2);font-size:14px;font-weight:600;color:var(--sub);transition:background .2s,color .2s,transform .2s var(--spring)}
+.pf button:active{transform:scale(.92)}
+.pf button.on{background:var(--ink);color:var(--bg)}
+</style>
+<header class="top" id="top">
+  <div class="row">
+    <button class="ibtn" id="btnTheme" aria-label="Tema"></button>
+    <button class="ibtn" id="btnSettings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="ibtn" id="btnAdd" aria-label="Aggiungi gioco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <h1 id="title">Backlog</h1>
+  <label class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Filtra per nome, genere o negozio" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px}
+.card{text-align:left;display:flex;flex-direction:column;gap:6px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .25s var(--spring)}
+.card:active{transform:scale(.96)}
+.card .name{font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.card .sub{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-4px}
+.cover{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(#3a3a3c,#1c1c1e);box-shadow:0 6px 16px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.1)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;-webkit-touch-callout:none}
+.cover img.on{opacity:1}.cover img.now{transition:none}
+.cover .pt{position:absolute;inset:auto 0 0 0;padding:40px 10px 10px;color:#fff;font-weight:800;font-size:15px;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.85));display:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cover.poster .pt{display:block}
+.cover .star{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700;padding:3px 7px;border-radius:20px}
+.cover .plat{position:absolute;top:7px;left:7px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;padding:3px 7px;border-radius:20px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cover .plat.sw{background:var(--switch)}
+.empty{text-align:center;padding:70px 20px;color:var(--sub)}
+.empty h2{color:var(--ink);font-size:22px;margin:12px 0 6px}
+.empty p{margin:0 auto 20px;max-width:340px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:22px;background:var(--accent);color:#fff;font-weight:600;transition:transform .2s var(--spring)}
+.pill:active{transform:scale(.94)}
+.pill.soft{background:var(--card2);color:var(--accent)}
+.note{font-size:12px;color:var(--sub);margin-top:24px;text-align:center}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0 0;z-index:6;display:flex;justify-content:center;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:4px var(--sr) calc(var(--sb) + 2px) var(--sl)}
+.tabs button{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;color:var(--sub);font-size:11px;font-weight:500;position:relative;min-height:48px;transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--accent)}
+.tabs button[aria-selected=true] svg{animation:tabpop .35s var(--spring)}
+.tabs svg{width:26px;height:26px}
+.tabs .n{position:absolute;top:0;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:9px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+.tabs .bump svg,.tabs .bump .n{animation:bump .5s var(--spring)}
+@keyframes tabpop{0%{transform:scale(.8)}100%{transform:none}}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+</style>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+
+<style>
+.results{background:var(--card);border-radius:12px;overflow:hidden;margin-top:12px}
+.res{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:.5px solid var(--line);width:100%}
+.res:last-child{border-bottom:0}
+.resb{display:flex;align-items:center;gap:12px;flex:1;text-align:left}
+.res .th{width:84px;height:48px;border-radius:7px;object-fit:cover;background:var(--card2);flex:none}
+.res .tx{flex:1}
+.res .tx b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.res .tx span{font-size:13px;color:var(--sub)}
+.res .plus{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--card2);color:var(--accent);flex:none;transition:transform .2s var(--spring)}
+.res .plus:active{transform:scale(.8)}
+.res .plus svg{width:20px;height:20px}
+.ptag{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-right:4px;background:var(--card2);color:var(--sub);vertical-align:1px}
+.ptag.sw{background:var(--switch);color:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:3px}
+.linkrow{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;color:var(--accent);background:var(--card);border-radius:12px;margin-top:12px;text-align:left}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+.layer{position:fixed;inset:0;z-index:20;background:linear-gradient(var(--tint-bg) 0,var(--bg) 640px) var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(100%);transition:transform .38s var(--ease);overscroll-behavior:contain;box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+.layer.open{transform:none}
+.dnav{position:fixed;z-index:22;top:calc(var(--st) + 6px);left:calc(8px + var(--sl));display:flex}
+.dnav button{height:38px;padding:0 12px 0 8px;border-radius:19px;display:flex;align-items:center;gap:2px;color:#fff;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:16px}
+.dnav svg{width:22px;height:22px}
+.hero{position:relative;height:calc(250px + var(--st));overflow:hidden;background:var(--tint-bg)}
+.hero img{width:100%;height:100%;object-fit:cover;animation:heroin 1.2s var(--ease)}
+@keyframes heroin{from{transform:scale(1.12);opacity:0}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),transparent 35%,transparent 40%,var(--tint-bg))}
+.dhead{display:flex;align-items:flex-end;gap:16px;margin-top:-120px;position:relative;z-index:1}
+.dhead .cover{width:118px;flex:none;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.dhead h2{font-size:26px;line-height:1.12;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+.dhead p{margin:0;color:var(--sub);font-size:15px}
+.dbody{max-width:760px;margin:0 auto;padding:0 calc(16px + var(--sr)) calc(40px + var(--sb)) calc(16px + var(--sl))}
+.dbody>*{animation:rise .5s var(--ease) both}
+.dbody>*:nth-child(2){animation-delay:.04s}.dbody>*:nth-child(3){animation-delay:.08s}.dbody>*:nth-child(4){animation-delay:.12s}.dbody>*:nth-child(5){animation-delay:.16s}.dbody>*:nth-child(n+6){animation-delay:.2s}
+.still .dbody>*{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.seg{position:relative;display:flex;background:var(--card2);border-radius:10px;padding:2px;margin-top:22px}
+.seg .ind{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:8px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);transition:transform .35s var(--spring)}
+.seg button{position:relative;flex:1;height:36px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub);transition:color .2s}
+.seg button.on{color:var(--ink)}
+.addrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.addrow button{padding:12px 6px;border-radius:12px;background:var(--card);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .2s var(--spring)}
+.addrow button:active{transform:scale(.92)}
+.addrow svg{width:24px;height:24px}
+.box{background:var(--card);border-radius:16px;padding:16px;margin-top:16px}
+.box h3{font-size:19px;margin:0 0 12px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-top:.5px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line>span{color:var(--sub)}
+.stars{display:flex;gap:4px}
+.stars button{font-size:26px;line-height:1;width:34px;height:40px;color:var(--line);transition:color .2s}
+.stars button.on{color:#ffcc00}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:36px;height:32px;border-radius:8px;background:var(--card2);font-size:20px;font-weight:600;transition:transform .2s var(--spring)}
+.step button:active{transform:scale(.85)}
+.step input{width:56px;text-align:center;border:0;background:none;font-weight:700;font-size:17px}
+.line select,.line input[type=date]{border:0;background:var(--card2);border-radius:8px;padding:6px 10px;font-size:16px;max-width:60%}
+textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(--card2);padding:10px;font-size:16px;resize:vertical;margin-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chips span{flex:none;font-size:13px;font-weight:600;padding:5px 11px;border-radius:14px;background:var(--tint-soft);color:var(--tint-ink)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.facts small{display:block;color:var(--sub);font-size:12px}
+.facts b{font-size:15px;font-weight:600}
+.desc{white-space:pre-line;font-size:16px;line-height:1.5}
+.desc.clip{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.more{color:var(--tint-ink);font-weight:600;margin-top:8px;font-size:15px}
+.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.shots button{flex:none;width:min(78vw,340px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;scroll-snap-align:start;background:var(--card2)}
+.shots img{width:100%;height:100%;object-fit:cover}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:12px;background:var(--card);color:var(--tint-ink);font-weight:600;margin-top:10px;transition:transform .2s var(--spring)}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--tint-btn);color:#fff}
+.btn.del{color:var(--red);margin-top:24px}
+.small{font-size:12px;color:var(--sub);margin-top:10px}
+.filebtn{color:var(--tint-ink);font-weight:600;cursor:pointer}
+.filebtn input{display:none}
+</style>
+
+<style>
+/* Vetrina: confezione 3D, cartuccia, disco */
+.show{display:flex;align-items:center;justify-content:space-around;gap:10px;padding:26px 0 18px;perspective:900px;overflow:hidden}
+.show .cap{font-size:12px;color:var(--sub);text-align:center;margin-top:16px}
+.stage{touch-action:pan-y;cursor:grab;display:flex;flex-direction:column;align-items:center}
+.float{transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+.stage.drag .float{animation-play-state:paused}
+@keyframes float{0%,100%{transform:rotateY(-16deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(14deg) rotateX(-2deg) translateY(-6px)}}
+.box3d{--w:132px;--h:186px;--d:16px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateY(var(--ry,0deg));transition:transform .7s var(--spring)}
+.box3d.sw{--w:118px;--h:190px;--d:11px}
+.stage.drag .box3d{transition:none}
+.face{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.f,.face.b{inset:0;border-radius:4px}
+.face.f{transform:translateZ(calc(var(--d)/2));background:#222;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.face.f img,.face.b img{width:100%;height:100%;object-fit:cover}
+.face.f::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 35%,transparent 70%,rgba(255,255,255,.08));pointer-events:none}
+.face.f .band{position:absolute;inset:0 0 auto;height:9%;background:var(--tint);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.face.f .ftitle{position:absolute;inset:auto 0 0;padding:26px 8px 8px;color:#fff;font-weight:800;font-size:13px;line-height:1.1;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.face.b{transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:#151517;color:#ddd;display:flex;flex-direction:column}
+.face.b .bimg{height:42%;flex:none}
+.face.b .btx{padding:8px;font-size:7.5px;line-height:1.35;overflow:hidden;flex:1}
+.face.b .btx b{display:block;font-size:10px;color:#fff;margin-bottom:3px}
+.face.b .bbar{height:18px;flex:none;background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 5px,transparent 5px 6px);opacity:.75;margin:0 8px 8px auto;width:46px}
+.face.s{top:0;height:var(--h);width:var(--d);left:calc(50% - var(--d)/2);background:var(--tint);color:#fff;display:grid;place-items:center}
+.face.s span{writing-mode:vertical-rl;font-size:9px;font-weight:800;white-space:nowrap;overflow:hidden;max-height:90%}
+.face.s.l{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.face.s.r{transform:rotateY(90deg) translateZ(calc(var(--w)/2));filter:brightness(.7)}
+.face.t{left:0;width:var(--w);height:var(--d);top:calc(50% - var(--d)/2);background:color-mix(in srgb,var(--tint) 70%,#000)}
+.face.t.u{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.face.t.d{transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+.shadow3d{width:110px;height:14px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);margin-top:14px;animation:shad 6s ease-in-out infinite}
+@keyframes shad{50%{transform:scale(.85);opacity:.7}}
+
+.cart{position:relative;width:104px;height:124px;border-radius:10px 10px 12px 12px;background:linear-gradient(160deg,#3b3b3f,#1d1d20);box-shadow:0 14px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);clip-path:polygon(0 0,82% 0,100% 13%,100% 100%,0 100%);padding:16px 9px 10px;cursor:pointer;transition:transform .5s var(--spring)}
+.cart::before{content:"";position:absolute;left:12px;right:24px;top:5px;height:6px;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px)}
+.cart .lab{position:relative;height:100%;border-radius:5px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cart .lab img{width:100%;height:100%;object-fit:cover}
+.cart .lab::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.35),transparent 40%)}
+.cart.go{animation:insert .9s var(--spring)}
+@keyframes insert{0%{transform:none}35%{transform:translateY(26px) scale(.94)}60%{transform:translateY(-8px) rotate(-3deg)}100%{transform:none}}
+
+.disc{position:relative;width:132px;height:132px;border-radius:50%;cursor:pointer;background:conic-gradient(from 0deg,#e8e8ec,#c7d2ff,#ffd1f0,#d0fff4,#fff2c4,#e8e8ec,#c7d2ff,#ffd1f0,#d0fff4,#e8e8ec);box-shadow:0 14px 28px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.12);animation:spin 14s linear infinite}
+.disc .lab{position:absolute;inset:16%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.disc .lab img{width:100%;height:100%;object-fit:cover}
+.disc::after{content:"";position:absolute;inset:43%;border-radius:50%;background:var(--card);box-shadow:0 0 0 5px rgba(255,255,255,.7),inset 0 1px 3px rgba(0,0,0,.4)}
+.disc.go{animation:spin .9s cubic-bezier(.3,.1,.3,1) 2}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+/* Statistiche e traguardi */
+.prog{height:12px;border-radius:6px;background:var(--card2);overflow:hidden;margin:6px 0 8px}
+.prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--tint-btn),color-mix(in srgb,var(--tint) 60%,#fff));width:0;transition:width 1s var(--ease)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px;text-align:center}
+.kpis b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpis small{color:var(--sub);font-size:12px}
+.medals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin-top:16px}
+.medal{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-size:11px;font-weight:600;line-height:1.15;color:var(--sub)}
+.medal i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900;background:var(--card2);color:var(--line);box-shadow:inset 0 0 0 2px var(--line)}
+.medal.on{color:var(--ink)}
+.medal.on i{color:#5a3b00;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd34d 45%,#e0a100);box-shadow:0 4px 10px rgba(224,161,0,.4),inset 0 0 0 2px rgba(255,255,255,.5)}
+.medal.new i{animation:medal 1s var(--spring)}
+@keyframes medal{0%{transform:scale(.2) rotate(-200deg)}100%{transform:none}}
+</style>
+<section class="layer" id="detail" aria-modal="true" role="dialog" hidden></section>
+<div class="dnav" id="dnav" hidden>
+  <button id="dBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Indietro</button>
+</div>
+
+<style>
+.viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;animation:fade .25s}
+.viewer div{flex:none;width:100vw;height:100%;display:grid;place-items:center;scroll-snap-align:center}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+@keyframes fade{from{opacity:0}}
+.vclose{position:fixed;z-index:41;top:calc(var(--st) + 10px);right:calc(14px + var(--sr));width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.2);color:#fff;font-size:20px;font-weight:700}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s}
+.scrim.open{opacity:1}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;margin:0 auto;max-width:620px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:8px calc(16px + var(--sr)) calc(20px + var(--sb)) calc(16px + var(--sl));transform:translateY(100%);transition:transform .38s var(--spring)}
+.sheet.open{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet header{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px}
+.sheet header h3{margin:0;font-size:17px;text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet header button{color:var(--accent);font-size:17px;min-width:60px;min-height:44px}
+.sheet header button.b{font-weight:700;text-align:right}
+.sheet .box{margin-top:12px}
+.sheet label.l{display:block;font-size:13px;color:var(--sub);margin:16px 4px 6px}
+.inp{width:100%;height:46px;border:0;border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.sheet ol{padding-left:20px;margin:6px 0 0;font-size:15px}
+.sheet ol li{margin:6px 0}
+.act{display:block;width:100%;height:56px;background:var(--card);border-radius:12px;margin-top:8px;font-size:18px;font-weight:600;color:var(--accent);transition:transform .2s var(--spring)}
+.act:active{transform:scale(.97)}
+.act.red{color:var(--red)}
+.tseg{display:flex;background:var(--card2);border-radius:10px;padding:2px;margin-top:6px}
+.tseg button{flex:1;height:38px;border-radius:8px;font-size:15px;font-weight:600;color:var(--sub)}
+.tseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.toast{position:fixed;z-index:50;left:50%;bottom:calc(90px + var(--sb));transform:translate(-50%,20px) scale(.9);background:rgba(30,30,32,.94);color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;opacity:0;transition:.35s var(--spring);pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fly{position:fixed;z-index:60;pointer-events:none;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.fly img{width:100%;height:100%;object-fit:cover}
+.confetti{position:fixed;z-index:70;top:0;width:8px;height:14px;border-radius:2px;pointer-events:none}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- Costanti ----------
+const STATUS = {
+  backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
+  playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
+  completed: {title:'Completati', label:'Completato', color:'var(--green)',  icon:'check'}
+};
+const ORDER = ['backlog','playing','completed'];
+const PLAT = { pc: {name:'PC', id:4}, switch: {name:'Switch', id:7} };
+const STORES = {
+  pc: ['Steam','Epic Games','GOG','EA app','Ubisoft Connect','Battle.net','Xbox / Game Pass','Rockstar','Riot','itch.io','Amazon Games','Scatola fisica','Altro'],
+  switch: ['Nintendo eShop','Cartuccia fisica','Altro']
+};
+const RAWG_STORES = {1:'Steam',2:'Xbox Store',5:'GOG',6:'Nintendo eShop',9:'itch.io',11:'Epic Games Store'};
+const STEAM_HOSTS = ['https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps','https://cdn.cloudflare.steamstatic.com/steam/apps'];
+const ICONS = {
+  tray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>',
+  pad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 8h10a5 5 0 0 1 4.6 7l-.6 1.4a2.5 2.5 0 0 1-4.2.6L15 15H9l-1.8 2a2.5 2.5 0 0 1-4.2-.6L2.4 15A5 5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 14.4 4.6l3 .1.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3 .1L12 21.6 9.6 19.8l-3-.1-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3-.1z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+};
+const SAMPLES = [
+  [1086940,"Baldur's Gate 3",'playing',0,42,'pc'],[1145350,'Hades II','playing',0,12,'pc'],
+  [1245620,'ELDEN RING','completed',5,118,'pc'],[367520,'Hollow Knight','completed',5,46,'pc'],[292030,'The Witcher 3: Wild Hunt','completed',4,95,'pc'],
+  [0,'Super Mario Bros. Wonder','completed',5,14,'switch'],
+  [1091500,'Cyberpunk 2077','backlog',0,0,'pc'],[1030300,'Hollow Knight: Silksong','backlog',0,0,'pc'],[1174180,'Red Dead Redemption 2','backlog',0,0,'pc'],
+  [0,'The Legend of Zelda: Tears of the Kingdom','backlog',0,0,'switch'],
+  [632470,'Disco Elysium - The Final Cut','backlog',0,0,'pc'],[1903340,'Clair Obscur: Expedition 33','backlog',0,0,'pc'],[413150,'Stardew Valley','backlog',0,0,'pc']
+];
+const MEDALS = [
+  ['start','GO','Si parte', (g) => !!g.startedAt || g.hours > 0],
+  ['h10','10','10 ore', (g) => g.hours >= 10],
+  ['h50','50','50 ore', (g) => g.hours >= 50],
+  ['h100','100','Centenario', (g) => g.hours >= 100],
+  ['done','✓','Titoli di coda', (g) => g.status === 'completed'],
+  ['fast','»','Velocista', (g, i) => g.status === 'completed' && i?.playtime > 0 && g.hours > 0 && g.hours < i.playtime],
+  ['deep','∞','Esploratore', (g, i) => i?.playtime > 0 && g.hours >= i.playtime * 2],
+  ['love','★','Capolavoro', (g) => g.rating === 5]
+];
+
+// ---------- Utility ----------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const uidNew = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const parseDay = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
+const itDate = s => { if (!s) return ''; const [y,m] = s.split('-'); if (!m) return y; return parseDay(s).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'}); };
+const daysBetween = (a, b) => Math.max(0, Math.round((parseDay(b) - parseDay(a)) / 864e5));
+const rawgImg = (url, w) => url ? url.replace('/media/games/', `/media/resize/${w}/-/games/`).replace('/media/screenshots/', `/media/resize/${w}/-/screenshots/`) : '';
+const rawgThumb = url => url ? url.replace('/media/games/', '/media/crop/600/400/games/') : '';
+const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+
+// ---------- Salvataggio (IndexedDB, con riserva localStorage) ----------
+const store = {
+  db: null,
+  async open() {
+    if (this.db) return this.db;
+    this.db = await new Promise((res, rej) => {
+      const r = indexedDB.open('backlog', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async get(k) {
+    try { const db = await this.open(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+    catch { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
+  },
+  async set(k, v) {
+    try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+    catch { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  }
+};
+
+let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
+let saveT;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set('state', S), 250); }
+
+function newGame(p) {
+  return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
+    notes: '', store: '', steamId: 0, rawgId: 0, art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
+}
+function setStatus(g, s) {
+  g.status = s;
+  if (s === 'playing') { g.startedAt ||= today(); g.finishedAt = ''; }
+  if (s === 'completed') { g.startedAt ||= today(); g.finishedAt ||= today(); }
+  save();
+}
+
+// ---------- Tema ----------
+function applyTheme(animate) {
+  const t = S.settings.theme || 'auto';
+  const go = () => {
+    if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    $('#themeColor').content = dark ? '#000000' : '#f2f2f7';
+    $('#btnTheme').innerHTML = ICONS[t];
+    $('#btnTheme').setAttribute('aria-label', 'Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro' }[t]);
+    if (cur) paintTint();
+  };
+  try { localStorage.setItem('backlog-theme', JSON.stringify(t)); } catch {}
+  if (animate && document.startViewTransition && motionOK()) document.startViewTransition(go); else go();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(false));
+
+// ---------- RAWG ----------
+const infoCache = {};
+async function rawg(path, params = {}) {
+  const key = S.settings.rawgKey.trim();
+  if (!key) throw new Error('nokey');
+  const u = new URL('https://api.rawg.io/api/' + path);
+  u.searchParams.set('key', key);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const r = await fetch(u);
+  if (r.status === 401 || r.status === 403) throw new Error('badkey');
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+const platsOf = r => (r.platforms || []).map(p => p.platform?.id).filter(id => id === 4 || id === 7).map(id => id === 4 ? 'pc' : 'switch');
+async function rawgSearch(q, n = 20) {
+  const d = await rawg('games', { search: q, search_precise: 'true', platforms: '4,7', page_size: String(n) });
+  return d.results || [];
+}
+async function loadInfo(ref) {
+  let id = ref.rawgId;
+  if (!id) {
+    const r = await rawgSearch(ref.name, 5);
+    const hit = r.find(x => norm(x.name) === norm(ref.name)) || r[0];
+    if (!hit) throw new Error('notfound');
+    id = hit.id;
+  }
+  if (infoCache[id]) return infoCache[id];
+  const [d, shots, stores] = await Promise.all([
+    rawg('games/' + id),
+    rawg(`games/${id}/screenshots`, { page_size: '12' }).catch(() => ({ results: [] })),
+    rawg(`games/${id}/stores`).catch(() => ({ results: [] }))
+  ]);
+  const links = [];
+  let steamId = 0;
+  for (const s of stores.results || []) {
+    const name = RAWG_STORES[s.store_id];
+    if (!name || !s.url) continue;
+    if (s.store_id === 1) { const m = s.url.match(/\/app\/(\d+)/); if (m) steamId = +m[1]; }
+    links.push([name, s.url]);
+  }
+  const modes = (d.tags || []).map(t => t.name).filter(n => /single|multi|co-op|coop|pvp|online/i.test(n)).slice(0, 3);
+  const info = {
+    rawgId: d.id, name: d.name, description: (d.description_raw || '').trim(), released: d.released || '', tba: !!d.tba,
+    developers: (d.developers || []).map(x => x.name), publishers: (d.publishers || []).map(x => x.name),
+    genres: (d.genres || []).map(x => x.name), modes, metacritic: d.metacritic || 0,
+    rating: d.rating || 0, ratingsCount: d.ratings_count || 0, playtime: d.playtime || 0, platforms: platsOf(d),
+    website: d.website || '', art: d.background_image || '', art2: d.background_image_additional || '',
+    shots: (shots.results || []).map(s => s.image).filter(Boolean), links, steamId, fetched: Date.now()
+  };
+  infoCache[id] = info;
+  return info;
+}
+function applyInfo(g, i) {
+  g.rawgId = i.rawgId; g.info = i;
+  if (!g.steamId && i.steamId && g.platform === 'pc') g.steamId = i.steamId;
+  if (!g.steamId && i.steamId) g.steamId = i.steamId;
+  if (i.art) g.art = i.art;
+  if (i.name && g.source !== 'custom') g.name = i.name;
+  g.developer = i.developers[0] || ''; g.genres = i.genres.slice(0, 3).join(', '); g.released = i.released;
+  save();
+}
+function errText(e) {
+  return { nokey: 'Inserisci la chiave RAWG nelle Impostazioni per vedere le schede complete.',
+           badkey: 'RAWG ha rifiutato la chiave: controllala nelle Impostazioni.',
+           notfound: 'Gioco non trovato su RAWG.' }[e.message] || 'Connessione non riuscita. Riprova.';
+}
+
+// ---------- Immagini ----------
+const loaded = new Set();
+function coverSrcs(g) {
+  if (g.customCover) return [[g.customCover, 1]];
+  const out = [];
+  if (g.steamId) for (const f of ['library_600x900_2x.jpg', 'library_600x900.jpg']) for (const h of STEAM_HOSTS) out.push([`${h}/${g.steamId}/${f}`, 1]);
+  if (g.art) out.push([rawgImg(g.art, 640), 0]);
+  if (g.steamId) out.push([`${STEAM_HOSTS[0]}/${g.steamId}/header.jpg`, 0]);
+  return out;
+}
+function coverHTML(g, extra = '') {
+  return `<div class="cover" data-srcs="${esc(JSON.stringify(coverSrcs(g)))}">${extra}<div class="pt">${esc(g.name)}</div></div>`;
+}
+function imgChainHTML(list, cls = '') {
+  return `<img alt="" class="${cls}" data-chain="${esc(JSON.stringify(list))}">`;
+}
+function hydrate(root) {
+  for (const c of root.querySelectorAll('.cover[data-srcs]')) {
+    const list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
+    if (!list.length) { c.classList.add('poster'); continue; }
+    const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
+    let i = 0;
+    const next = () => {
+      while (i < list.length && failed.has(list[i][0])) i++;
+      if (i >= list.length) { img.remove(); c.classList.add('poster'); return; }
+      const [src, real] = list[i++]; img.dataset.real = real;
+      if (loaded.has(src)) img.classList.add('on', 'now');
+      img.src = src;
+    };
+    img.onload = () => {
+      if (img.naturalWidth < 2) { failed.add(img.src); return next(); }
+      loaded.add(img.src); img.classList.add('on'); c.classList.toggle('poster', img.dataset.real === '0');
+    };
+    img.onerror = () => { failed.add(img.src); next(); };
+    c.prepend(img); next();
+  }
+  for (const img of root.querySelectorAll('img[data-chain]')) {
+    const list = JSON.parse(img.dataset.chain); img.removeAttribute('data-chain');
+    chainImg(img, list);
+  }
+}
+const failed = new Set();
+function chainImg(img, list) {
+  let i = 0;
+  const next = () => {
+    while (i < list.length && failed.has(list[i])) i++;
+    if (i < list.length) img.src = list[i++]; else img.style.visibility = 'hidden';
+  };
+  img.onerror = () => { failed.add(img.src); next(); };
+  next();
+}
+function heroSrcs(g, i) {
+  const out = [];
+  if (g.steamId) for (const h of STEAM_HOSTS) out.push(`${h}/${g.steamId}/library_hero.jpg`);
+  if (i?.art) out.push(rawgImg(i.art, 1280));
+  if (g.art) out.push(rawgImg(g.art, 1280));
+  if (i?.art2) out.push(rawgImg(i.art2, 1280));
+  if (g.customCover) out.push(g.customCover);
+  return out;
+}
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const sc = Math.min(1, 900 / im.height), c = document.createElement('canvas');
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.82));
+      };
+      im.onerror = rej; im.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+// Colore dominante della copertina (se l'immagine lo permette)
+function dominant(src) {
+  return new Promise(res => {
+    const im = new Image();
+    if (!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 36;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 24, 36);
+        const d = x.getImageData(0, 0, 24, 36).data;
+        const buckets = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+        for (let p = 0; p < d.length; p += 4) {
+          const r = d[p] / 255, g = d[p + 1] / 255, b = d[p + 2] / 255;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ch = mx - mn;
+          const s = ch === 0 ? 0 : ch / (1 - Math.abs(2 * l - 1));
+          let h = 0;
+          if (ch) h = mx === r ? ((g - b) / ch) % 6 : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4;
+          const w = s * s * (1 - Math.abs(l - .5) * 1.6) + .01;
+          const k = buckets[Math.floor(((h * 60 + 360) % 360) / 30)];
+          k.w += w; k.r += r * w; k.g += g * w; k.b += b * w;
+        }
+        const best = buckets.sort((a, b) => b.w - a.w)[0];
+        const r = best.r / best.w, g = best.g / best.w, b = best.b / best.w;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, ch = mx - mn;
+        let h = 0;
+        if (ch) h = mx === r ? ((g - b) / ch) % 6 : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4;
+        const s = ch === 0 ? 0 : ch / (1 - Math.abs(2 * l - 1));
+        res({ h: Math.round((h * 60 + 360) % 360), s: Math.round(Math.min(1, s) * 100) });
+      } catch { res(null); }
+    };
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+async function findTint(g) {
+  const srcs = [...coverSrcs(g).map(x => x[0]).filter(s => !failed.has(s)), g.art && rawgImg(g.art, 420)].filter(Boolean);
+  for (const s of srcs.slice(0, 4)) { const t = await dominant(s); if (t) return t; }
+  return null;
+}
+function paintTint() {
+  const el = $('#detail'), t = cur?.tint;
+  if (!t) { for (const k of ['--tint','--tint-ink','--tint-soft','--tint-btn','--tint-bg']) el.style.removeProperty(k); return; }
+  const s = Math.max(t.s, 35);
+  const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  el.style.setProperty('--tint', `hsl(${t.h} ${s}% 48%)`);
+  el.style.setProperty('--tint-btn', `hsl(${t.h} ${Math.min(s, 80)}% 42%)`);
+  el.style.setProperty('--tint-ink', isDark ? `hsl(${t.h} ${s}% 70%)` : `hsl(${t.h} ${s}% 36%)`);
+  el.style.setProperty('--tint-soft', `hsl(${t.h} ${s}% 50% / .16)`);
+  el.style.setProperty('--tint-bg', isDark ? `hsl(${t.h} ${Math.min(s, 55)}% 14%)` : `hsl(${t.h} ${Math.min(s, 70)}% 90%)`);
+}
+
+// ---------- Animazioni ----------
+function flip(container, before) {
+  if (!motionOK()) return;
+  let k = 0;
+  for (const el of container.querySelectorAll('[data-open]')) {
+    const old = before.get(el.dataset.open);
+    const now = el.getBoundingClientRect();
+    if (old) {
+      const dx = old.left - now.left, dy = old.top - now.top;
+      if (dx || dy) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.3,.64,1)' });
+    } else if (before.size || before.stagger) {
+      el.animate([{ transform: 'scale(.6) translateY(20px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 480, delay: Math.min(k++, 14) * 35, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    }
+  }
+}
+function bumpTab(status) {
+  const b = $(`#tabs [data-tab="${status}"]`); if (!b) return;
+  b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+}
+function flyToTab(fromEl, status) {
+  const tabBtn = $(`#tabs [data-tab="${status}"]`);
+  if (!fromEl || !tabBtn || !motionOK()) { bumpTab(status); return; }
+  const a = fromEl.getBoundingClientRect(), b = tabBtn.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'fly';
+  Object.assign(f.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  const src = fromEl.querySelector('img')?.currentSrc || fromEl.querySelector('img')?.src || (fromEl.tagName === 'IMG' ? fromEl.src : '');
+  f.innerHTML = src ? `<img alt="" src="${esc(src)}">` : '';
+  if (!src) f.style.background = 'var(--accent)';
+  document.body.append(f);
+  const tx = b.left + b.width / 2 - (a.left + a.width / 2), ty = b.top + 10 - (a.top + a.height / 2);
+  f.animate([
+    { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+    { transform: `translate(${tx * .45}px,${ty * .3 - 80}px) scale(.6) rotate(-8deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(${tx}px,${ty}px) scale(.12) rotate(6deg)`, opacity: .6 }
+  ], { duration: 720, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = () => { f.remove(); bumpTab(status); };
+}
+function confetti() {
+  if (!motionOK()) return;
+  const colors = ['#ff5a35', '#ffcc00', '#30d158', '#0a84ff', '#bf5af2', '#ff375f'];
+  for (let n = 0; n < 70; n++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.left = (50 + (Math.random() - .5) * 30) + 'vw'; c.style.background = colors[n % colors.length];
+    document.body.append(c);
+    const dx = (Math.random() - .5) * 120, dy = 60 + Math.random() * 50, rot = (Math.random() - .5) * 1440;
+    c.animate([
+      { transform: 'translate(0,-20px) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx * .5}vw,${dy * .35}vh) rotate(${rot * .4}deg)`, opacity: 1, offset: .3 },
+      { transform: `translate(${dx}vw,${dy}vh) rotate(${rot}deg)`, opacity: 0 }
+    ], { duration: 1600 + Math.random() * 1200, delay: Math.random() * 200, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+  }
+}
+
+// ---------- Tab e liste ----------
+let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false;
+
+function renderTabs() {
+  const tabs = [...ORDER.map(k => [k, STATUS[k].title, ICONS[STATUS[k].icon]]), ['search', 'Cerca', ICONS.search]];
+  $('#tabs').innerHTML = tabs.map(([k, t, ic]) => {
+    const n = k === 'backlog' || k === 'playing' ? S.games.filter(g => g.status === k).length : 0;
+    return `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${ic}${n ? `<span class="n">${n}</span>` : ''}${t}</button>`;
+  }).join('');
+}
+
+function render(opts = {}) {
+  renderTabs();
+  const isSearch = tab === 'search';
+  $('#title').textContent = isSearch ? 'Cerca' : STATUS[tab].title;
+  const q = $('#q');
+  q.placeholder = isSearch ? 'Cerca un gioco PC o Switch' : 'Filtra per nome, genere o negozio';
+  q.value = isSearch ? searchQ : filter;
+  $('#btnAdd').hidden = isSearch;
+  isSearch ? renderSearch() : renderList(opts);
+}
+
+function renderList(opts = {}) {
+  const main = $('#main');
+  const all = S.games.filter(g => g.status === tab);
+  const pf = S.settings.plat[tab] || 'all';
+  const f = norm(filter);
+  let list = all.filter(g => pf === 'all' || g.platform === pf);
+  if (f) list = list.filter(g => norm(g.name + g.genres + g.store + g.developer + PLAT[g.platform]?.name).includes(f));
+  const sort = S.settings.sort[tab] || 'recent';
+  const by = { recent: (a, b) => b.addedAt - a.addedAt, name: (a, b) => a.name.localeCompare(b.name, 'it'),
+               rating: (a, b) => b.rating - a.rating, hours: (a, b) => b.hours - a.hours };
+  list.sort(by[sort]);
+
+  // Animazione d'uscita per i giochi che lasciano la lista
+  const keep = new Set(list.map(g => g.uid));
+  const leaving = [...main.querySelectorAll('[data-open]')].filter(el => !keep.has(el.dataset.open));
+  if (leaving.length && !opts.noExit && motionOK() && !opts.stagger) {
+    for (const el of leaving) el.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.5)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    clearTimeout(renderList.t); renderList.t = setTimeout(() => renderList({ ...opts, noExit: true }), 200);
+    return;
+  }
+  const before = new Map();
+  if (!opts.stagger) for (const el of main.querySelectorAll('[data-open]')) before.set(el.dataset.open, el.getBoundingClientRect());
+  if (opts.stagger) before.stagger = true;
+
+  if (!all.length) {
+    const txt = { backlog: 'Cerca un gioco e aggiungilo alla lista di quelli da giocare.', playing: 'Sposta qui un gioco quando inizi a giocarci.', completed: 'I giochi che finisci compariranno qui.' }[tab];
+    main.innerHTML = `<div class="empty">${ICONS[STATUS[tab].icon].replace('<svg', '<svg width="54" height="54"')}<h2>Nessun gioco qui</h2><p>${txt}</p><button class="pill" data-act="goSearch">Aggiungi un gioco</button></div>`;
+    return;
+  }
+  const hours = all.reduce((s, g) => s + (+g.hours || 0), 0);
+  const hasSwitch = S.games.some(g => g.platform === 'switch');
+  main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>
+    <select id="sort" aria-label="Ordina">${[['recent','Recenti'],['name','Nome A–Z'],['rating','Voto'],['hours','Ore giocate']].map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
+    ${hasSwitch ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'],['pc','PC'],['switch','Switch']].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
+    <div class="grid">${list.map(cardHTML).join('')}</div>
+    ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
+  hydrate(main);
+  flip(main, before);
+}
+function cardHTML(g) {
+  let sub;
+  if (g.status === 'playing') sub = g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato';
+  else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
+  else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
+  const star = g.rating ? `<span class="star">★ ${g.rating}</span>` : '';
+  const plat = g.platform === 'switch' ? '<span class="plat sw">Switch</span>' : '';
+  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat)}<span class="name">${esc(g.name)}</span><span class="sub">${esc(sub) || '&nbsp;'}</span></button>`;
+}
+
+// ---------- Ricerca ----------
+let searchT, searchSeq = 0;
+function renderSearch() {
+  const main = $('#main');
+  const hasKey = !!S.settings.rawgKey.trim();
+  const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
+  if (!hasKey) {
+    main.innerHTML = `<div class="empty">${big(ICONS.search)}<h2>Attiva la ricerca</h2>
+      <p>Per cercare tra tutti i giochi PC e Switch serve una chiave gratuita di RAWG. Bastano 2 minuti.</p>
+      <button class="pill" data-act="settings">Inserisci la chiave</button><br><br>
+      <button class="pill soft" data-act="manual">Aggiungi un gioco a mano</button></div>`;
+    return;
+  }
+  if (searchQ.trim().length < 2) {
+    main.innerHTML = `<div class="empty">${big(ICONS.search)}<h2>Cerca un gioco</h2>
+      <p>Scrivi il nome di un gioco PC o Switch, poi tocca + per metterlo in una lista o aprilo per vedere la scheda.</p>
+      <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
+    return;
+  }
+  if (searchBusy && !searchRes) { main.innerHTML = '<div class="spin"></div>'; return; }
+  let html = '';
+  if (searchErr) html += `<p class="empty">${esc(searchErr)}</p>`;
+  if (searchRes && searchRes.length) {
+    html += `<div class="results">${searchRes.map(r => {
+      const owned = S.games.find(g => g.rawgId === r.id);
+      const tags = platsOf(r).map(p => `<span class="ptag ${p === 'switch' ? 'sw' : ''}">${PLAT[p].name}</span>`).join('');
+      const sub = [r.released ? r.released.slice(0, 4) : '', (r.genres || []).slice(0, 2).map(x => x.name).join(', ')].filter(Boolean).join(' · ');
+      const badge = owned ? `<br><span class="badge" style="background:color-mix(in srgb,${STATUS[owned.status].color} 18%,transparent);color:${STATUS[owned.status].color}">${STATUS[owned.status].label}</span>` : '';
+      return `<div class="res"><button class="resb" data-rawg="${r.id}">
+          ${r.background_image ? `<img class="th" alt="" loading="lazy" onerror="this.style.visibility='hidden'" src="${esc(rawgThumb(r.background_image))}">` : '<span class="th"></span>'}
+          <span class="tx"><b>${esc(r.name)}</b><span>${tags}${esc(sub)}</span>${badge}</span></button>
+          ${owned ? '' : `<button class="plus" data-addrawg="${r.id}" aria-label="Aggiungi ${esc(r.name)}">${ICONS.plus}</button>`}</div>`;
+    }).join('')}</div>`;
+  } else if (searchRes && !searchErr) {
+    html += `<p class="empty">Nessun gioco PC o Switch trovato per “${esc(searchQ)}”.</p>`;
+  }
+  html += `<button class="linkrow" data-act="manual">✎ Non lo trovi? Aggiungi “${esc(searchQ)}” a mano</button>
+    <p class="note">Dati e immagini da <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> e Steam.</p>`;
+  main.innerHTML = html;
+}
+function runSearch() {
+  clearTimeout(searchT);
+  const q = searchQ.trim();
+  if (q.length < 2 || !S.settings.rawgKey.trim()) { searchRes = null; searchErr = ''; renderSearch(); return; }
+  searchT = setTimeout(async () => {
+    const seq = ++searchSeq; searchBusy = true; renderSearch();
+    try { const r = await rawgSearch(q); if (seq !== searchSeq) return; searchRes = r; searchErr = ''; }
+    catch (e) { if (seq !== searchSeq) return; searchErr = errText(e); searchRes = searchRes || []; }
+    searchBusy = false; if (tab === 'search') renderSearch();
+  }, 380);
+}
+function gameFromRawg(r, status, platform) {
+  const g = newGame({ name: r.name, rawgId: r.id, art: r.background_image || '', released: r.released || '', platform,
+    store: platform === 'switch' ? '' : '', genres: (r.genres || []).slice(0, 3).map(x => x.name).join(', ') });
+  setStatus(g, status);
+  S.games.push(g); save();
+  loadInfo({ rawgId: r.id, name: r.name }).then(i => { applyInfo(g, i); if (tab !== 'search' && !cur) render(); }).catch(() => {});
+  return g;
+}
+
+// ---------- Scheda del gioco ----------
+let cur = null;
+function findGame(uid) { return S.games.find(g => g.uid === uid); }
+
+function openDetail(ref) {
+  cur = { uid: ref.uid || null, preview: ref.uid ? null : ref, info: null, err: '', expanded: false, tint: null, flipped: 0, segFrom: null };
+  const g = cur.uid && findGame(cur.uid);
+  if (g && g.info) cur.info = g.info;
+  if (g && g.tint) cur.tint = g.tint;
+  const el = $('#detail');
+  el.hidden = false; el.scrollTop = 0; el.classList.remove('still');
+  paintTint();
+  renderDetail();
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); $('#dnav').hidden = false; }));
+  setTimeout(() => el.classList.add('still'), 900);
+  if (!cur.tint) tintFor(cur);
+  if (g && g.source === 'custom' && !g.rawgId) return;
+  const stale = !cur.info || Date.now() - (cur.info.fetched || 0) > 30 * 864e5;
+  if (stale) fetchDetail();
+}
+async function tintFor(me) {
+  const g = me.uid && findGame(me.uid);
+  const p = g || Object.assign(newGame({}), me.preview);
+  const t = await findTint(p);
+  if (cur !== me || !t) return;
+  me.tint = t; if (g) { g.tint = t; save(); }
+  paintTint();
+}
+async function fetchDetail() {
+  const me = cur; const g = me.uid && findGame(me.uid);
+  const ref = g ? { rawgId: g.rawgId, name: g.name } : me.preview;
+  try {
+    const i = await loadInfo(ref);
+    if (cur !== me) return;
+    me.info = i; me.err = '';
+    if (g) { applyInfo(g, i); if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); }
+    else if (me.preview) { me.preview.steamId = i.steamId; me.preview.art = i.art || me.preview.art; me.preview.rawgId = i.rawgId; me.preview.platforms = i.platforms; }
+    if (!me.tint) tintFor(me);
+  } catch (e) { if (cur !== me) return; me.err = errText(e); }
+  renderDetail();
+}
+function closeDetail() {
+  const el = $('#detail'); el.classList.remove('open'); $('#dnav').hidden = true;
+  setTimeout(() => { if (!el.classList.contains('open')) { el.hidden = true; el.innerHTML = ''; } }, 400);
+  cur = null; render();
+}
+function medalsFor(g, i) { return MEDALS.map(([id, sym, name, test]) => ({ id, sym, name, ok: !!test(g, i) })); }
+function checkMedals(g) {
+  const list = medalsFor(g, cur?.info || g.info);
+  if (!g.medals) { g.medals = list.filter(m => m.ok).map(m => m.id); return []; }
+  const fresh = list.filter(m => m.ok && !g.medals.includes(m.id));
+  g.medals = list.filter(m => m.ok).map(m => m.id); save();
+  if (fresh.length) setTimeout(() => toast(`Traguardo sbloccato: ${fresh.map(m => m.name).join(', ')}`), 250);
+  return fresh.map(m => m.id);
+}
+
+function showcaseHTML(p, i) {
+  const isSw = p.platform === 'switch';
+  const cov = coverSrcs(p).map(x => x[0]);
+  const shot = i?.shots?.[0] ? [rawgImg(i.shots[0], 420)] : (p.art ? [rawgImg(p.art, 420)] : []);
+  const blurb = (i?.description || p.genres || '').slice(0, 260);
+  const label = [...(p.art ? [rawgImg(p.art, 420)] : []), ...cov];
+  return `<div class="box" style="padding:0 0 10px;overflow:hidden"><h3 style="padding:16px 16px 0;margin:0">Da collezione</h3>
+    <div class="show">
+      <div class="stage" id="stage" aria-label="Confezione 3D: trascina per ruotarla, tocca per girarla">
+        <div class="float"><div class="box3d ${isSw ? 'sw' : ''}" id="box3d" style="--ry:${cur.flipped}deg">
+          <div class="face f">${imgChainHTML(cov)}${isSw ? '<span class="band"></span>' : ''}${p.customCover || p.steamId ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
+          <div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>
+          <div class="face s l"><span>${esc(p.name)}</span></div><div class="face s r"></div>
+          <div class="face t u"></div><div class="face t d"></div>
+        </div></div>
+        <div class="shadow3d"></div>
+        <div class="cap">Trascina o tocca</div>
+      </div>
+      <div class="stage">
+        ${isSw
+          ? `<button class="cart" data-act="cart" aria-label="Cartuccia"><div class="lab">${imgChainHTML(cov)}</div></button>`
+          : `<button class="disc" data-act="disc" aria-label="Disco">${`<div class="lab">${imgChainHTML(label)}</div>`}</button>`}
+        <div class="cap">${isSw ? 'Cartuccia' : 'Disco'}</div>
+      </div>
+    </div></div>`;
+}
+function statsHTML(g, i) {
+  const pt = i?.playtime || 0;
+  const pct = pt ? Math.min(100, Math.round(g.hours / pt * 100)) : 0;
+  const medals = medalsFor(g, i);
+  const days = g.startedAt ? daysBetween(g.startedAt, g.finishedAt || today()) : null;
+  const k3 = g.status === 'completed' && g.finishedAt && g.startedAt ? [days, days === 1 ? 'giorno per finirlo' : 'giorni per finirlo']
+    : days !== null ? [days, days === 1 ? 'giorno da quando hai iniziato' : 'giorni da quando hai iniziato'] : ['–', 'non ancora iniziato'];
+  return `<div class="box"><h3>Statistiche e traguardi</h3>
+    <div class="kpis"><div><b>${Math.round(g.hours)}</b><small>ore giocate</small></div>
+      <div><b>${pt ? '~' + pt : '–'}</b><small>ore medie per gli altri</small></div>
+      <div><b>${k3[0]}</b><small>${k3[1]}</small></div></div>
+    ${pt ? `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-w="${pct}"></i></div>
+      <p class="small" style="margin:0">${g.status === 'completed' ? (g.hours && g.hours < pt ? 'Finito più veloce della media!' : 'Completato.') : pct >= 100 ? 'Hai superato il tempo medio.' : `Sei al ${pct}% del tempo medio.`}</p>` : ''}
+    <div class="medals">${medals.map(m => `<div class="medal ${m.ok ? 'on' : ''}" data-medal="${m.id}"><i>${m.sym}</i>${esc(m.name)}</div>`).join('')}</div></div>`;
+}
+
+function renderDetail(fx = {}) {
+  if (!cur) return;
+  const g = cur.uid && findGame(cur.uid);
+  const p = g || Object.assign(newGame({}), cur.preview);
+  const i = cur.info;
+  const el = $('#detail');
+  const title = (g && g.source === 'custom') ? g.name : (i?.name || p.name);
+  const facts = i ? [
+    ['Sviluppatore', i.developers.slice(0, 2).join(', ')], ['Editore', i.publishers.slice(0, 2).join(', ')],
+    ['Uscita', i.tba ? 'Da annunciare' : itDate(i.released)], ['Piattaforme', i.platforms.map(x => PLAT[x].name).join(', ')],
+    ['Modalità', i.modes.join(', ')], ['Metacritic', i.metacritic ? i.metacritic + '/100' : ''],
+    ['Voto utenti', i.rating ? `${i.rating.toFixed(1)}/5 (${i.ratingsCount.toLocaleString('it-IT')})` : ''],
+    ['Tempo medio', i.playtime ? `~${i.playtime} ore` : '']
+  ].filter(f => f[1]) : [];
+  const plats = i?.platforms?.length ? i.platforms : (cur.preview?.platforms?.length ? cur.preview.platforms : ['pc']);
+
+  let h = `<div class="hero"><img alt="" id="heroImg"></div><div class="dbody">
+    <div class="dhead">${coverHTML(p, p.platform === 'switch' ? '<span class="plat sw">Switch</span>' : '')}<div><h2>${esc(title)}</h2>
+      <p>${esc(i?.developers[0] || p.developer || (g?.store || ''))}</p>
+      <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>`;
+
+  if (g) {
+    const idx = ORDER.indexOf(g.status), from = cur.segFrom ?? idx;
+    h += `<div class="seg" role="radiogroup" aria-label="Stato"><span class="ind" id="segInd" style="transform:translateX(${from * 100}%)"></span>${ORDER.map(k => `<button role="radio" aria-checked="${g.status === k}" class="${g.status === k ? 'on' : ''}" data-status="${k}">${STATUS[k].label}</button>`).join('')}</div>
+      <p class="small">In libreria dal ${new Date(g.addedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+      <div class="box"><h3>Il mio progresso</h3>
+      ${g.source === 'custom' ? `<input class="inp" style="background:var(--card2);margin-bottom:8px" data-field="name" value="${esc(g.name)}" aria-label="Nome del gioco">` : ''}
+      <div class="line"><span>Voto</span><div class="stars">${[1,2,3,4,5].map(n => `<button class="${n <= g.rating ? 'on' : ''}" data-rate="${n}" aria-label="${n} stelle">★</button>`).join('')}</div></div>
+      <div class="line"><span>Ore giocate</span><div class="step"><button data-hours="-1" aria-label="Meno un'ora">−</button><input type="number" inputmode="decimal" min="0" data-field="hours" value="${+g.hours || 0}" aria-label="Ore giocate"><button data-hours="1" aria-label="Più un'ora">+</button></div></div>
+      <div class="line"><span>Piattaforma</span><select data-field="platform">${Object.entries(PLAT).map(([k, v]) => `<option value="${k}" ${g.platform === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
+      <div class="line"><span>Negozio</span><select data-field="store"><option value="">Non indicato</option>${STORES[g.platform].map(s => `<option ${s === g.store ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      ${g.startedAt ? `<div class="line"><span>Iniziato il</span><input type="date" data-field="startedAt" value="${esc(g.startedAt)}"></div>` : ''}
+      ${g.finishedAt ? `<div class="line"><span>Finito il</span><input type="date" data-field="finishedAt" value="${esc(g.finishedAt)}"></div>` : ''}
+      <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
+      <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
+    h += statsHTML(g, i);
+  } else {
+    if (plats.length > 1) h += `<div class="tseg" style="margin-top:22px" role="radiogroup" aria-label="Piattaforma">${plats.map(k => `<button data-pplat="${k}" class="${(cur.pplat || plats[0]) === k ? 'on' : ''}">${PLAT[k].name}</button>`).join('')}</div>`;
+    h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
+  }
+
+  const isCustom = g && g.source === 'custom' && !g.rawgId;
+  h += showcaseHTML(p, i);
+  if (i) {
+    h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      <div class="facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
+    if (i.description) h += `<div class="box"><h3>Descrizione</h3><div class="desc ${cur.expanded ? '' : 'clip'}">${esc(i.description)}</div>
+      ${i.description.length > 380 ? `<button class="more" data-act="more">${cur.expanded ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}<p class="small">Descrizione in inglese da RAWG.</p></div>`;
+    if (i.shots.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${i.shots.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
+    const links = i.links.map(([t, u]) => ['Apri su ' + t, u]);
+    if (i.website) links.push(['Sito ufficiale', i.website]);
+    links.push(['Scheda su RAWG', `https://rawg.io/games/${i.rawgId}`]);
+    h += links.filter(([, u]) => /^https?:/i.test(u)).map(([t, u], n) => `<a class="btn ${n === 0 ? 'main' : ''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
+  } else if (cur.err) {
+    h += `<div class="box" style="text-align:center"><p>${esc(cur.err)}</p><button class="pill soft" data-act="retry">Riprova</button>
+      ${S.settings.rawgKey ? '' : ' <button class="pill" data-act="settings">Impostazioni</button>'}</div>`;
+  } else if (!isCustom) {
+    h += '<div class="spin"></div>';
+  } else if (S.settings.rawgKey) {
+    h += `<button class="btn" data-act="lookup">Cerca la scheda online per “${esc(g.name)}”</button>`;
+  }
+  if (g) h += `<button class="btn del" data-act="remove">Rimuovi dalla libreria</button>`;
+  h += '</div>';
+  const top = el.scrollTop;
+  el.innerHTML = h; el.scrollTop = top;
+  chainImg($('#heroImg', el), heroSrcs(p, i));
+  hydrate(el);
+  bindStage();
+
+  // piccole animazioni dopo il rendering
+  requestAnimationFrame(() => {
+    if (g) { const ind = $('#segInd', el); if (ind) ind.style.transform = `translateX(${ORDER.indexOf(g.status) * 100}%)`; cur.segFrom = null; }
+    for (const bar of el.querySelectorAll('.prog i')) bar.style.width = bar.dataset.w + '%';
+    if (fx.stars && motionOK()) el.querySelectorAll('.stars button.on').forEach((b, n) => b.animate([{ transform: 'scale(.4) rotate(-40deg)' }, { transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 420, delay: n * 55, easing: 'cubic-bezier(.34,1.56,.64,1)' }));
+    for (const id of fx.medals || []) el.querySelector(`[data-medal="${id}"]`)?.classList.add('new');
+  });
+}
+
+// Confezione 3D: trascina per ruotare, tocca per girarla
+function bindStage() {
+  const st = $('#stage'), box = $('#box3d'); if (!st || !box) return;
+  let x0 = null, base = 0, moved = false;
+  st.onpointerdown = e => { x0 = e.clientX; base = cur.flipped; moved = false; st.setPointerCapture(e.pointerId); };
+  st.onpointermove = e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 6) { moved = true; st.classList.add('drag'); }
+    if (moved) box.style.setProperty('--ry', (base + dx * .9) + 'deg');
+  };
+  const end = e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null; st.classList.remove('drag');
+    cur.flipped = moved ? Math.round((base + dx * .9) / 180) * 180 : base + 180;
+    box.style.setProperty('--ry', cur.flipped + 'deg');
+  };
+  st.onpointerup = end; st.onpointercancel = end;
+}
+
+// ---------- Visualizzatore immagini ----------
+function openViewer(n) {
+  const list = cur?.info?.shots || [];
+  const v = document.createElement('div'); v.className = 'viewer'; v.id = 'viewer';
+  v.innerHTML = list.map(s => `<div><img alt="" src="${esc(rawgImg(s, 1920))}"></div>`).join('');
+  const x = document.createElement('button'); x.className = 'vclose'; x.textContent = '✕'; x.setAttribute('aria-label', 'Chiudi');
+  x.onclick = () => { v.remove(); x.remove(); };
+  document.body.append(v, x);
+  requestAnimationFrame(() => v.children[n]?.scrollIntoView({ inline: 'center' }));
+}
+
+// ---------- Fogli ----------
+function openSheet(html, onMount) {
+  const sh = $('#sheet'), sc = $('#scrim');
+  sh.onclick = null;
+  sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.add('open'); sc.classList.add('open'); }));
+  onMount && onMount(sh);
+}
+function closeSheet() {
+  const sh = $('#sheet'), sc = $('#scrim');
+  sh.classList.remove('open'); sc.classList.remove('open');
+  setTimeout(() => { if (!sh.classList.contains('open')) { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; } }, 320);
+}
+
+function openAddMenu(r, fromEl) {
+  const plats = platsOf(r).length ? platsOf(r) : ['pc'];
+  let plat = plats[0];
+  openSheet(`<header><span style="min-width:60px"></span><h3>${esc(r.name)}</h3><button data-act="close">Annulla</button></header>
+    ${plats.length > 1 ? `<div class="tseg" id="pp">${plats.map(k => `<button data-p="${k}" class="${k === plat ? 'on' : ''}">${PLAT[k].name}</button>`).join('')}</div>` : `<p class="small" style="text-align:center;margin:0">${PLAT[plat].name}</p>`}
+    ${ORDER.map(k => `<button class="act" data-pick="${k}">Aggiungi a ${STATUS[k].title}</button>`).join('')}`, sh => {
+    sh.onclick = e => {
+      const pb = e.target.closest('[data-p]');
+      if (pb) { plat = pb.dataset.p; sh.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b === pb)); return; }
+      const b = e.target.closest('[data-pick]'); if (!b) return;
+      const s = b.dataset.pick;
+      gameFromRawg(r, s, plat); closeSheet(); renderSearch(); renderTabs();
+      setTimeout(() => flyToTab($(`[data-rawg="${r.id}"] .th`) || fromEl, s), 120);
+      toast(`Aggiunto a ${STATUS[s].title}`);
+    };
+  });
+}
+
+function openGameMenu(g, cardEl) {
+  openSheet(`<header><span style="min-width:60px"></span><h3>${esc(g.name)}</h3><button data-act="close">Annulla</button></header>
+    ${ORDER.filter(k => k !== g.status).map(k => `<button class="act" data-move="${k}">Sposta in ${STATUS[k].title}</button>`).join('')}
+    <button class="act" data-act="open">Apri la scheda</button>
+    <button class="act red" data-act="del">Rimuovi dalla libreria</button>`, sh => {
+    sh.onclick = e => {
+      const mv = e.target.closest('[data-move]');
+      if (mv) {
+        const s = mv.dataset.move; closeSheet();
+        flyToTab(cardEl.querySelector('.cover'), s);
+        setStatus(g, s); checkMedals(g);
+        if (s === 'completed') confetti();
+        toast(`Spostato in ${STATUS[s].title}`);
+        setTimeout(() => render(), 80);
+        return;
+      }
+      const a = e.target.closest('[data-act]')?.dataset.act;
+      if (a === 'open') { closeSheet(); openDetail({ uid: g.uid }); }
+      if (a === 'del') { closeSheet(); S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); render(); }
+    };
+  });
+}
+
+function openSettings() {
+  const n = S.games.length, t = S.settings.theme || 'auto';
+  openSheet(`<header><span style="min-width:60px"></span><h3>Impostazioni</h3><button class="b" data-act="close">Fine</button></header>
+    <label class="l">Aspetto</label>
+    <div class="tseg" id="themeSeg">${[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']].map(([k, l]) => `<button data-theme="${k}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <label class="l" for="key">Chiave API di RAWG</label>
+    <input class="inp" id="key" value="${esc(S.settings.rawgKey)}" placeholder="Incolla qui la chiave" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn main" id="testKey" style="background:var(--accent)">Salva e verifica</button>
+    <p class="small" id="keyMsg"></p>
+    <div class="box"><h3>Come avere la chiave (gratis)</h3><ol>
+      <li>Vai su <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a> e tocca <b>Get API Key</b>.</li>
+      <li>Crea un account (anche con Google) e conferma l'email.</li>
+      <li>Compila il modulo: nome app “Backlog”, sito a piacere (anche il link di questa pagina).</li>
+      <li>Copia la chiave in fondo alla pagina e incollala qui sopra.</li></ol>
+      <p class="small">Il piano gratuito basta per uso personale. La chiave resta solo su questo dispositivo.</p></div>
+    <div class="box"><h3>Backup e altri dispositivi</h3>
+      <p style="margin:0 0 6px;font-size:15px">Le liste sono salvate su questo dispositivo (${n} giochi). Per averle anche sull'altro, esporta qui e importa di là.</p>
+      <button class="btn" id="exp" style="color:var(--accent)">Esporta le liste</button>
+      <label class="btn" style="cursor:pointer;color:var(--accent)">Importa da file<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
+    <p class="note">Dati dei giochi da <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>, copertine da Steam.</p>`, sh => {
+    $('#themeSeg', sh).onclick = e => {
+      const b = e.target.closest('[data-theme]'); if (!b) return;
+      S.settings.theme = b.dataset.theme; save(); applyTheme(true);
+      sh.querySelectorAll('[data-theme]').forEach(x => x.classList.toggle('on', x === b));
+    };
+    $('#testKey', sh).onclick = async () => {
+      S.settings.rawgKey = $('#key', sh).value.trim(); save();
+      const m = $('#keyMsg', sh);
+      if (!S.settings.rawgKey) { m.textContent = 'Chiave rimossa.'; return; }
+      m.textContent = 'Verifica in corso…'; m.style.color = '';
+      try { await rawg('games', { page_size: '1' }); m.textContent = '✓ Funziona! Ora puoi cercare tutti i giochi PC e Switch.'; m.style.color = 'var(--green)'; render(); }
+      catch (e) { m.textContent = errText(e); m.style.color = 'var(--red)'; }
+    };
+    $('#exp', sh).onclick = exportData;
+    $('#imp', sh).onchange = e => importData(e.target.files[0]);
+  });
+}
+
+async function exportData() {
+  const data = JSON.stringify({ app: 'backlog', version: 2, exported: new Date().toISOString(), games: S.games });
+  const name = `backlog-${today()}.json`;
+  try {
+    const file = new File([data], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Backlog' }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = name; a.click();
+    toast('File esportato');
+  } catch { try { await navigator.clipboard.writeText(data); toast('Copiato negli appunti'); } catch { toast('Esportazione non riuscita'); } }
+}
+async function importData(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.games)) throw 0;
+    let added = 0, updated = 0;
+    for (const raw of d.games) {
+      const g = newGame(raw);
+      const same = S.games.find(x => x.uid === g.uid || (g.rawgId && x.rawgId === g.rawgId) || (g.steamId && x.steamId === g.steamId && x.platform === g.platform));
+      if (same) { Object.assign(same, g, { uid: same.uid }); updated++; } else { S.games.push(g); added++; }
+    }
+    save(); render({ stagger: true }); closeSheet(); toast(`Importati ${added} nuovi, ${updated} aggiornati`);
+  } catch { toast('File non valido'); }
+}
+
+function openManual(name = '') {
+  let cover = '', plat = 'pc';
+  const storeOpts = () => `<option value="">Non indicato</option>${STORES[plat].map(s => `<option>${esc(s)}</option>`).join('')}`;
+  openSheet(`<header><button data-act="close">Annulla</button><h3>Aggiungi a mano</h3><button class="b" id="mSave">Aggiungi</button></header>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:8px"><div class="cover" id="mCover" style="width:96px;flex:none"><div class="pt"></div></div>
+      <label class="filebtn" style="color:var(--accent)">Scegli copertina<input type="file" accept="image/*" id="mFile"></label></div>
+    <label class="l" for="mName">Nome del gioco</label><input class="inp" id="mName" value="${esc(name)}" autocomplete="off">
+    <label class="l">Piattaforma</label><div class="tseg" id="mPlat">${Object.entries(PLAT).map(([k, v]) => `<button data-p="${k}" class="${k === plat ? 'on' : ''}">${v.name}</button>`).join('')}</div>
+    <label class="l" for="mStore">Negozio / formato</label><select class="inp" id="mStore">${storeOpts()}</select>
+    <label class="l" for="mStatus">Lista</label><select class="inp" id="mStatus">${ORDER.map(k => `<option value="${k}" ${k === (tab in STATUS ? tab : 'backlog') ? 'selected' : ''}>${STATUS[k].title}</option>`).join('')}</select>`, sh => {
+    const cv = $('#mCover', sh), nm = $('#mName', sh);
+    const paint = () => { cv.classList.toggle('poster', !cover); $('.pt', cv).textContent = nm.value; cv.querySelector('img')?.remove(); if (cover) { const im = new Image(); im.src = cover; im.className = 'on'; cv.prepend(im); } };
+    paint(); nm.oninput = paint;
+    $('#mPlat', sh).onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; plat = b.dataset.p; sh.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); $('#mStore', sh).innerHTML = storeOpts(); };
+    $('#mFile', sh).onchange = async e => { const f = e.target.files[0]; if (f) { cover = await shrinkImage(f); paint(); } };
+    $('#mSave', sh).onclick = () => {
+      const n = nm.value.trim(); if (!n) { nm.focus(); return; }
+      const g = newGame({ name: n, source: 'custom', platform: plat, store: $('#mStore', sh).value, customCover: cover });
+      setStatus(g, $('#mStatus', sh).value); S.games.push(g); save();
+      closeSheet(); toast(`Aggiunto a ${STATUS[g.status].title}`);
+      tab = g.status; render(); bumpTab(g.status);
+    };
+  });
+}
+
+// ---------- Eventi ----------
+$('#tabs').onclick = e => {
+  const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return;
+  tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: true }); if (tab === 'search') runSearch();
+};
+$('#q').oninput = e => { if (tab === 'search') { searchQ = e.target.value; runSearch(); } else { filter = e.target.value; renderList({ noExit: true }); } };
+$('#btnAdd').onclick = () => { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); };
+$('#btnSettings').onclick = openSettings;
+$('#btnTheme').onclick = () => {
+  const nx = { auto: 'light', light: 'dark', dark: 'auto' }[S.settings.theme || 'auto'];
+  S.settings.theme = nx; save(); applyTheme(true);
+  toast('Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro' }[nx]);
+};
+$('#dBack').onclick = closeDetail;
+$('#scrim').onclick = closeSheet;
+$('#sheet').addEventListener('click', e => { if (e.target.closest('[data-act=close]')) closeSheet(); });
+
+// Pressione lunga su una copertina: menu rapido
+let lpT = null, lpFired = false;
+$('#main').addEventListener('pointerdown', e => {
+  lpFired = false; clearTimeout(lpT);
+  const c = e.target.closest('[data-open]'); if (!c) return;
+  lpT = setTimeout(() => {
+    lpFired = true; const g = findGame(c.dataset.open); if (!g) return;
+    if (motionOK()) c.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 300 });
+    try { navigator.vibrate?.(10); } catch {}
+    openGameMenu(g, c);
+    setTimeout(() => { lpFired = false; }, 700);
+  }, 480);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) $('#main').addEventListener(ev, () => clearTimeout(lpT), { passive: true });
+window.addEventListener('scroll', () => clearTimeout(lpT), { passive: true });
+$('#main').addEventListener('contextmenu', e => { if (e.target.closest('[data-open]')) e.preventDefault(); });
+
+$('#main').onclick = e => {
+  const t = e.target;
+  if (lpFired) { lpFired = false; return; }
+  const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
+  const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
+  const add = t.closest('[data-addrawg]'); if (add) { const r = searchRes.find(x => x.id === +add.dataset.addrawg); return r && openAddMenu(r, add); }
+  const rw = t.closest('[data-rawg]');
+  if (rw) {
+    const r = searchRes.find(x => x.id === +rw.dataset.rawg); if (!r) return;
+    const owned = S.games.find(g => g.rawgId === r.id);
+    return openDetail(owned ? { uid: owned.uid } : { name: r.name, rawgId: r.id, art: r.background_image || '', released: r.released || '', platforms: platsOf(r), platform: platsOf(r)[0] || 'pc' });
+  }
+  const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'goSearch') { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); }
+  if (act === 'settings') openSettings();
+  if (act === 'manual') openManual(tab === 'search' ? searchQ.trim() : '');
+};
+$('#main').onchange = e => { if (e.target.id === 'sort') { S.settings.sort[tab] = e.target.value; save(); renderList(); } };
+
+const D = $('#detail');
+D.onclick = e => {
+  const t = e.target, g = cur?.uid && findGame(cur.uid);
+  const st = t.closest('[data-status]');
+  if (st && g) {
+    const prev = g.status, s = st.dataset.status; if (prev === s) return;
+    cur.segFrom = ORDER.indexOf(prev);
+    setStatus(g, s); const m = checkMedals(g);
+    if (s === 'completed') confetti();
+    toast(`Spostato in ${STATUS[s].title}`);
+    return renderDetail({ medals: m });
+  }
+  const rt = t.closest('[data-rate]');
+  if (rt && g) { const v = +rt.dataset.rate; g.rating = g.rating === v ? 0 : v; save(); const m = checkMedals(g); return renderDetail({ stars: true, medals: m }); }
+  const hr = t.closest('[data-hours]');
+  if (hr && g) {
+    g.hours = Math.max(0, (+g.hours || 0) + +hr.dataset.hours); save();
+    const inp = $('[data-field=hours]', D); inp.value = g.hours;
+    if (motionOK()) inp.animate([{ transform: 'scale(1.4)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    const m = checkMedals(g); if (m.length || hr) renderStatsOnly(m);
+    return;
+  }
+  const pp = t.closest('[data-pplat]'); if (pp) { cur.pplat = pp.dataset.pplat; if (cur.preview) cur.preview.platform = cur.pplat; return renderDetail(); }
+  const as = t.closest('[data-addstatus]');
+  if (as && cur.preview) {
+    const pv = cur.preview, s = as.dataset.addstatus;
+    const plat = cur.pplat || pv.platforms?.[0] || pv.platform || 'pc';
+    const g2 = newGame({ name: cur.info?.name || pv.name, rawgId: pv.rawgId, art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
+    setStatus(g2, s); S.games.push(g2);
+    if (cur.info) applyInfo(g2, cur.info); else save();
+    g2.medals = medalsFor(g2, cur.info).filter(m => m.ok).map(m => m.id);
+    cur.uid = g2.uid; cur.preview = null; toast(`Aggiunto a ${STATUS[s].title}`);
+    if (motionOK()) as.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 });
+    if (s === 'completed') confetti();
+    return setTimeout(renderDetail, 150);
+  }
+  const sh = t.closest('[data-shot]'); if (sh) return openViewer(+sh.dataset.shot);
+  const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'cart' || act === 'disc') { const b = t.closest('[data-act]'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); return; }
+  if (act === 'more') { cur.expanded = !cur.expanded; renderDetail(); }
+  if (act === 'retry' || act === 'lookup') { cur.err = ''; cur.info = null; if (act === 'lookup' && g) g.rawgId = 0; renderDetail(); fetchDetail(); }
+  if (act === 'settings') openSettings();
+  if (act === 'resetCover' && g) { g.customCover = ''; g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
+  if (act === 'remove' && g) {
+    const b = t.closest('[data-act]');
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tocca di nuovo per confermare'; return; }
+    S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); closeDetail();
+  }
+};
+function renderStatsOnly(fresh) {
+  const g = cur?.uid && findGame(cur.uid); if (!g) return;
+  const boxes = [...D.querySelectorAll('.box')].filter(b => b.querySelector('.medals'));
+  if (!boxes.length) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = statsHTML(g, cur.info);
+  const nb = tmp.firstElementChild; nb.style.animation = 'none'; boxes[0].replaceWith(nb);
+  requestAnimationFrame(() => { const bar = nb.querySelector('.prog i'); if (bar) { bar.style.transition = 'none'; bar.style.width = bar.dataset.w + '%'; } });
+  for (const id of fresh || []) nb.querySelector(`[data-medal="${id}"]`)?.classList.add('new');
+}
+D.addEventListener('input', e => {
+  const g = cur?.uid && findGame(cur.uid); const f = e.target.dataset.field; if (!g || !f) return;
+  if (f === 'hours') { g.hours = Math.max(0, parseFloat(e.target.value.replace(',', '.')) || 0); save(); renderStatsOnly(checkMedals(g)); return; }
+  if (f !== 'store' && f !== 'platform') g[f] = e.target.value;
+  save();
+});
+D.addEventListener('change', async e => {
+  const g = cur?.uid && findGame(cur.uid); if (!g) return;
+  const f = e.target.dataset.field;
+  if (f === 'store') { g.store = e.target.value; save(); }
+  if (f === 'platform') { g.platform = e.target.value; if (!STORES[g.platform].includes(g.store)) g.store = ''; save(); renderDetail(); }
+  if (f === 'startedAt' || f === 'finishedAt') renderStatsOnly(checkMedals(g));
+  if (e.target.matches('[data-cover]') && e.target.files[0]) { g.customCover = await shrinkImage(e.target.files[0]); g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('#viewer')) { $('#viewer').remove(); $('.vclose')?.remove(); }
+  else if (!$('#sheet').hidden) closeSheet();
+  else if (cur) closeDetail();
+});
+
+// Scorrimento dal bordo sinistro per tornare indietro dalla scheda
+let sx = null;
+D.addEventListener('touchstart', e => { const x = e.touches[0].clientX; sx = x < 30 ? x : null; }, { passive: true });
+D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx > 80) closeDetail(); sx = null; }, { passive: true });
+
+// ---------- Avvio ----------
+(async () => {
+  const saved = await store.get('state');
+  if (saved && Array.isArray(saved.games)) {
+    S = Object.assign(S, saved, { settings: Object.assign(S.settings, saved.settings || {}) });
+    S.settings.plat ||= {}; S.settings.sort ||= {};
+    for (const g of S.games) { g.platform ||= 'pc'; }
+  } else {
+    S.games = SAMPLES.map(([id, name, status, rating, hours, platform]) => {
+      const g = newGame({ name, steamId: id, platform, store: platform === 'pc' ? 'Steam' : 'Nintendo eShop', rating, hours, addedAt: Date.now() - Math.random() * 2e9 });
+      setStatus(g, status); g.medals = medalsFor(g, null).filter(m => m.ok).map(m => m.id); return g;
+    });
+    save();
+  }
+  applyTheme(false);
+  render({ stagger: true });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { navigator.storage?.persist?.(); } catch {}
+})();
+}
+</script>
+</body>
+</html>
