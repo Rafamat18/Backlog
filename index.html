@@ -99,7 +99,8 @@ img{display:block}
 .hbar em{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--card)}
 mark{background:none;color:var(--accent);font-weight:800}
 .sect{font-size:13px;color:var(--sub);margin:16px 4px 6px}
-.res.best .th{width:120px;height:68px}
+.res .th{width:48px;height:68px;border-radius:6px}.res .th.land{width:84px;height:48px}
+.res.best .th{width:66px;height:94px}.res.best .th.land{width:120px;height:68px}
 .res.best .tx b{font-size:18px}
 .recent{display:flex;flex-wrap:wrap;gap:8px}
 .recent button{height:34px;padding:0 14px;border-radius:17px;background:var(--card);font-size:15px;transition:transform .2s var(--spring)}
@@ -427,15 +428,15 @@ const STATUS = {
 };
 const ORDER = ['backlog','playing','completed'];
 const PLATS = [
-  ['pc', 'PC', /^pc$/i, '#3a3a3c'], ['mac', 'macOS', /mac/i, '#3a3a3c'], ['linux', 'Linux', /linux/i, '#3a3a3c'],
+  ['pc', 'PC', /^pc$|windows|^(ms-)?dos$/i, '#3a3a3c'], ['mac', 'macOS', /mac/i, '#3a3a3c'], ['linux', 'Linux', /linux/i, '#3a3a3c'],
   ['ps5', 'PS5', /playstation ?5/i, '#0070d1'], ['ps4', 'PS4', /playstation ?4/i, '#0070d1'], ['ps3', 'PS3', /playstation ?3/i, '#0070d1'],
-  ['ps2', 'PS2', /playstation ?2/i, '#0070d1'], ['ps1', 'PS1', /^playstation$/i, '#0070d1'], ['vita', 'PS Vita', /vita/i, '#0070d1'], ['psp', 'PSP', /^psp$/i, '#0070d1'],
+  ['ps2', 'PS2', /playstation ?2/i, '#0070d1'], ['ps1', 'PS1', /^playstation( \(console\))?$|^ps1$/i, '#0070d1'], ['vita', 'PS Vita', /vita/i, '#0070d1'], ['psp', 'PSP', /^psp$|playstation portable/i, '#0070d1'],
   ['xsx', 'Xbox Series', /xbox series/i, '#107c10'], ['xone', 'Xbox One', /xbox one/i, '#107c10'], ['x360', 'Xbox 360', /xbox 360/i, '#107c10'], ['xbox', 'Xbox', /^xbox$/i, '#107c10'],
   ['switch', 'Switch', /switch/i, '#e60012'], ['wiiu', 'Wii U', /wii u/i, '#0a9ad6'], ['wii', 'Wii', /^wii$/i, '#8e8e93'], ['gc', 'GameCube', /gamecube/i, '#5b4fc9'],
-  ['n64', 'N64', /nintendo 64/i, '#4a4a4f'], ['snes', 'SNES', /^snes$|super nintendo|super famicom/i, '#6e6e73'], ['nes', 'NES', /^nes$|famicom/i, '#c4161c'],
+  ['n64', 'N64', /nintendo 64/i, '#4a4a4f'], ['snes', 'SNES', /^snes$|super nintendo|super famicom/i, '#6e6e73'], ['nes', 'NES', /^nes$|^nintendo entertainment system|^family computer|famicom/i, '#c4161c'],
   ['gba', 'GBA', /game boy advance/i, '#4b3f9e'], ['gbc', 'GB Color', /game boy colou?r/i, '#7a4fbb'], ['gb', 'Game Boy', /^game boy$/i, '#6e6e73'],
   ['n3ds', '3DS', /3ds/i, '#ce181e'], ['ds', 'DS', /nintendo dsi?$|^dsi?$/i, '#6e6e73'],
-  ['md', 'Mega Drive', /genesis|mega drive/i, '#222'], ['dc', 'Dreamcast', /dreamcast/i, '#f26a21'], ['saturn', 'Saturn', /saturn/i, '#3a3a3c'],
+  ['md', 'Mega Drive', /genesis|mega ?drive/i, '#222'], ['dc', 'Dreamcast', /dreamcast/i, '#f26a21'], ['saturn', 'Saturn', /saturn/i, '#3a3a3c'],
   ['sms', 'Master System', /master system/i, '#222'], ['gg', 'Game Gear', /game gear/i, '#222'],
   ['ios', 'iOS', /^ios$/i, '#3a3a3c'], ['android', 'Android', /android/i, '#3a3a3c']
 ];
@@ -532,7 +533,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set('state
 
 function newGame(p) {
   return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
-    notes: '', store: '', steamId: 0, rawgId: 0, art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
+    notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', wpCover: '', art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
 }
 function setStatus(g, s) {
   g.status = s;
@@ -629,7 +630,7 @@ function matchScore(qt, nameTok) {
     let best = -3;
     for (const w of nameTok) {
       let s = -3;
-      if (w === t) s = 3;
+      if (w === t) s = t.length === 1 && last ? 1 : 3;
       else if (w.startsWith(t)) s = last ? 2.7 : (t.length >= 3 ? 1.8 : 0.6);
       else if (t.length >= 4 && (lev1(w, t) || lev1(w.slice(0, t.length), t))) s = 1.5;
       else if (t.length >= 3 && w.includes(t)) s = 0.7;
@@ -698,15 +699,183 @@ function highlight(name, variants) {
   }).join('');
 }
 
-async function loadInfo(ref) {
-  let id = ref.rawgId;
-  if (!id) {
-    const r = await rawgSearch(ref.name, 5);
-    const hit = r.find(x => norm(x.name) === norm(ref.name)) || r[0];
-    if (!hit) throw new Error('notfound');
-    id = hit.id;
+// ---------- Wikidata + Wikipedia: schede ufficiali dei giochi ----------
+async function mw(params, host = 'https://www.wikidata.org') {
+  const u = new URL(host + '/w/api.php');
+  for (const [k, v] of Object.entries({ ...params, format: 'json', origin: '*' })) u.searchParams.set(k, v);
+  const r = await fetch(u);
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+async function sparql(q) {
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('net');
+  return (await r.json()).results.bindings;
+}
+const bv = (b, k) => b[k]?.value || '';
+const qid = uri => String(uri).split('/').pop();
+const wikiTitle = url => url ? decodeURIComponent(url.split('/wiki/')[1] || '').replace(/_/g, ' ') : '';
+const wdPlats = s => [...new Set(String(s || '').split('|').map(platKey).filter(Boolean))].sort((a, b) => ALL_PLATS.indexOf(a) - ALL_PLATS.indexOf(b));
+
+// 1) trova gli ID dei videogiochi che corrispondono alla ricerca (titoli in tutte le lingue, italiano compreso)
+async function wdCandidates(variants) {
+  const jobs = [];
+  for (const v of variants) {
+    const t = v.split(' ').filter(Boolean);
+    const words = t.map((w, n) => n === t.length - 1 && w.length >= 2 && !/^\d+$/.test(w) ? w + '*' : w).filter(w => w.length > 1 || /\d/.test(w));
+    if (words.length) {
+      const sr = words.join(' ') + ' haswbstatement:P31=Q7889';
+      jobs.push(mw({ action: 'query', list: 'search', srsearch: sr, srlimit: '30', srnamespace: '0', srprop: '' }).then(d => (d.query?.search || []).map(x => x.title)));
+      jobs.push(mw({ action: 'query', list: 'search', srsearch: sr, srlimit: '30', srnamespace: '0', srprop: '', srsort: 'incoming_links_desc' }).then(d => (d.query?.search || []).map(x => x.title)));
+    }
+    for (const lang of ['it', 'en']) jobs.push(mw({ action: 'wbsearchentities', search: v, language: lang, uselang: lang, type: 'item', limit: '50' }).then(d => (d.search || []).map(x => x.id)));
   }
-  if (infoCache[id]) return infoCache[id];
+  const res = await Promise.allSettled(jobs);
+  if (res.every(r => r.status === 'rejected')) throw new Error('net');
+  const seen = new Set(), out = [];
+  const lists = res.filter(r => r.status === 'fulfilled').map(r => r.value);
+  for (let i = 0; i < 50; i++) for (const l of lists) if (l[i] && !seen.has(l[i])) { seen.add(l[i]); out.push(l[i]); }
+  return out.slice(0, 90);
+}
+
+// 2) dati essenziali, solo per gli elementi che sono davvero videogiochi (righe chiave/valore, senza prodotti cartesiani)
+function kvQuery(ids, full) {
+  const lab = full ? `{ { ?item wdt:P400 ?o . BIND("pl" AS ?k) } UNION { ?item wdt:P178 ?o . BIND("dev" AS ?k) } UNION { ?item wdt:P123 ?o . BIND("pub" AS ?k) }
+      UNION { ?item wdt:P136 ?o . BIND("gen" AS ?k) } UNION { ?item wdt:P404 ?o . BIND("mod" AS ?k) } UNION { ?item wdt:P179 ?o . BIND("ser" AS ?k) }
+      OPTIONAL { ?o rdfs:label ?oIt FILTER(LANG(?oIt) = "it") } OPTIONAL { ?o rdfs:label ?oEn FILTER(LANG(?oEn) = "en") }
+      BIND(IF(?k = "pl", ?oEn, COALESCE(?oIt, ?oEn)) AS ?v) }
+    UNION { ?item p:P444 ?rs . ?rs ps:P444 ?v ; pq:P447 wd:Q150248 . BIND("meta" AS ?k) }`
+    : `{ ?item wdt:P400 ?o . ?o rdfs:label ?v FILTER(LANG(?v) = "en") BIND("pl" AS ?k) }
+    UNION { ?item skos:altLabel ?v FILTER(LANG(?v) IN ("it", "en")) BIND("alias" AS ?k) }`;
+  return `SELECT ?item ?k ?v WHERE {
+    VALUES ?item { ${ids.map(i => 'wd:' + i).join(' ')} }
+    ?item wdt:P31 wd:Q7889 .
+    { ${lab} }
+    UNION { ?item rdfs:label ?v FILTER(LANG(?v) IN ("it", "en")) BIND(CONCAT("lab_", LANG(?v)) AS ?k) }
+    UNION { ?item wdt:P577 ?d0 . BIND(STR(?d0) AS ?v) BIND("date" AS ?k) }
+    UNION { ?item wdt:P1733 ?v . BIND("steam" AS ?k) }
+    UNION { ?item wdt:P2816 ?v . BIND("hltb" AS ?k) }
+    UNION { ?item wikibase:sitelinks ?v . BIND("links" AS ?k) }
+    UNION { ?w schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . BIND(STR(?w) AS ?v) BIND("enw" AS ?k) }
+    UNION { ?w schema:about ?item ; schema:isPartOf <https://it.wikipedia.org/> . BIND(STR(?w) AS ?v) BIND("itw" AS ?k) }
+  }`;
+}
+function kvParse(rows) {
+  const by = new Map();
+  for (const b of rows) {
+    const id = qid(bv(b, 'item')), k = bv(b, 'k'), v = bv(b, 'v');
+    if (!k || !v) continue;
+    if (!by.has(id)) by.set(id, {});
+    const o = by.get(id);
+    (o[k] ||= new Set()).add(v);
+  }
+  return [...by].map(([id, o]) => {
+    const one = k => o[k] ? [...o[k]][0] : '';
+    const many = k => o[k] ? [...o[k]] : [];
+    const it = one('lab_it'), en = one('lab_en');
+    const d = many('date').sort()[0] || '';
+    return {
+      key: 'wd:' + id, wd: id, rawgId: 0, name: it || en, enName: en || it, aliases: many('alias'),
+      released: d.slice(0, 10), links: +one('links') || 0, steamId: +one('steam') || 0, hltbId: one('hltb'),
+      plats: wdPlats(many('pl').join('|')), enw: wikiTitle(one('enw')), itw: wikiTitle(one('itw')), cover: '', art: '',
+      developers: many('dev'), publishers: many('pub'), genres: many('gen'), modes: many('mod'), series: one('ser'),
+      metacritic: +((one('meta').match(/\d+/) || [])[0] || 0)
+    };
+  }).filter(r => r.name);
+}
+async function wdBasics(ids) {
+  if (!ids.length) return [];
+  return kvParse(await sparql(kvQuery(ids, false)));
+}
+
+// 3) copertine da Wikipedia (le immagini delle voci dei giochi sono le scatole originali)
+async function wikiCovers(items) {
+  const need = items.filter(r => !r.cover && (r.enw || r.itw));
+  for (const [lang, key] of [['en', 'enw'], ['it', 'itw']]) {
+    const list = need.filter(r => !r.cover && r[key]);
+    if (!list.length) continue;
+    try {
+      const d = await mw({ action: 'query', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '400', pilicense: 'any', redirects: '1', titles: list.map(r => r[key]).slice(0, 50).join('|') }, `https://${lang}.wikipedia.org`);
+      const map = {};
+      for (const n of d.query?.normalized || []) map[n.to] = n.from;
+      for (const n of d.query?.redirects || []) map[n.to] = map[n.from] || n.from;
+      for (const pg of Object.values(d.query?.pages || {})) {
+        const t = map[pg.title] || pg.title;
+        const r = list.find(x => x[key] === t || x[key] === pg.title);
+        if (r && pg.thumbnail?.source) r.cover = pg.thumbnail.source;
+      }
+    } catch {}
+  }
+  return items;
+}
+const bigWiki = (url, w = 800) => url ? url.replace(/\/(\d+)px-/, `/${w}px-`) : '';
+
+function rankWD(items, variants) {
+  const qts = variants.map(v => toks(v));
+  return items.map(r => {
+    const names = [r.name, r.enName, ...r.aliases.slice(0, 12)];
+    const m = Math.max(...names.flatMap(n => { const nt = toks(n); return qts.map(qt => matchScore(qt, nt)); }));
+    const nt = toks(r.name);
+    const extra = Math.max(0, nt.length - Math.min(...qts.map(q => q.length)));
+    const starts = names.some(n => variants.some(v => fold(n).startsWith(v))) ? 1.5 : 0;
+    return { r, m, score: m * 4 + Math.log10(r.links + 1) * 4 + starts - extra * 0.1 };
+  }).filter(x => x.m > 0.3).sort((a, b) => b.score - a.score).map(x => x.r);
+}
+
+async function wdSmartSearch(q) {
+  const base = fold(q);
+  const variants = [base];
+  const it = italianVariant(q); if (it && it !== base) variants.push(it);
+  const ids = await wdCandidates(variants);
+  const basics = await wdBasics(ids);
+  const list = rankWD(basics, variants).slice(0, 25);
+  await wikiCovers(list);
+  return { list, variants };
+}
+
+// Ricerca completa: prima le schede ufficiali, RAWG solo per ciò che manca (giochi indie poco noti)
+const OFFICIAL_JUNK = /\b(collection|trilogy|bundle|anthology|compilation|pack|dlc|soundtrack|demo|hack|mod|fan ?game|remix|rom)\b/;
+async function fullSearch(q) {
+  const key = 'q:' + fold(q);
+  if (searchCache.has(key)) return searchCache.get(key);
+  const p = (async () => {
+    let wdRes = { list: [], variants: [fold(q)] }, wdErr = null;
+    try { wdRes = await wdSmartSearch(q); } catch (e) { wdErr = e; }
+    let extra = [];
+    if (wdRes.list.length < 6 && S.settings.rawgKey.trim()) {
+      try {
+        const known = new Set(wdRes.list.flatMap(r => [fold(r.name), fold(r.enName)]));
+        const raw = await rawgCached({ search: wdRes.variants[wdRes.variants.length - 1], page_size: '40' });
+        extra = rankResults(raw.filter(r => (r.added || 0) >= 15 && r.released && !OFFICIAL_JUNK.test(fold(r.name)) && !known.has(fold(r.name))), wdRes.variants)
+          .slice(0, 10).map(r => ({ key: 'rawg:' + r.id, wd: '', rawgId: r.id, name: r.name, enName: r.name, aliases: [], released: r.released || '', links: 0,
+            steamId: 0, hltbId: '', plats: platsOf(r), enw: '', itw: '', cover: '', art: r.background_image || '', rawg: true }));
+      } catch {}
+    }
+    if (wdErr && !extra.length) throw wdErr;
+    return { list: wdRes.list, extra, variants: wdRes.variants };
+  })();
+  searchCache.set(key, p);
+  p.catch(() => searchCache.delete(key));
+  return p;
+}
+
+// Scheda completa di un gioco
+async function wdDetails(id) {
+  const [r] = kvParse(await sparql(kvQuery([id], true)));
+  if (!r) throw new Error('notfound');
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+  return { ...r, tba: false, genres: r.genres.map(cap).slice(0, 6), modes: r.modes.map(cap).slice(0, 3), platforms: r.plats };
+}
+async function wikiSummary(lang, title) {
+  const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+
+const blankInfo = () => ({ name: '', enName: '', description: '', descLang: '', released: '', tba: false, developers: [], publishers: [], genres: [], modes: [],
+  series: '', metacritic: 0, rating: 0, ratingsCount: 0, playtime: 0, platforms: [], website: '', art: '', art2: '', shots: [], links: [], steamId: 0, hltbId: '',
+  wpCover: '', wikiUrl: '', rawgId: 0, wd: '', sourceName: '' });
+async function rawgInfo(id) {
   const [d, shots, stores] = await Promise.all([
     rawg('games/' + id),
     rawg(`games/${id}/screenshots`, { page_size: '12' }).catch(() => ({ results: [] })),
@@ -714,37 +883,85 @@ async function loadInfo(ref) {
   ]);
   const links = [];
   let steamId = 0;
-  for (const s of stores.results || []) {
-    const name = RAWG_STORES[s.store_id];
-    if (!name || !s.url) continue;
-    if (s.store_id === 1) { const m = s.url.match(/\/app\/(\d+)/); if (m) steamId = +m[1]; }
-    links.push([name, s.url]);
+  for (const st of stores.results || []) {
+    const name = RAWG_STORES[st.store_id];
+    if (!name || !st.url) continue;
+    if (st.store_id === 1) { const m = st.url.match(/\/app\/(\d+)/); if (m) steamId = +m[1]; }
+    links.push([name, st.url]);
   }
   const modes = (d.tags || []).map(t => t.name).filter(n => /single|multi|co-op|coop|pvp|online/i.test(n)).slice(0, 3);
-  const info = {
-    rawgId: d.id, name: d.name, description: (d.description_raw || '').trim(), released: d.released || '', tba: !!d.tba,
-    developers: (d.developers || []).map(x => x.name), publishers: (d.publishers || []).map(x => x.name),
-    genres: (d.genres || []).map(x => x.name), modes, metacritic: d.metacritic || 0,
-    rating: d.rating || 0, ratingsCount: d.ratings_count || 0, playtime: d.playtime || 0, platforms: platsOf(d),
+  return { ...blankInfo(), rawgId: d.id, name: d.name, enName: d.name, description: (d.description_raw || '').trim(), descLang: 'rawg', released: d.released || '', tba: !!d.tba,
+    developers: (d.developers || []).map(x => x.name), publishers: (d.publishers || []).map(x => x.name), genres: (d.genres || []).map(x => x.name), modes,
+    metacritic: d.metacritic || 0, rating: d.rating || 0, ratingsCount: d.ratings_count || 0, playtime: d.playtime || 0, platforms: platsOf(d),
     website: d.website || '', art: d.background_image || '', art2: d.background_image_additional || '',
-    shots: (shots.results || []).map(s => s.image).filter(Boolean), links, steamId, fetched: Date.now()
-  };
-  infoCache[id] = info;
-  return info;
+    shots: (shots.results || []).map(x => x.image).filter(Boolean), links, steamId, sourceName: 'RAWG' };
+}
+async function rawgFind(name) {
+  const r = await rawgCached({ search: name, page_size: '10' });
+  const n = norm(name);
+  return r.find(x => norm(x.name) === n) || r.find(x => norm(x.name).startsWith(n) && (x.added || 0) >= 15) || null;
+}
+async function loadInfo(ref) {
+  const ck = ref.wd || (ref.rawgId ? 'rawg:' + ref.rawgId : 'name:' + norm(ref.name));
+  if (infoCache[ck]) return infoCache[ck];
+  let wdId = ref.wd;
+  if (!wdId && !ref.rawgId) {
+    try {
+      const r = await fullSearch(ref.name), n = norm(ref.name);
+      const hit = (ref.steamId && r.list.find(x => x.steamId === ref.steamId)) || r.list.find(x => norm(x.name) === n || norm(x.enName) === n || x.aliases.some(a => norm(a) === n)) || r.list[0];
+      if (hit) wdId = hit.wd;
+    } catch {}
+  }
+  let i = null;
+  if (wdId) {
+    const w = await wdDetails(wdId);
+    i = { ...blankInfo(), ...w, links: [], popularity: w.links, sourceName: 'Wikidata' };
+    const [itS, enS] = await Promise.all([w.itw ? wikiSummary('it', w.itw).catch(() => null) : null, w.enw ? wikiSummary('en', w.enw).catch(() => null) : null]);
+    const txt = itS?.extract ? itS : enS?.extract ? enS : null;
+    if (txt) { i.description = txt.extract; i.descLang = txt === itS ? 'it' : 'en'; i.wikiUrl = txt.content_urls?.desktop?.page || ''; }
+    const img = enS?.thumbnail?.source || itS?.thumbnail?.source;
+    if (img) i.wpCover = bigWiki(img, 600);
+  }
+  if (S.settings.rawgKey.trim()) {
+    try {
+      const rid = ref.rawgId || (await rawgFind(i?.enName || ref.name))?.id;
+      if (rid) {
+        const r = await rawgInfo(rid);
+        if (!i) i = r;
+        else {
+          Object.assign(i, { rawgId: r.rawgId, shots: r.shots, art: r.art, art2: r.art2, rating: r.rating, ratingsCount: r.ratingsCount, playtime: r.playtime, links: r.links, website: r.website });
+          if (!i.metacritic) i.metacritic = r.metacritic;
+          if (!i.steamId) i.steamId = r.steamId;
+          if (!i.description) { i.description = r.description; i.descLang = 'rawg'; }
+          if (!i.genres.length) i.genres = r.genres;
+          if (!i.platforms.length) i.platforms = r.platforms;
+          if (!i.modes.length) i.modes = r.modes;
+          if (!i.released) i.released = r.released;
+        }
+      }
+    } catch (e) { if (!i) throw e; }
+  }
+  if (!i) throw new Error('notfound');
+  i.fetched = Date.now();
+  infoCache[ck] = i;
+  return i;
 }
 function applyInfo(g, i) {
-  g.rawgId = i.rawgId; g.info = i;
-  if (!g.steamId && i.steamId && g.platform === 'pc') g.steamId = i.steamId;
+  g.info = i;
+  if (i.rawgId) g.rawgId = i.rawgId;
+  if (i.wd) g.wd = i.wd;
+  if (i.hltbId) g.hltbId = i.hltbId;
   if (!g.steamId && i.steamId) g.steamId = i.steamId;
+  if (i.wpCover) g.wpCover = i.wpCover;
   if (i.art) g.art = i.art;
   if (i.name && g.source !== 'custom') g.name = i.name;
   g.developer = i.developers[0] || g.developer || ''; g.genres = i.genres.slice(0, 3).join(', ') || g.genres; if (i.released) g.released = i.released;
   save();
 }
 function errText(e) {
-  return { nokey: 'Inserisci la chiave RAWG nelle Impostazioni per vedere le schede complete.',
+  return { nokey: 'Inserisci la chiave RAWG nelle Impostazioni.',
            badkey: 'RAWG ha rifiutato la chiave: controllala nelle Impostazioni.',
-           notfound: 'Gioco non trovato su RAWG.' }[e.message] || 'Connessione non riuscita. Riprova.';
+           notfound: 'Scheda non trovata per questo gioco.' }[e.message] || 'Connessione non riuscita. Riprova.';
 }
 
 // ---------- Immagini ----------
@@ -753,6 +970,7 @@ function coverSrcs(g) {
   if (g.customCover) return [[g.customCover, 1]];
   const out = [];
   if (g.steamId) for (const f of ['library_600x900_2x.jpg', 'library_600x900.jpg']) for (const h of STEAM_HOSTS) out.push([`${h}/${g.steamId}/${f}`, 1]);
+  if (g.wpCover) out.push([g.wpCover, 1]);
   if (g.art) out.push([rawgImg(g.art, 640), 0]);
   if (g.steamId) out.push([`${STEAM_HOSTS[0]}/${g.steamId}/header.jpg`, 0]);
   return out;
@@ -804,6 +1022,7 @@ function heroSrcs(g, i) {
   if (i?.art) out.push(rawgImg(i.art, 1280));
   if (g.art) out.push(rawgImg(g.art, 1280));
   if (i?.art2) out.push(rawgImg(i.art2, 1280));
+  if (g.wpCover) out.push(g.wpCover);
   if (g.customCover) out.push(g.customCover);
   return out;
 }
@@ -929,7 +1148,7 @@ function confetti() {
 }
 
 // ---------- Tab e liste ----------
-let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false, searchVariants = [];
+let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false, searchVariants = [], searchExtra = 0;
 function rememberSearch() { const q = searchQ.trim(); if (q.length < 2) return; const r = (S.settings.recent || []).filter(x => fold(x) !== fold(q)); r.unshift(q); S.settings.recent = r.slice(0, 8); save(); }
 
 function renderTabs() {
@@ -1002,64 +1221,66 @@ function cardHTML(g) {
 
 // ---------- Ricerca ----------
 let searchT, searchSeq = 0;
+function ownedOf(r) { return S.games.find(g => (r.wd && g.wd === r.wd) || (r.rawgId && g.rawgId === r.rawgId)); }
+function resCover(r) { return r.steamId ? `${STEAM_HOSTS[0]}/${r.steamId}/library_600x900.jpg` : r.cover || (r.art ? rawgThumb(r.art) : ''); }
 function renderSearch() {
   const main = $('#main');
-  const hasKey = !!S.settings.rawgKey.trim();
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
-  if (!hasKey) {
-    main.innerHTML = `<div class="empty">${big(ICONS.search)}<h2>Attiva la ricerca</h2>
-      <p>Per cercare tra tutti i giochi PC e Switch serve una chiave gratuita di RAWG. Bastano 2 minuti.</p>
-      <button class="pill" data-act="settings">Inserisci la chiave</button><br><br>
-      <button class="pill soft" data-act="manual">Aggiungi un gioco a mano</button></div>`;
-    return;
-  }
   if (searchQ.trim().length < 2) {
     const rec = S.settings.recent || [];
     main.innerHTML = `${rec.length ? `<p class="sect">Ricerche recenti</p><div class="recent">${rec.map(r => `<button data-recent="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
       <div class="empty" style="padding-top:${rec.length ? 30 : 70}px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
-      <p>Scrivi anche solo l'inizio del nome, pure in italiano (“pokemon smeraldo”, “zelda lacrime del regno”): i giochi più famosi escono per primi.</p>
+      <p>Solo giochi ufficiali, di tutte le console. Scrivi anche solo l'inizio del nome, pure in italiano (“pokemon smeraldo”, “zelda lacrime del regno”): i più famosi escono per primi.</p>
       <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
     return;
   }
   if (searchBusy && !searchRes) { main.innerHTML = '<div class="spin"></div>'; return; }
   let html = '';
   if (searchErr) html += `<p class="empty">${esc(searchErr)}</p>`;
+  const row = (r, n) => {
+    const owned = ownedOf(r);
+    const ps = r.plats || [], tags = ps.slice(0, 4).map(k => platTag(k)).join('') + (ps.length > 4 ? `<span class="ptag">+${ps.length - 4}</span>` : '');
+    const alt = r.enName && fold(r.enName) !== fold(r.name) ? r.enName : '';
+    const sub = [r.released ? r.released.slice(0, 4) : '', alt].filter(Boolean).join(' · ');
+    const badge = owned ? `<br><span class="badge" style="background:color-mix(in srgb,${STATUS[owned.status].color} 18%,transparent);color:${STATUS[owned.status].color}">${STATUS[owned.status].label}</span>` : '';
+    const cv = resCover(r);
+    return `<div class="res ${n === 0 ? 'best' : ''}"><button class="resb" data-res="${n}">
+        ${cv ? `<img class="th ${r.art && !r.cover && !r.steamId ? 'land' : ''}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" src="${esc(cv)}">` : '<span class="th"></span>'}
+        <span class="tx"><b>${highlight(r.name, searchVariants)}</b><span>${tags}${esc(sub)}</span>${badge}</span></button>
+        ${owned ? '' : `<button class="plus" data-addres="${n}" aria-label="Aggiungi ${esc(r.name)}">${ICONS.plus}</button>`}</div>`;
+  };
   if (searchRes && searchRes.length) {
+    const off = searchRes.slice(0, searchExtra), ext = searchRes.slice(searchExtra);
     if (searchVariants[1]) html += `<p class="sect">Cercato anche come “${esc(searchVariants[1])}”</p>`;
-    html += `<p class="sect">Migliore corrispondenza</p><div class="results">${searchRes.map((r, n) => {
-      const owned = S.games.find(g => g.rawgId === r.id);
-      const ps = platsOf(r), tags = ps.slice(0, 4).map(k => platTag(k)).join('') + (ps.length > 4 ? `<span class="ptag">+${ps.length - 4}</span>` : '');
-      const sub = [r.released ? r.released.slice(0, 4) : '', (r.genres || []).slice(0, 2).map(x => x.name).join(', ')].filter(Boolean).join(' · ');
-      const badge = owned ? `<br><span class="badge" style="background:color-mix(in srgb,${STATUS[owned.status].color} 18%,transparent);color:${STATUS[owned.status].color}">${STATUS[owned.status].label}</span>` : '';
-      return `<div class="res ${n === 0 ? 'best' : ''}"><button class="resb" data-rawg="${r.id}">
-          ${r.background_image ? `<img class="th" alt="" loading="lazy" onerror="this.style.visibility='hidden'" src="${esc(n === 0 ? rawgImg(r.background_image, 640) : rawgThumb(r.background_image))}">` : '<span class="th"></span>'}
-          <span class="tx"><b>${highlight(r.name, searchVariants)}</b><span>${tags}${esc(sub)}</span>${badge}</span></button>
-          ${owned ? '' : `<button class="plus" data-addrawg="${r.id}" aria-label="Aggiungi ${esc(r.name)}">${ICONS.plus}</button>`}</div>${n === 0 && searchRes.length > 1 ? '</div><p class="sect">Altri risultati</p><div class="results">' : ''}`;
-    }).join('')}</div>`;
+    if (off.length) {
+      html += `<p class="sect">Migliore corrispondenza</p><div class="results">${row(off[0], 0)}</div>`;
+      if (off.length > 1) html += `<p class="sect">Altri giochi</p><div class="results">${off.slice(1).map((r, n) => row(r, n + 1)).join('')}</div>`;
+    }
+    if (ext.length) html += `<p class="sect">Altri risultati da RAWG (giochi meno noti)</p><div class="results">${ext.map((r, n) => row(r, searchExtra + n)).join('')}</div>`;
   } else if (searchRes && !searchErr) {
-    html += `<p class="empty">Nessun gioco PC o Switch trovato per “${esc(searchQ)}”.</p>`;
+    html += `<p class="empty">Nessun gioco trovato per “${esc(searchQ)}”.${S.settings.rawgKey ? '' : ' Per i giochi indie meno noti puoi aggiungere la chiave RAWG nelle Impostazioni.'}</p>`;
   }
   html += `<button class="linkrow" data-act="manual">✎ Non lo trovi? Aggiungi “${esc(searchQ)}” a mano</button>
-    <p class="note">Dati e immagini da <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a> e Steam.</p>`;
+    <p class="note">Giochi e console da <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, descrizioni e copertine da Wikipedia e Steam${S.settings.rawgKey ? ', extra da <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>' : ''}.</p>`;
   main.innerHTML = html;
 }
 function runSearch() {
   clearTimeout(searchT);
   const q = searchQ.trim();
-  if (q.length < 2 || !S.settings.rawgKey.trim()) { searchRes = null; searchErr = ''; renderSearch(); return; }
+  if (q.length < 2) { searchRes = null; searchErr = ''; renderSearch(); return; }
   searchT = setTimeout(async () => {
     const seq = ++searchSeq; searchBusy = true; renderSearch();
-    try { const r = await smartSearch(q); if (seq !== searchSeq) return; searchRes = r.list; searchVariants = r.variants; searchErr = ''; }
+    try { const r = await fullSearch(q); if (seq !== searchSeq) return; searchRes = r.list.concat(r.extra); searchExtra = r.list.length; searchVariants = r.variants; searchErr = ''; }
     catch (e) { if (seq !== searchSeq) return; searchErr = errText(e); searchRes = searchRes || []; }
     searchBusy = false; if (tab === 'search') renderSearch();
   }, 380);
 }
-function gameFromRawg(r, status, platform) {
-  const g = newGame({ name: r.name, rawgId: r.id, art: r.background_image || '', released: r.released || '', platform,
-    store: platform === 'switch' ? '' : '', genres: (r.genres || []).slice(0, 3).map(x => x.name).join(', ') });
+function gameFromResult(r, status, platform) {
+  const g = newGame({ name: r.name, wd: r.wd || '', rawgId: r.rawgId || 0, steamId: r.steamId || 0, hltbId: r.hltbId || '', wpCover: r.cover ? bigWiki(r.cover, 600) : '',
+    art: r.art || '', released: r.released || '', platform });
   setStatus(g, status);
   S.games.push(g); save();
-  loadInfo({ rawgId: r.id, name: r.name }).then(i => { applyInfo(g, i); if (tab !== 'search' && !cur) render(); }).catch(() => {});
+  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(i => { applyInfo(g, i); if (tab !== 'search' && !cur) render(); }).catch(() => {});
   return g;
 }
 
@@ -1079,7 +1300,7 @@ function openDetail(ref) {
   requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); $('#dnav').hidden = false; }));
   setTimeout(() => el.classList.add('still'), 900);
   if (!cur.tint) tintFor(cur);
-  if (g && g.source === 'custom' && !g.rawgId) return;
+  if (g && g.source === 'custom' && !g.rawgId && !g.wd) return;
   const stale = !cur.info || Date.now() - (cur.info.fetched || 0) > 30 * 864e5;
   if (stale) fetchDetail();
 }
@@ -1093,13 +1314,13 @@ async function tintFor(me) {
 }
 async function fetchDetail() {
   const me = cur; const g = me.uid && findGame(me.uid);
-  const ref = g ? { rawgId: g.rawgId, name: g.name } : me.preview;
+  const ref = g ? { wd: g.wd, rawgId: g.rawgId, name: g.name, steamId: g.steamId } : me.preview;
   try {
     const i = await loadInfo(ref);
     if (cur !== me) return;
     me.info = i; me.err = '';
     if (g) { applyInfo(g, i); if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); }
-    else if (me.preview) { me.preview.steamId = i.steamId; me.preview.art = i.art || me.preview.art; me.preview.rawgId = i.rawgId; me.preview.platforms = i.platforms; }
+    else if (me.preview) { const pv = me.preview; pv.steamId = pv.steamId || i.steamId; pv.art = i.art || pv.art; pv.rawgId = i.rawgId || pv.rawgId; pv.wd = i.wd || pv.wd; pv.hltbId = i.hltbId || pv.hltbId; pv.wpCover = i.wpCover || pv.wpCover; if (i.platforms.length) pv.platforms = i.platforms; }
     if (!me.tint) tintFor(me);
   } catch (e) { if (cur !== me) return; me.err = errText(e); }
   renderDetail();
@@ -1289,7 +1510,8 @@ function statsHTML(g, i) {
 const HLTB_ROWS = [['main', 'Storia principale'], ['extra', 'Storia + extra'], ['comp', 'Completista']];
 function hltbHTML(g, p, i) {
   const h = (g && g.hltb) || {};
-  const url = `https://howlongtobeat.com/?q=${encodeURIComponent(p.name)}`;
+  const hid = (g && g.hltbId) || p.hltbId || i?.hltbId;
+  const url = hid ? `https://howlongtobeat.com/game/${encodeURIComponent(hid)}` : `https://howlongtobeat.com/?q=${encodeURIComponent(i?.enName || p.name)}`;
   const max = Math.max(1, ...HLTB_ROWS.map(([k]) => +h[k] || 0), g ? +g.hours || 0 : 0);
   const rows = HLTB_ROWS.map(([k, l]) => {
     const v = +h[k] || 0;
@@ -1325,7 +1547,7 @@ function renderDetail(fx = {}) {
   const facts = i ? [
     ['Sviluppatore', i.developers.slice(0, 2).join(', ')], ['Editore', i.publishers.slice(0, 2).join(', ')],
     ['Uscita', i.tba ? 'Da annunciare' : itDate(i.released)], ['Piattaforme', i.platforms.map(platName).join(', ')],
-    ['Modalità', i.modes.join(', ')], ['Metacritic', i.metacritic ? i.metacritic + '/100' : ''],
+    ['Modalità', i.modes.join(', ')], ['Serie', i.series || ''], ['Metacritic', i.metacritic ? i.metacritic + '/100' : ''],
     ['Voto utenti', i.rating ? `${i.rating.toFixed(1)}/5 (${i.ratingsCount.toLocaleString('it-IT')})` : ''],
     ['Tempo medio', i.playtime ? `~${i.playtime} ore` : '']
   ].filter(f => f[1]) : [];
@@ -1357,25 +1579,27 @@ function renderDetail(fx = {}) {
     h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
   }
 
-  const isCustom = g && g.source === 'custom' && !g.rawgId;
+  const isCustom = g && g.source === 'custom' && !g.rawgId && !g.wd;
   if (!g) h += hltbHTML(null, p, i);
   h += showcaseHTML(p, i);
   if (i) {
     h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
     if (i.description) h += `<div class="box"><h3>Descrizione</h3><div class="desc ${cur.expanded ? '' : 'clip'}">${esc(i.description)}</div>
-      ${i.description.length > 380 ? `<button class="more" data-act="more">${cur.expanded ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}<p class="small">Descrizione in inglese da RAWG.</p></div>`;
+      ${i.description.length > 380 ? `<button class="more" data-act="more">${cur.expanded ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}<p class="small">${i.descLang === 'it' ? 'Da Wikipedia in italiano' : i.descLang === 'en' ? 'Da Wikipedia in inglese (non c’è una voce in italiano)' : 'Descrizione in inglese da RAWG'}${i.wikiUrl ? ` · <a href="${esc(i.wikiUrl)}" target="_blank" rel="noopener">leggi la voce completa</a>` : ''}.</p></div>`;
     if (i.shots.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${i.shots.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
-    const links = i.links.map(([t, u]) => ['Apri su ' + t, u]);
+    const links = (Array.isArray(i.links) ? i.links : []).map(([t, u]) => ['Apri su ' + t, u]);
     if (i.website) links.push(['Sito ufficiale', i.website]);
-    links.push(['Scheda su RAWG', `https://rawg.io/games/${i.rawgId}`]);
+    if (i.steamId && !links.some(l => /steam/i.test(l[0]))) links.unshift(['Apri su Steam', `https://store.steampowered.com/app/${i.steamId}`]);
+    if (i.wikiUrl) links.push(['Voce su Wikipedia', i.wikiUrl]);
+    if (i.rawgId) links.push(['Scheda su RAWG', `https://rawg.io/games/${i.rawgId}`]);
     h += links.filter(([, u]) => /^https?:/i.test(u)).map(([t, u], n) => `<a class="btn ${n === 0 ? 'main' : ''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
   } else if (cur.err) {
     h += `<div class="box" style="text-align:center"><p>${esc(cur.err)}</p><button class="pill soft" data-act="retry">Riprova</button>
       ${S.settings.rawgKey ? '' : ' <button class="pill" data-act="settings">Impostazioni</button>'}</div>`;
   } else if (!isCustom) {
     h += '<div class="spin"></div>';
-  } else if (S.settings.rawgKey) {
+  } else {
     h += `<button class="btn" data-act="lookup">Cerca la scheda online per “${esc(g.name)}”</button>`;
   }
   if (g) h += `<button class="btn del" data-act="remove">Rimuovi dalla libreria</button>`;
@@ -1441,7 +1665,7 @@ function closeSheet() {
 }
 
 function openAddMenu(r, fromEl) {
-  const plats = platsOf(r).length ? platsOf(r) : ['other'];
+  const plats = r.plats?.length ? r.plats : ['other'];
   let plat = plats[0];
   openSheet(`<header><span style="min-width:60px"></span><h3>${esc(r.name)}</h3><button data-act="close">Annulla</button></header>
     ${plats.length > 1 ? `<label class="l" for="pp">Piattaforma</label>${platSelect('class="inp" id="pp"', plats, plat)}` : `<p class="small" style="text-align:center;margin:0">${esc(platName(plat))}</p>`}
@@ -1450,8 +1674,8 @@ function openAddMenu(r, fromEl) {
       const pp = sh.querySelector('#pp'); if (pp) plat = pp.value;
       const b = e.target.closest('[data-pick]'); if (!b) return;
       const s = b.dataset.pick;
-      gameFromRawg(r, s, plat); closeSheet(); renderSearch(); renderTabs();
-      setTimeout(() => flyToTab($(`[data-rawg="${r.id}"] .th`) || fromEl, s), 120);
+      gameFromResult(r, s, plat); closeSheet(); renderSearch(); renderTabs();
+      setTimeout(() => flyToTab($(`[data-res="${searchRes.indexOf(r)}"] .th`) || fromEl, s), 120);
       toast(`Aggiunto a ${STATUS[s].title}`);
     };
   });
@@ -1485,7 +1709,8 @@ function openSettings() {
   openSheet(`<header><span style="min-width:60px"></span><h3>Impostazioni</h3><button class="b" data-act="close">Fine</button></header>
     <label class="l">Aspetto</label>
     <div class="tseg" id="themeSeg">${[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']].map(([k, l]) => `<button data-theme="${k}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <label class="l" for="key">Chiave API di RAWG</label>
+    <label class="l" for="key">Chiave API di RAWG (facoltativa)</label>
+    <p class="small" style="margin:0 4px 8px">La ricerca e le schede funzionano senza chiave (Wikidata e Wikipedia). Con RAWG aggiungi screenshot, voto degli utenti, tempo medio, link ai negozi e i giochi indie meno noti.</p>
     <input class="inp" id="key" value="${esc(S.settings.rawgKey)}" placeholder="Incolla qui la chiave" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="btn main" id="testKey" style="background:var(--accent)">Salva e verifica</button>
     <p class="small" id="keyMsg"></p>
@@ -1510,7 +1735,7 @@ function openSettings() {
       const m = $('#keyMsg', sh);
       if (!S.settings.rawgKey) { m.textContent = 'Chiave rimossa.'; return; }
       m.textContent = 'Verifica in corso…'; m.style.color = '';
-      try { await rawg('games', { page_size: '1' }); m.textContent = '✓ Funziona! Ora puoi cercare tutti i giochi PC e Switch.'; m.style.color = 'var(--green)'; render(); }
+      try { await rawg('games', { page_size: '1' }); m.textContent = '✓ Funziona! Ora le schede hanno anche screenshot e voti.'; m.style.color = 'var(--green)'; render(); }
       catch (e) { m.textContent = errText(e); m.style.color = 'var(--red)'; }
     };
     $('#exp', sh).onclick = exportData;
@@ -1610,12 +1835,13 @@ $('#main').onclick = e => {
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
-  const add = t.closest('[data-addrawg]'); if (add) { rememberSearch(); const r = searchRes.find(x => x.id === +add.dataset.addrawg); return r && openAddMenu(r, add); }
-  const rw = t.closest('[data-rawg]');
+  const add = t.closest('[data-addres]'); if (add) { rememberSearch(); const r = searchRes[+add.dataset.addres]; return r && openAddMenu(r, add); }
+  const rw = t.closest('[data-res]');
   if (rw) {
-    const r = searchRes.find(x => x.id === +rw.dataset.rawg); if (!r) return; rememberSearch();
-    const owned = S.games.find(g => g.rawgId === r.id);
-    return openDetail(owned ? { uid: owned.uid } : { name: r.name, rawgId: r.id, art: r.background_image || '', released: r.released || '', platforms: platsOf(r), platform: platsOf(r)[0] || 'pc' });
+    const r = searchRes[+rw.dataset.res]; if (!r) return; rememberSearch();
+    const owned = ownedOf(r);
+    return openDetail(owned ? { uid: owned.uid } : { name: r.name, wd: r.wd, rawgId: r.rawgId, steamId: r.steamId, hltbId: r.hltbId, wpCover: r.cover ? bigWiki(r.cover, 600) : '',
+      art: r.art || '', released: r.released || '', platforms: r.plats, platform: r.plats?.[0] || 'pc' });
   }
   const act = t.closest('[data-act]')?.dataset.act;
   if (act === 'goSearch') { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); }
@@ -1650,7 +1876,7 @@ D.onclick = e => {
   if (as && cur.preview) {
     const pv = cur.preview, s = as.dataset.addstatus;
     const plat = cur.pplat || pv.platforms?.[0] || pv.platform || 'pc';
-    const g2 = newGame({ name: cur.info?.name || pv.name, rawgId: pv.rawgId, art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
+    const g2 = newGame({ name: cur.info?.name || pv.name, wd: pv.wd || '', rawgId: pv.rawgId || 0, hltbId: pv.hltbId || '', wpCover: pv.wpCover || '', art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
     setStatus(g2, s); S.games.push(g2);
     if (cur.info) applyInfo(g2, cur.info); else save();
     g2.medals = medalsFor(g2, cur.info).filter(m => m.ok).map(m => m.id);
@@ -1664,7 +1890,7 @@ D.onclick = e => {
   if (act === 'disc' || act === 'flipm') { t.closest('[data-act]').classList.toggle('flip'); return; }
   if (act === 'media') { const b = t.closest('[data-act]'); if (b.classList.contains('code') && b.classList.contains('go')) return; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); return; }
   if (act === 'more') { cur.expanded = !cur.expanded; renderDetail(); }
-  if (act === 'retry' || act === 'lookup') { cur.err = ''; cur.info = null; if (act === 'lookup' && g) g.rawgId = 0; renderDetail(); fetchDetail(); }
+  if (act === 'retry' || act === 'lookup') { cur.err = ''; cur.info = null; if (act === 'lookup' && g) { g.rawgId = 0; g.wd = ''; } renderDetail(); fetchDetail(); }
   if (act === 'settings') openSettings();
   if (act === 'resetCover' && g) { g.customCover = ''; g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
   if (act === 'remove' && g) {
@@ -1712,6 +1938,15 @@ let sx = null;
 D.addEventListener('touchstart', e => { const x = e.touches[0].clientX; sx = x < 30 ? x : null; }, { passive: true });
 D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx > 80) closeDetail(); sx = null; }, { passive: true });
 
+// Completa copertine e dati dei giochi in libreria che non li hanno ancora
+async function enrichLibrary() {
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.wd && !g.customCover && !g.info).slice(0, 12);
+  for (const g of todo) {
+    try { applyInfo(g, await loadInfo({ name: g.name, steamId: g.steamId, rawgId: g.rawgId })); } catch {}
+    if (!cur && tab !== 'search') renderList({ noExit: true });
+    await new Promise(r => setTimeout(r, 300));
+  }
+}
 // ---------- Avvio ----------
 (async () => {
   const saved = await store.get('state');
@@ -1728,6 +1963,7 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
   }
   applyTheme(false);
   render({ stagger: true });
+  setTimeout(enrichLibrary, 1200);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   try { navigator.storage?.persist?.(); } catch {}
 })();
