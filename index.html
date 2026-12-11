@@ -191,6 +191,25 @@ mark{background:none;color:var(--accent);font-weight:800}
 .vtog{display:inline-flex;background:var(--card2);border-radius:9px;padding:2px}
 .vtog button{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:700;color:var(--sub)}
 .vtog button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.hcase{position:relative;flex:none}
+.hcase.has3d .casef{display:none}
+.b3dimg{display:block;width:142px;max-height:220px;object-fit:contain;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5));animation:casein .9s var(--spring) both}
+.face.s .spimg{width:100%;height:100%;object-fit:fill}
+.realcart{width:150px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.4))}
+.realcart .m3d{position:relative;width:100%;height:auto;transform-style:preserve-3d;transition:transform .8s var(--spring)}
+.realcart.flip .m3d{transform:rotateY(180deg)}
+.realcart.go .m3d{animation:insert .9s var(--spring)}
+.realcart .mf{position:relative;filter:none}.realcart .mb{position:absolute;inset:0;filter:none}
+.realcart img{display:block;width:100%;height:auto;max-height:180px;object-fit:contain}
+.realcart .mb img{height:100%}
+.realdisc{width:150px;height:150px;padding:0;border-radius:50%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.4))}
+.realdisc img{width:100%;height:100%;object-fit:contain;animation:spin 18s linear infinite}
+.realdisc.go img{animation:spin .9s cubic-bezier(.3,.1,.3,1) 2}
+.realstatic img{display:block;width:140px;max-height:170px;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(0,0,0,.4))}
+.spine.realsp{background:#222;overflow:hidden}
+.spine.realsp img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2}
+.spine.realsp::after{content:"";position:absolute;inset:0;z-index:3;box-shadow:inset 2px 0 0 rgba(255,255,255,.25),inset -2px 0 0 rgba(0,0,0,.3);pointer-events:none}
+.spine.realsp.noimg{background:var(--cc)}
 .pullout{display:flex;gap:16px;align-items:center;margin:8px 0 6px}
 .pullout .casef{width:120px;transform:none;animation:pull .6s var(--spring) both}
 @keyframes pull{from{transform:translateY(60px) rotate(-6deg);opacity:0}}
@@ -510,7 +529,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '1.9 · 12 dicembre 2026';
+const APP_VERSION = '2.0 · 12 dicembre 2026';
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -623,7 +642,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set('state
 
 function newGame(p) {
   return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
-    notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', igdb: '', igdbCover: '', wpCover: '', boxart: '', shotsRetro: [], art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
+    notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', igdb: '', igdbCover: '', wpCover: '', boxart: '', shotsRetro: [], real: null, art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
 }
 function setStatus(g, s) {
   g.status = s;
@@ -841,6 +860,7 @@ function shelfHTML(list, width) {
     const g = it.g, isNew = !shelfSeen.has(g.uid);
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g)}</button>`;
+    if (g.real?.spine) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} in collezione · ${consoles} ${consoles === 1 ? 'console' : 'console'}</span></div>
@@ -893,6 +913,44 @@ async function timesFor(names, year) {
   return null;
 }
 
+// ---------- Immagini reali: scatole, coste, cartucce, dischi (LaunchBox Games Database) ----------
+const mediaIdx = {};
+const LB = 'https://images.launchbox-app.com/';
+function nameKeys(names) {
+  return [...new Set(names.filter(Boolean).flatMap(n => {
+    const k = tkey(n);
+    return [k, k.replace(/ version$/, ''), k + ' version', k.split(' and ')[0], k.replace(/ (remastered|hd|deluxe|definitive edition)$/, '')];
+  }))].filter(k => k.length > 1);
+}
+async function realMedia(platform, names) {
+  if (!platform || platform === 'other') return null;
+  for (const k of nameKeys(names)) {
+    const sk = tshard(k), id = platform + '/' + sk;
+    mediaIdx[id] ||= fetch(`media/${platform}/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const sh = await mediaIdx[id];
+    if (!Object.hasOwn(sh, k)) continue;
+    const r = sh[k], u = f => f ? LB + encodeURIComponent(f) : '';
+    return { front: u(r.f), back: u(r.b), spine: u(r.s), box3d: u(r.d3), cart: u(r.c), cartBack: u(r.cb), disc: u(r.d) };
+  }
+  return null;
+}
+async function withReal(list) {
+  await Promise.all(list.map(async r => {
+    const pl = sf.plat && (r.plats || []).includes(sf.plat) ? sf.plat : (r.plats || [])[0];
+    const m = await realMedia(pl, [r.enName, r.name, ...(r.aliases || [])]);
+    if (m && m.front) r.realFront = m.front;
+  }));
+  return list;
+}
+async function ensureReal(list) {
+  const todo = list.filter(g => !g.realChecked && g.source !== 'custom').slice(0, 20);
+  if (!todo.length) return 0;
+  let found = 0;
+  await Promise.all(todo.map(async g => { const m = await finishGame(g, g.info); g.realChecked = 1; if (m) found++; }));
+  save();
+  return found;
+}
+
 // ---------- Artwork per console (libretro-thumbnails: scatole europee, titolo, gioco) ----------
 const artIdx = {};
 const RETRO_ART = ['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'ds', 'n3ds', 'gc', 'wii', 'wiiu', 'switch', 'ps1', 'ps2', 'ps3', 'psp', 'vita', 'md', 'sms', 'gg', 'dc', 'saturn', 'xbox', 'x360'];
@@ -916,9 +974,10 @@ async function retroArt(platform, names) {
 // Completa artwork e tempi di un gioco in libreria (o di un'anteprima)
 async function finishGame(p, i) {
   const names = [i?.enName, i?.name, p.name, ...(i?.aliases || [])];
-  const a = await retroArt(p.platform, names);
+  const [a, m] = await Promise.all([retroArt(p.platform, names), realMedia(p.platform, names)]);
   if (a) { p.boxart = a.box || p.boxart || ''; p.shotsRetro = [a.title, a.snap].filter(Boolean); }
-  return a;
+  p.real = m || null; p.realChecked = 1;
+  return m || a;
 }
 
 // ---------- Dati IGDB pre-scaricati (copertine, popolarità, tempi di gioco) ----------
@@ -942,6 +1001,7 @@ async function withIgdb(list) {
   return list;
 }
 const coverList = r => [
+  ...(r.realFront ? [r.realFront] : []),
   ...(r.steamId ? [`${STEAM_HOSTS[0]}/${r.steamId}/library_600x900_2x.jpg`, `${STEAM_HOSTS[1]}/${r.steamId}/library_600x900.jpg`] : []),
   ...(r.igdbCover ? [igdbCover(r.igdbCover, 'cover_big')] : []),
   ...(r.cover ? [r.cover] : []),
@@ -1016,7 +1076,7 @@ async function recommendations() {
     const ids = rows.map(b => qid(bv(b, 'g')));
     const basics = await wdBasics(ids);
     basics.sort((a, b) => b.links - a.links);
-    await Promise.all([wikiCovers(basics), withIgdb(basics)]);
+    await Promise.all([wikiCovers(basics), withIgdb(basics), withReal(basics)]);
     return basics;
   })();
   recsP.catch(() => { recsP = null; });
@@ -1163,7 +1223,7 @@ async function wdSmartSearch(q) {
   await withIgdb(list);
   list.forEach(r => { r._s += Math.log10((r.ratings || 0) + 1) * 2; });
   list.sort((a, b) => b._s - a._s);
-  await wikiCovers(list.slice(0, 40));
+  await Promise.all([wikiCovers(list.slice(0, 40)), withReal(list.slice(0, 40))]);
   return { list, variants: variants.filter(v => v !== fold(q) || !pq.plat), plat: pq.plat };
 }
 
@@ -1312,6 +1372,7 @@ function coverSrcs(g) {
   const out = [];
   if (g.steamId) for (const f of ['library_600x900_2x.jpg', 'library_600x900.jpg']) for (const h of STEAM_HOSTS) out.push([`${h}/${g.steamId}/${f}`, 1]);
   if (g.boxart) out.splice(g.platform === 'pc' ? out.length : 0, 0, [g.boxart, 1]);
+  if (g.real?.front) out.unshift([g.real.front, 1]);
   if (g.igdbCover) out.push([igdbCover(g.igdbCover), 1]);
   if (g.wpCover) out.push([g.wpCover, 1]);
   if (g.art) out.push([rawgImg(g.art, 640), 0]);
@@ -1551,7 +1612,8 @@ function renderList(opts = {}) {
     main.innerHTML = `<div class="meta"><span>${hours ? `${Math.round(hours)} ore di gioco` : ''}</span>${vt}</div>
       ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
       ${shelfHTML(list, main.clientWidth || 360)}`;
-    hydrate(main); animateShelf(main); ensureTints(list);
+    hydrate(main); animateShelf(main);
+    ensureReal(list).then(n => { if (n && tab === 'completed' && S.settings.shelf && !cur) renderList({ noExit: true }); else ensureTints(list); });
     return;
   }
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
@@ -1656,7 +1718,7 @@ function runSearch() {
   }, 380);
 }
 function gameFromResult(r, status, platform) {
-  const g = newGame({ name: r.name, wd: r.wd || '', rawgId: r.rawgId || 0, steamId: r.steamId || 0, hltbId: r.hltbId || '', igdb: r.igdb || '', igdbCover: r.igdbCover || '', wpCover: r.cover ? bigWiki(r.cover, 600) : '',
+  const g = newGame({ real: r.realFront ? { front: r.realFront } : null, name: r.name, wd: r.wd || '', rawgId: r.rawgId || 0, steamId: r.steamId || 0, hltbId: r.hltbId || '', igdb: r.igdb || '', igdbCover: r.igdbCover || '', wpCover: r.cover ? bigWiki(r.cover, 600) : '',
     art: r.art || '', released: r.released || '', platform });
   setStatus(g, status);
   S.games.push(g); save();
@@ -1843,6 +1905,14 @@ function mediaHTML(type, cov, art) {
 
 function yearOf(p, i) { const s = i?.released || p.released || ''; return s ? +s.slice(0, 4) : 0; }
 
+function realMediaHTML(p, type) {
+  const m = p.real; if (!m) return '';
+  if (type === 'umd' && m.disc) return `<div class="realstatic"><img alt="UMD" src="${esc(m.disc)}"></div>`;
+  if (DISCS.includes(type) && m.disc) return `<button class="media realdisc" data-act="realdisc" aria-label="Disco reale"><img alt="" src="${esc(m.disc)}"></button>`;
+  if (m.cart) return `<button class="media realcart ${m.cartBack ? 'flipm' : ''}" data-act="${m.cartBack ? 'flipm' : 'media'}" aria-label="Supporto reale"><div class="m3d"><div class="mf"><img alt="" src="${esc(m.cart)}"></div>${m.cartBack ? `<div class="mb"><img alt="" src="${esc(m.cartBack)}"></div>` : ''}</div></button>`;
+  if ((type === 'code' || type === 'floppy') && m.disc) return `<button class="media realdisc" data-act="realdisc" aria-label="Disco reale"><img alt="" src="${esc(m.disc)}"></button>`;
+  return '';
+}
 function showcaseHTML(p, i) {
   const k = p.platform || 'pc', y = yearOf(p, i);
   const type = mediaFor(k, y), cs = caseFor(k, y);
@@ -1859,14 +1929,14 @@ function showcaseHTML(p, i) {
       ${digitalOnly ? '' : `<div class="stage" id="stage" aria-label="Confezione 3D: trascina per ruotarla, tocca per girarla">
         <div class="float"><div class="box3d ${boxCls}" id="box3d" style="--w:${cs.w}px;--h:${cs.h}px;--d:${cs.d}px;--c:${cs.c || 'var(--tint)'};--ry:${cur.flipped}deg">
           <div class="face f">${imgChainHTML(front)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
-          <div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>
-          <div class="face s l"><span>${esc(p.name)}</span></div><div class="face s r"></div>
+          ${p.real?.back ? `<div class="face b">${imgChainHTML([p.real.back])}</div>` : `<div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>`}
+          <div class="face s l">${p.real?.spine ? `<img alt="" class="spimg" src="${esc(p.real.spine)}">` : `<span>${esc(p.name)}</span>`}</div><div class="face s r"></div>
           <div class="face t u"></div><div class="face t d"></div>
         </div></div>
         <div class="shadow3d"></div>
         <div class="cap">Confezione ${esc(platName(k))}</div>
       </div>`}
-      <div class="stage">${mediaHTML(type, cov, art)}<div class="cap">${esc(label)}${y && ['pc', 'mac'].includes(k) ? ` (${y})` : ''}</div></div>
+      <div class="stage">${realMediaHTML(p, type) || mediaHTML(type, cov, art)}<div class="cap">${esc(label)}${realMediaHTML(p, type) ? ' · immagine reale' : ''}${y && ['pc', 'mac'].includes(k) ? ` (${y})` : ''}</div></div>
     </div></div>`;
 }
 
@@ -1947,7 +2017,7 @@ function renderDetail(fx = {}) {
     i?.series ? `<span class="hs"><b>${esc(i.series)}</b><small>serie</small></span>` : ''
   ].join('');
   let h = `<div class="hero2"><img alt="" id="heroImg"><div class="hgrad"></div><div class="htop"><span class="pchip" style="background:${PLAT[pk]?.color || '#555'}">${esc(platName(pk))}</span></div></div><div class="dbody">
-    <div class="dhead2"><div class="casef k-${hcs.kind}" style="--cc:${hcs.c || 'var(--tint)'}">${coverHTML(p)}</div>
+    <div class="dhead2"><div class="hcase ${p.real?.box3d ? 'has3d' : ''}">${p.real?.box3d ? `<img class="b3dimg" alt="" src="${esc(p.real.box3d)}" onerror="this.parentNode.classList.remove('has3d');this.remove()">` : ''}<div class="casef k-${hcs.kind}" style="--cc:${hcs.c || 'var(--tint)'}">${coverHTML(p)}</div></div>
       <div class="dtit"><h2>${esc(title)}</h2><p>${esc([i?.developers?.[0] || p.developer, i?.publishers?.[0] && i.publishers[0] !== i?.developers?.[0] ? i.publishers[0] : ''].filter(Boolean).join(' · ') || g?.store || '')}</p>
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
@@ -2296,7 +2366,7 @@ D.onclick = e => {
   if (as && cur.preview) {
     const pv = cur.preview, s = as.dataset.addstatus;
     const plat = cur.pplat || pv.platforms?.[0] || pv.platform || 'pc';
-    const g2 = newGame({ boxart: plat === pv.platform ? pv.boxart || '' : '', shotsRetro: plat === pv.platform ? pv.shotsRetro || [] : [], name: cur.info?.name || pv.name, wd: pv.wd || '', rawgId: pv.rawgId || 0, hltbId: pv.hltbId || '', igdb: pv.igdb || '', igdbCover: pv.igdbCover || '', wpCover: pv.wpCover || '', art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
+    const g2 = newGame({ boxart: plat === pv.platform ? pv.boxart || '' : '', shotsRetro: plat === pv.platform ? pv.shotsRetro || [] : [], real: plat === pv.platform ? pv.real || null : null, realChecked: plat === pv.platform && pv.realChecked ? 1 : 0, name: cur.info?.name || pv.name, wd: pv.wd || '', rawgId: pv.rawgId || 0, hltbId: pv.hltbId || '', igdb: pv.igdb || '', igdbCover: pv.igdbCover || '', wpCover: pv.wpCover || '', art: pv.art || '', released: pv.released || '', steamId: pv.steamId || 0, platform: plat, tint: cur.tint });
     setStatus(g2, s); S.games.push(g2);
     if (cur.info) applyInfo(g2, cur.info); else save();
     g2.medals = medalsFor(g2, cur.info).filter(m => m.ok).map(m => m.id);
@@ -2307,6 +2377,7 @@ D.onclick = e => {
   }
   const sh = t.closest('[data-shot]'); if (sh) return openViewer(+sh.dataset.shot);
   const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'realdisc') { const b = t.closest('[data-act]'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); return; }
   if (act === 'disc' || act === 'flipm') { t.closest('[data-act]').classList.toggle('flip'); return; }
   if (act === 'media') { const b = t.closest('[data-act]'); if (b.classList.contains('code') && b.classList.contains('go')) return; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); return; }
   if (act === 'more') { cur.expanded = !cur.expanded; renderDetail(); }
@@ -2337,11 +2408,11 @@ D.addEventListener('input', e => {
   save();
 });
 D.addEventListener('change', async e => {
-  if (e.target.matches('[data-pplat]')) { cur.pplat = e.target.value; if (cur.preview) { cur.preview.platform = cur.pplat; cur.preview.boxart = ''; cur.preview.shotsRetro = []; finishGame(cur.preview, cur.info).then(() => renderDetail()); } cur.flipped = 0; return renderDetail(); }
+  if (e.target.matches('[data-pplat]')) { cur.pplat = e.target.value; if (cur.preview) { cur.preview.platform = cur.pplat; cur.preview.boxart = ''; cur.preview.shotsRetro = []; cur.preview.real = null; finishGame(cur.preview, cur.info).then(() => renderDetail()); } cur.flipped = 0; return renderDetail(); }
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
   const f = e.target.dataset.field;
   if (f === 'store') { g.store = e.target.value; save(); }
-  if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; g.boxart = ''; g.shotsRetro = []; save(); renderDetail(); finishGame(g, cur.info).then(() => { save(); renderDetail(); }); }
+  if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; g.boxart = ''; g.shotsRetro = []; g.real = null; save(); renderDetail(); finishGame(g, cur.info).then(() => { save(); renderDetail(); }); }
   if (f === 'startedAt' || f === 'finishedAt') renderStatsOnly(checkMedals(g));
   if (e.target.dataset.hltb) { refreshHltb(); renderStatsOnly(checkMedals(g)); }
   if (e.target.matches('[data-cover]') && e.target.files[0]) { g.customCover = await shrinkImage(e.target.files[0]); g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
@@ -2360,7 +2431,7 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
-  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || !g.realChecked || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; });
   for (const g of todo) {
     try { const i = await loadInfo({ name: g.name, steamId: g.steamId, rawgId: g.rawgId }); applyInfo(g, i); await finishGame(g, i); save(); } catch {}
