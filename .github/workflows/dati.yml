@@ -6,7 +6,7 @@ on:
     - cron: '41 4 1 * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/dati.yml', 'tools/data.mjs', 'tools/times-extra.json']
+    paths: ['.github/workflows/dati.yml', 'tools/data.mjs', 'tools/media.mjs', 'tools/times-extra.json']
 
 permissions:
   contents: write
@@ -28,9 +28,18 @@ jobs:
         run: node tools/data.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scatole, coste, cartucce e dischi reali (LaunchBox)
+        continue-on-error: true
+        run: |
+          curl -sSL --retry 3 -A "backlog-app-data/1.0 (+https://github.com/Rafamat18/Backlog)" -o Metadata.zip https://gamesdb.launchbox-app.com/Metadata.zip
+          ls -la Metadata.zip
+          unzip -o -q Metadata.zip Metadata.xml
+          grep -c "<GameImage>" Metadata.xml || true
+          node --max-old-space-size=6000 tools/media.mjs
+          rm -f Metadata.zip Metadata.xml
       - name: Salva i dati nel repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for d in times art; do [ -d "$d" ] && git add -A "$d"; done
+          for d in times art media; do [ -d "$d" ] && git add -A "$d"; done
           git diff --cached --quiet || (git commit -m "Aggiorna tempi di gioco e artwork" && git pull --rebase && git push)
