@@ -78,3 +78,11 @@ for (const [plat, shards] of Object.entries(out)) {
 }
 await writeFile('media/meta.json', JSON.stringify({ updated: new Date().toISOString(), games: n, base: 'https://images.launchbox-app.com/', source: 'LaunchBox Games Database' }));
 console.log('Indicizzati', n, 'giochi su', Object.keys(out).length, 'piattaforme');
+
+// Verifica che le immagini siano raggiungibili all'indirizzo usato dall'app
+for (const f of ['613fb154-9850-4d58-9885-eab2d13153b5.jpg', 'r2_869dff91-9f2d-441b-a3e9-128ac9980713.png']) {
+  try {
+    const r = await fetch('https://images.launchbox-app.com/' + f, { method: 'HEAD' });
+    console.log('Controllo immagine', f, r.status, r.headers.get('content-type'), 'CORS:', r.headers.get('access-control-allow-origin'));
+  } catch (e) { console.log('Controllo immagine fallito', f, e.message); }
+}
