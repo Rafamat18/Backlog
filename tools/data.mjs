@@ -29,7 +29,7 @@ function* csvRows(text) {
 
 async function buildTimes() {
   const files = ['PC', 'PlayStation', 'Nintendo', 'Xbox'];
-  const seen = new Set(), out = Object.create(null);
+  const seen = new Set(), out = Object.create(null), byGenre = Object.create(null);
   let n = 0, sample = null;
   for (const f of files) {
     const urls = [`https://huggingface.co/datasets/claudioDsi94/PlayMyData/resolve/main/all_games_${f}.csv`,
@@ -60,6 +60,7 @@ async function buildTimes() {
       ((out[shard(k)] ||= Object.create(null))[k] ||= []).push([year, half(main), half(extra), half(comp), polled]);
       n++;
       if (!sample && /emerald/i.test(name)) sample = [name, main, extra, comp, polled];
+      if (polled >= 3) for (const gid of ['all', ...String(get('genres') || '').match(/\d+/g) || []]) (byGenre[gid] ||= []).push([main, extra, comp]);
     }
   }
   try {
@@ -75,6 +76,11 @@ async function buildTimes() {
   await rm('times', { recursive: true, force: true });
   await mkdir('times', { recursive: true });
   for (const [k, v] of Object.entries(out)) await writeFile(`times/${k}.json`, JSON.stringify(v));
+  const med = a => { const s = a.filter(x => x > 0).sort((x, y) => x - y); if (!s.length) return 0; const m = s.length >> 1; return half(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2); };
+  const gm = {};
+  for (const [gid, rows] of Object.entries(byGenre)) if (rows.length >= 20) gm[gid] = [med(rows.map(r => r[0])), med(rows.map(r => r[1])), med(rows.map(r => r[2])), rows.length];
+  await writeFile('times/genres.json', JSON.stringify(gm));
+  console.log('Mediane per genere:', JSON.stringify(gm).slice(0, 300));
   await writeFile('times/meta.json', JSON.stringify({ updated: new Date().toISOString(), games: n, source: 'PlayMyData (Zenodo 10797761, CC BY 4.0) - HowLongToBeat' }));
   return true;
 }

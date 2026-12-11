@@ -1,4 +1,38 @@
 {
-  "_nota": "Tempi aggiunti a mano da fonti che citano HowLongToBeat, per giochi assenti dalla raccolta PlayMyData. Formato: nome -> [anno, storia, storia+extra, completista, giocatori]",
-  "Pokémon Emerald": [2004, 30.5, 65.5, 205, 0]
+  "_nota": "Tempi di HowLongToBeat riportati da fonti che li citano, per giochi assenti dalla raccolta PlayMyData (uscite recenti e alcune console portatili). Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori]; 0 = dato non disponibile.",
+  "Pokémon Emerald": [
+    2004,
+    30.5,
+    65.5,
+    205,
+    0
+  ],
+  "Hades II": [
+    2025,
+    31,
+    52.5,
+    104,
+    0
+  ],
+  "Death Stranding 2: On the Beach": [
+    2025,
+    35.5,
+    64,
+    0,
+    0
+  ],
+  "Clair Obscur: Expedition 33": [
+    2025,
+    25,
+    37,
+    57,
+    0
+  ],
+  "Donkey Kong Bananza": [
+    2025,
+    20,
+    0,
+    0,
+    0
+  ]
 }
