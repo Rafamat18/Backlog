@@ -88,6 +88,23 @@ img{display:block}
 .pill.soft{background:var(--card2);color:var(--accent)}
 .note{font-size:12px;color:var(--sub);margin-top:24px;text-align:center}
 </style>
+<style>
+.hrow{margin:12px 0}
+.hl{display:flex;align-items:center;gap:6px}
+.hl span{flex:1;color:var(--sub);font-size:15px}
+.hl input{width:68px;text-align:right;border:0;background:var(--card2);border-radius:8px;padding:6px 8px;font-size:16px;font-weight:700}
+.hl small{color:var(--sub);font-size:13px}
+.hbar{position:relative;height:8px;border-radius:4px;background:var(--card2);margin-top:7px}
+.hbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--tint-btn),color-mix(in srgb,var(--tint) 55%,#fff));transition:width .9s var(--ease)}
+.hbar em{position:absolute;top:-4px;width:3px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 0 2px var(--card)}
+mark{background:none;color:var(--accent);font-weight:800}
+.sect{font-size:13px;color:var(--sub);margin:16px 4px 6px}
+.res.best .th{width:120px;height:68px}
+.res.best .tx b{font-size:18px}
+.recent{display:flex;flex-wrap:wrap;gap:8px}
+.recent button{height:34px;padding:0 14px;border-radius:17px;background:var(--card);font-size:15px;transition:transform .2s var(--spring)}
+.recent button:active{transform:scale(.94)}
+</style>
 <main class="wrap" id="main"></main>
 
 <style>
@@ -268,13 +285,6 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 .umd .win::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.28),transparent 40%)}
 .umd .lab{left:14px;right:14px;top:12px;height:58px;border-radius:14px 14px 4px 4px/10px 10px 4px 4px;z-index:2;box-shadow:0 1px 0 rgba(255,255,255,.2)}
 
-/* floppy 3,5" */
-.floppy{width:126px;height:130px;background:linear-gradient(160deg,#41444c,#1e2025);border-radius:4px;clip-path:polygon(0 0,100% 0,100% 100%,7% 100%,0 93%)}
-.floppy .shut{position:absolute;left:22%;right:20%;top:0;height:40%;background:linear-gradient(90deg,#a7abb4,#eef0f4 40%,#b3b7bf);border-radius:0 0 2px 2px}
-.floppy .shut::after{content:"";position:absolute;left:60%;width:17%;top:12%;height:66%;background:#1e2025;border-radius:2px}
-.floppy .lab{left:9%;right:9%;bottom:0;height:48%;border-radius:3px 3px 0 0;border:4px solid #f4f4f2;border-bottom:0}
-.floppy .wp{position:absolute;right:6%;bottom:5%;width:8px;height:8px;background:#0c0c0e;border-radius:1px}
-
 /* codice digitale */
 .code{width:172px;height:108px;border-radius:9px;overflow:hidden;background:#111}
 .code .lab{inset:0 0 36% 0}
@@ -285,42 +295,70 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 .code.go .sc::after{transform:translateX(105%)}
 .code.go{animation:none}
 
-/* cartucce */
-.nes{width:116px;height:128px;background:linear-gradient(180deg,#a4a4a6,#87878a);border-radius:3px}
-.nes .lab{left:9%;right:9%;top:6%;height:52%;border-radius:2px;box-shadow:0 0 0 3px rgba(0,0,0,.12)}
-.nes .rid{left:9%;right:9%;bottom:7%;height:27%;background:repeating-linear-gradient(180deg,#77777a 0 3px,#a0a0a3 3px 6px);border-radius:2px}
-.snes{width:140px;height:100px;background:linear-gradient(180deg,#cdcdd0,#a6a6ab);border-radius:30px 30px 6px 6px/24px 24px 6px 6px}
-.snes .lab{left:20%;right:20%;top:12%;height:58%;border-radius:4px}
-.snes .rid{top:20%;height:46%;width:10%;left:5%;background:repeating-linear-gradient(180deg,#96969b 0 2px,#c6c6ca 2px 5px);border-radius:3px;box-shadow:105px 0 0 0 transparent}
-.snes .rid.r{left:auto;right:5%}
-.snes::after{content:"";position:absolute;left:8%;right:8%;bottom:12%;height:3px;border-radius:2px;background:rgba(0,0,0,.18)}
-.n64{width:132px;height:90px;background:linear-gradient(180deg,#8d8d92,#5d5d62);clip-path:polygon(4% 0,96% 0,100% 6%,100% 66%,92% 100%,8% 100%,0 66%,0 6%)}
-.n64 .rid{left:6%;right:6%;top:4%;height:16%;background:repeating-linear-gradient(90deg,#6a6a6f 0 2px,#9a9a9f 2px 5px)}
-.n64 .lab{left:16%;right:16%;top:24%;height:50%;border-radius:3px}
-.gb,.gbc{width:98px;height:112px;background:linear-gradient(180deg,#b7b7ba,#9c9ca0);border-radius:2px 2px 8px 2px;clip-path:polygon(0 0,85% 0,100% 12%,100% 100%,0 100%)}
-.gbc{background:linear-gradient(180deg,#3d3d44,#1f1f24)}
-.gb .rid,.gbc .rid{left:9%;right:22%;top:4%;height:9%;background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px)}
-.gb .lab,.gbc .lab{left:12%;right:12%;top:20%;height:54%;border-radius:2px;box-shadow:0 0 0 3px rgba(0,0,0,.1)}
-.gb .arrow,.gbc .arrow{position:absolute;left:50%;bottom:8%;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid rgba(0,0,0,.25);transform:translateX(-50%)}
-.gba{width:126px;height:78px;background:linear-gradient(180deg,#5c5c63,#38383e);border-radius:28px 28px 4px 4px/26px 26px 4px 4px}
-.gba .rid{left:32%;right:32%;top:6%;height:9%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px);border-radius:2px}
-.gba .lab{left:9%;right:9%;top:22%;bottom:11%;border-radius:4px}
-.md{width:112px;height:132px;background:linear-gradient(180deg,#2c2c30,#111113);border-radius:16px 16px 4px 4px}
-.md .lab{left:10%;right:10%;top:9%;height:63%;border-radius:3px}
-.md .rid{left:10%;right:10%;bottom:7%;height:14%;background:repeating-linear-gradient(180deg,#000 0 2px,#2a2a2e 2px 5px);border-radius:2px}
-.gg{width:106px;height:82px;background:linear-gradient(180deg,#2c2c30,#111113);border-radius:12px 12px 3px 3px}
-.gg .lab{left:10%;right:10%;top:12%;height:62%;border-radius:3px}
-/* schede */
-.swcard{width:82px;height:118px;background:linear-gradient(160deg,#3b3b3f,#1b1b1e);border-radius:6px;clip-path:polygon(0 0,80% 0,100% 9%,100% 100%,0 100%)}
-.swcard .rid{left:12%;right:28%;top:4%;height:5%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,transparent 2px 5px)}
-.swcard .lab{left:9%;right:9%;top:12%;bottom:7%;border-radius:4px}
-.dscard,.card3ds{width:108px;height:102px;background:linear-gradient(160deg,#d3d4d8,#a8a9af);border-radius:5px;clip-path:polygon(0 0,88% 0,100% 12%,100% 100%,0 100%)}
-.card3ds{background:linear-gradient(160deg,#f3f3f5,#c9cad0);clip-path:none}
-.card3ds .tab{position:absolute;top:-9px;right:10px;width:20px;height:10px;border-radius:3px 3px 0 0;background:#e6e6ea}
-.dscard .lab,.card3ds .lab{left:9%;right:9%;top:9%;height:68%;border-radius:3px}
-.dscard .rid,.card3ds .rid{left:20%;right:20%;bottom:6%;height:9%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 5px)}
-.vita{width:82px;height:108px;background:linear-gradient(160deg,#2e2e33,#111114);border-radius:5px;clip-path:polygon(0 12%,12% 0,100% 0,100% 100%,0 100%)}
-.vita .lab{left:9%;right:9%;top:13%;bottom:8%;border-radius:3px}
+/* cartucce, schede e floppy: fronte e retro, tocca per girarli */
+.flipm{background:none;padding:0}
+.m3d{position:relative;width:var(--mw);height:var(--mh);transform-style:preserve-3d;transition:transform .8s var(--spring)}
+.flipm.flip .m3d{transform:rotateY(180deg)}
+.flipm.go .m3d{animation:insert .9s var(--spring)}
+.mf,.mb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 12px 12px rgba(0,0,0,.35))}
+.mb{transform:rotateY(180deg)}
+.sh{position:absolute;inset:0;overflow:hidden;background:var(--body);clip-path:var(--clip,none);border-radius:var(--rad,4px)}
+.mb .sh{clip-path:var(--clipb,var(--clip,none))}
+.sh::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 18%,transparent 80%,rgba(0,0,0,.22)),linear-gradient(90deg,rgba(255,255,255,.12),transparent 8%,transparent 92%,rgba(0,0,0,.18));pointer-events:none;z-index:3}
+.sh .lab{position:absolute;overflow:hidden;background:#000;box-shadow:0 0 0 2px rgba(0,0,0,.18),0 0 0 3px rgba(255,255,255,.12)}
+.sh .lab img{width:100%;height:100%;object-fit:cover}
+.sh .lab::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.32),transparent 38%,transparent 75%,rgba(255,255,255,.08));pointer-events:none}
+.rec{position:absolute;border-radius:4px;box-shadow:inset 0 2px 3px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.25)}
+.ridh{position:absolute;background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.18) 2px 3px,transparent 3px 6px)}
+.ridv{position:absolute;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.18) 2px 3px,transparent 3px 6px)}
+.screw{position:absolute;width:13px;height:13px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d4d4d8,#7c7c82 60%,#55555a);box-shadow:0 0 0 2px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.5)}
+.screw::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;background:#3a3a3e;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pins{position:absolute;background:repeating-linear-gradient(90deg,#e2b84c 0 3px,#a8862e 3px 3.6px,#1d4f33 3.6px 5px);border-radius:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.pads{position:absolute;display:grid;gap:2px}
+.pads i{background:linear-gradient(180deg,#f0c75a,#b98d25);border-radius:1px}
+.stk{position:absolute;background:#f2f2ef;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+.stk::after{content:"";position:absolute;inset:18% 12%;background:repeating-linear-gradient(180deg,#9a9a9a 0 1px,transparent 1px 4px);opacity:.7}
+.emb{position:absolute;border-radius:50%;box-shadow:inset 0 1px 1px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.3)}
+.arw{position:absolute;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid rgba(0,0,0,.28);filter:drop-shadow(0 1px 0 rgba(255,255,255,.3))}
+
+/* NES: 120×133 mm, etichetta in alto, scanalature in basso */
+.t-nes{--mw:118px;--mh:130px;--body:linear-gradient(180deg,#9c9c9f,#848487);--rad:3px}
+.t-nes .lab{left:9%;right:9%;top:7%;height:50%;border-radius:1px}
+/* SNES (PAL/Super Famicom): angoli superiori arrotondati, impugnature laterali */
+.t-snes{--mw:142px;--mh:100px;--body:linear-gradient(180deg,#cfcfd2,#a9a9ae);--rad:34px 34px 6px 6px/26px 26px 6px 6px}
+.t-snes .lab{left:21%;right:21%;top:13%;height:57%;border-radius:4px}
+/* N64: 116×75 mm, impugnatura rigata in alto, lati inferiori rastremati */
+.t-n64{--mw:134px;--mh:88px;--body:linear-gradient(180deg,#86868b,#5a5a5f);--clip:polygon(3% 0,97% 0,100% 5%,100% 64%,93% 100%,7% 100%,0 64%,0 5%)}
+.t-n64 .lab{left:15%;right:15%;top:25%;height:52%;border-radius:3px}
+/* Game Boy: 57×65 mm, angolo smussato, rigatura e freccia */
+.t-gb,.t-gbc{--mw:100px;--mh:114px;--body:linear-gradient(180deg,#b9b9bc,#9e9ea2);--clip:polygon(0 0,86% 0,100% 11%,100% 100%,0 100%);--clipb:polygon(0 11%,14% 0,100% 0,100% 100%,0 100%);--rad:2px 2px 6px 6px}
+.t-gbc{--body:linear-gradient(180deg,#3c3c43,#1e1e23)}
+.t-gb .lab,.t-gbc .lab{left:12%;right:12%;top:21%;height:52%;border-radius:2px}
+/* GBA: 57×35 mm, bordo superiore molto arrotondato */
+.t-gba{--mw:134px;--mh:82px;--body:linear-gradient(180deg,#5d5d64,#3a3a40);--rad:30px 30px 4px 4px/28px 28px 4px 4px}
+.t-gba .lab{left:8%;right:8%;top:17%;bottom:9%;border-radius:12px 12px 3px 3px/10px 10px 3px 3px}
+/* Mega Drive / Master System */
+.t-md{--mw:114px;--mh:134px;--body:linear-gradient(180deg,#2e2e32,#111113);--rad:18px 18px 4px 4px}
+.t-md .lab{left:10%;right:10%;top:9%;height:62%;border-radius:3px}
+.t-gg{--mw:108px;--mh:84px;--body:linear-gradient(180deg,#2e2e32,#111113);--rad:14px 14px 3px 3px}
+.t-gg .lab{left:10%;right:10%;top:13%;height:60%;border-radius:3px}
+/* schede di gioco */
+.t-swcard{--mw:80px;--mh:116px;--body:linear-gradient(160deg,#3a3a3e,#18181b);--clip:polygon(0 0,82% 0,100% 8%,100% 100%,0 100%);--clipb:polygon(0 8%,18% 0,100% 0,100% 100%,0 100%);--rad:6px}
+.t-swcard .lab{left:8%;right:8%;top:12%;bottom:6%;border-radius:4px}
+.t-dscard,.t-card3ds{--mw:110px;--mh:104px;--body:linear-gradient(160deg,#d2d3d8,#a7a8ae);--clip:polygon(0 0,89% 0,100% 11%,100% 100%,0 100%);--clipb:polygon(0 11%,11% 0,100% 0,100% 100%,0 100%);--rad:5px}
+.t-card3ds{--body:linear-gradient(160deg,#f4f4f6,#c8c9cf)}
+.t-dscard .lab,.t-card3ds .lab{left:9%;right:9%;top:9%;height:66%;border-radius:3px}
+.flipm .tab{position:absolute;top:-8px;right:12%;width:18%;height:10px;border-radius:3px 3px 0 0;background:#e3e3e7;box-shadow:inset 0 1px 0 #fff}
+.t-vita{--mw:82px;--mh:112px;--body:linear-gradient(160deg,#2d2d32,#0f0f12);--clip:polygon(0 10%,12% 0,100% 0,100% 100%,0 100%);--clipb:polygon(0 0,88% 0,100% 10%,100% 100%,0 100%);--rad:5px}
+.t-vita .lab{left:9%;right:9%;top:12%;bottom:7%;border-radius:3px}
+/* floppy 3,5" */
+.t-floppy{--mw:126px;--mh:130px;--body:linear-gradient(160deg,#43464e,#1d1f24);--clip:polygon(0 0,100% 0,100% 100%,7% 100%,0 93%);--clipb:polygon(0 0,100% 0,100% 93%,93% 100%,0 100%)}
+.t-floppy .shut{position:absolute;left:22%;right:20%;top:0;height:40%;background:linear-gradient(90deg,#a7abb4,#eef0f4 40%,#b3b7bf);border-radius:0 0 2px 2px;z-index:2}
+.t-floppy .shut::after{content:"";position:absolute;left:60%;width:17%;top:12%;height:66%;background:#1d1f24;border-radius:2px}
+.t-floppy .lab{left:9%;right:9%;bottom:0;height:48%;border:4px solid #f4f4f2;border-bottom:0;border-radius:3px 3px 0 0}
+.t-floppy .hubm{position:absolute;left:50%;top:56%;width:34%;aspect-ratio:1;margin-left:-17%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9ebef,#9ea2aa 70%,#7e828a)}
+.t-floppy .hubm::after{content:"";position:absolute;left:30%;top:24%;width:16%;height:24%;background:#1d1f24;border-radius:1px}
+
 </style>
 
 <style>
@@ -439,21 +477,22 @@ const SAMPLES = [
   [0,'The Legend of Zelda: The Minish Cap','completed',4,18,'gba'],[0,'God of War: Chains of Olympus','backlog',0,0,'psp'],
   [632470,'Disco Elysium - The Final Cut','backlog',0,0,'pc'],[1903340,'Clair Obscur: Expedition 33','backlog',0,0,'pc'],[413150,'Stardew Valley','backlog',0,0,'pc']
 ];
+const refTime = (g, i) => +(g.hltb && g.hltb.main) || i?.playtime || 0;
 const MEDALS = [
   ['start','GO','Si parte', (g) => !!g.startedAt || g.hours > 0],
   ['h10','10','10 ore', (g) => g.hours >= 10],
   ['h50','50','50 ore', (g) => g.hours >= 50],
   ['h100','100','Centenario', (g) => g.hours >= 100],
   ['done','✓','Titoli di coda', (g) => g.status === 'completed'],
-  ['fast','»','Velocista', (g, i) => g.status === 'completed' && i?.playtime > 0 && g.hours > 0 && g.hours < i.playtime],
-  ['deep','∞','Esploratore', (g, i) => i?.playtime > 0 && g.hours >= i.playtime * 2],
+  ['fast','»','Velocista', (g, i) => g.status === 'completed' && refTime(g, i) > 0 && g.hours > 0 && g.hours < refTime(g, i)],
+  ['deep','∞','Esploratore', (g, i) => refTime(g, i) > 0 && g.hours >= refTime(g, i) * 2],
   ['love','★','Capolavoro', (g) => g.rating === 5]
 ];
 
 // ---------- Utility ----------
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const uidNew = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const parseDay = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
@@ -532,10 +571,133 @@ async function rawg(path, params = {}) {
   return r.json();
 }
 const platsOf = r => { const ks = [...new Set((r.platforms || []).map(p => platKey(p.platform?.name || '')).filter(Boolean))]; return ks.sort((a, b) => ALL_PLATS.indexOf(a) - ALL_PLATS.indexOf(b)); };
-async function rawgSearch(q, n = 20) {
-  const d = await rawg('games', { search: q, search_precise: 'true', page_size: String(n) });
-  return d.results || [];
+// ---------- Ricerca intelligente ----------
+// Testo "piegato": minuscole, senza accenti, numeri romani anche in cifre
+const ROMAN = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9', xi: '11', xii: '12', xiii: '13', xv: '15', xvi: '16' };
+const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const toks = s => { const t = fold(s).split(' ').filter(Boolean); return t.concat(t.filter(x => ROMAN[x]).map(x => ROMAN[x])); };
+
+// Titoli e parole italiane → inglese (i nomi su RAWG sono in inglese)
+const IT_EN = [
+  ['la leggenda di zelda', 'the legend of zelda'], ['leggenda di zelda', 'legend of zelda'], ['lacrime del regno', 'tears of the kingdom'],
+  ['il soffio della natura', 'breath of the wild'], ['soffio della natura', 'breath of the wild'], ['ocarina del tempo', 'ocarina of time'],
+  ['la maschera di majora', 'majoras mask'], ['maschera di majora', 'majoras mask'], ['il risveglio di link', 'links awakening'], ['risveglio di link', 'links awakening'],
+  ['principessa del crepuscolo', 'twilight princess'], ['spada celeste', 'skyward sword'], ['un collegamento tra i mondi', 'a link between worlds'],
+  ['il signore degli anelli', 'lord of the rings'], ['signore degli anelli', 'lord of the rings'], ['guerre stellari', 'star wars'],
+  ['dio della guerra', 'god of war'], ['cacciatore di mostri', 'monster hunter'], ['ritorno al futuro', 'back to the future'],
+  ['rosso fuoco', 'firered'], ['verde foglia', 'leafgreen'], ['rubino omega', 'omega ruby'], ['zaffiro alpha', 'alpha sapphire'],
+  ['diamante lucente', 'brilliant diamond'], ['perla splendente', 'shining pearl'], ['leggende arceus', 'legends arceus'],
+  ['ultrasole', 'ultra sun'], ['ultraluna', 'ultra moon'], ['oro heartgold', 'heartgold'], ['argento soulsilver', 'soulsilver'],
+  ['smeraldo', 'emerald'], ['rubino', 'ruby'], ['zaffiro', 'sapphire'], ['cristallo', 'crystal'], ['diamante', 'diamond'], ['perla', 'pearl'],
+  ['platino', 'platinum'], ['scarlatto', 'scarlet'], ['violetto', 'violet'], ['spada', 'sword'], ['scudo', 'shield'],
+  ['nero', 'black'], ['bianco', 'white'], ['giallo', 'yellow'], ['rosso', 'red'], ['verde', 'green'], ['blu', 'blue'], ['oro', 'gold'], ['argento', 'silver'],
+  ['sole', 'sun'], ['luna', 'moon'], ['mondo', 'world'], ['mondi', 'worlds'], ['regno', 'kingdom'], ['isola', 'island'], ['leggenda', 'legend'], ['leggende', 'legends'],
+  ['cavaliere', 'knight'], ['cavalieri', 'knights'], ['guerra', 'war'], ['guerre', 'wars'], ['notte', 'night'], ['morte', 'death'], ['mostro', 'monster'], ['mostri', 'monsters'],
+  ['fantasma', 'ghost'], ['citta', 'city'], ['strada', 'road'], ['re', 'king'], ['regina', 'queen'], ['principessa', 'princess'], ['avventura', 'adventure'],
+  ['fratelli', 'bros'], ['corsa', 'racing'], ['calcio', 'soccer'], ['stella', 'star'], ['stelle', 'stars'], ['galassia', 'galaxy'], ['tempo', 'time'],
+  ['ombra', 'shadow'], ['ombre', 'shadows'], ['anello', 'ring'], ['anelli', 'rings'], ['sangue', 'blood'], ['fuoco', 'fire'], ['ghiaccio', 'ice'],
+  ['drago', 'dragon'], ['draghi', 'dragons'], ['spirito', 'spirit'], ['anime', 'souls'], ['oscuro', 'dark'], ['oscure', 'dark'], ['eroe', 'hero'], ['eroi', 'heroes'],
+  ['viaggio', 'journey'], ['cacciatore', 'hunter'], ['assassino', 'assassin'], ['animali', 'animal'], ['fattoria', 'farm'], ['pirati', 'pirates'], ['ritorno', 'return']
+];
+const IT_STOP = new Set(['il', 'lo', 'la', 'i', 'gli', 'le', 'di', 'del', 'della', 'dello', 'dei', 'degli', 'delle', 'un', 'una', 'uno']);
+function italianVariant(q) {
+  let s = ' ' + fold(q) + ' ', changed = false;
+  for (const [it, en] of IT_EN) {
+    const re = new RegExp(`(?<= )${it}(?= )`, 'g');
+    if (re.test(s)) { s = s.replace(re, en); changed = true; }
+  }
+  if (!changed) return null;
+  return s.trim().split(' ').filter((w, n, a) => !(IT_STOP.has(w) && n < a.length - 1)).join(' ');
 }
+
+function lev1(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++;
+    else if (a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; } else { i++; j++; }
+  }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+function matchScore(qt, nameTok) {
+  if (!qt.length) return 0;
+  let sum = 0, miss = 0;
+  qt.forEach((t, n) => {
+    const last = n === qt.length - 1;
+    let best = -3;
+    for (const w of nameTok) {
+      let s = -3;
+      if (w === t) s = 3;
+      else if (w.startsWith(t)) s = last ? 2.7 : (t.length >= 3 ? 1.8 : 0.6);
+      else if (t.length >= 4 && (lev1(w, t) || lev1(w.slice(0, t.length), t))) s = 1.5;
+      else if (t.length >= 3 && w.includes(t)) s = 0.7;
+      if (s > best) best = s;
+    }
+    if (best < 0) miss++;
+    sum += best;
+  });
+  return sum / qt.length - miss * 2;
+}
+const JUNK = /\b(dlc|soundtrack|ost|pack|bundle|season pass|demo|expansion|skin|costume|artbook|upgrade)\b/;
+function rankResults(items, variants) {
+  const qts = variants.map(v => toks(v).filter(x => !ROMAN[x] || true));
+  const scored = items.map(r => {
+    const nt = toks(r.name);
+    const m = Math.max(...qts.map(qt => matchScore(qt, nt)));
+    const extra = Math.max(0, nt.length - Math.min(...qts.map(q => q.length)));
+    const pop = Math.log10((r.added || 0) + 1) * 1.7 + Math.log10((r.ratings_count || 0) + 1) * 0.8 + (r.metacritic ? r.metacritic / 50 : 0);
+    const junk = JUNK.test(fold(r.name)) && !variants.some(v => JUNK.test(v)) ? 6 : 0;
+    const starts = variants.some(v => fold(r.name).startsWith(v)) ? 1.5 : 0;
+    return { r, m, score: m * 4 + pop - junk - extra * 0.12 + starts };
+  });
+  const good = scored.filter(x => x.m > 0.5);
+  return (good.length >= 3 ? good : scored).sort((a, b) => b.score - a.score).map(x => x.r);
+}
+
+const searchCache = new Map();
+async function rawgCached(params) {
+  const key = JSON.stringify(params);
+  if (searchCache.has(key)) return searchCache.get(key);
+  const p = rawg('games', params).then(d => d.results || []);
+  searchCache.set(key, p);
+  p.catch(() => searchCache.delete(key));
+  return p;
+}
+async function smartSearch(q) {
+  const base = fold(q);
+  const variants = [base];
+  const it = italianVariant(q); if (it && it !== base) variants.push(it);
+  const jobs = [];
+  for (const v of variants) {
+    jobs.push(rawgCached({ search: v, page_size: '40' }));
+    const t = v.split(' ');
+    // ultima parola ancora incompleta: cerca le parole complete ordinate per popolarità e filtra in locale
+    if (t.length > 1 && t[t.length - 1].length < 4) jobs.push(rawgCached({ search: t.slice(0, -1).join(' '), ordering: '-added', page_size: '40' }));
+    else jobs.push(rawgCached({ search: v, ordering: '-added', page_size: '25' }));
+  }
+  const res = await Promise.allSettled(jobs);
+  if (res.every(r => r.status === 'rejected')) throw res[0].reason;
+  const byId = new Map();
+  for (const r of res) if (r.status === 'fulfilled') for (const g of r.value) if (!byId.has(g.id)) byId.set(g.id, g);
+  return { list: rankResults([...byId.values()], variants).slice(0, 25), variants };
+}
+async function rawgSearch(q, n = 20) { return (await smartSearch(q)).list.slice(0, n); }
+
+// Evidenzia le parti del nome che corrispondono a quanto scritto
+function highlight(name, variants) {
+  const qt = new Set(variants.flatMap(v => fold(v).split(' ').filter(x => x.length)));
+  return String(name).split(/(\s+)/).map(w => {
+    const f = fold(w);
+    const hit = [...qt].find(t => f && f.startsWith(t));
+    if (!hit) return esc(w);
+    let cut = 0, acc = '';
+    for (const ch of w) { acc += ch; cut++; if (fold(acc).length >= hit.length) break; }
+    return `<mark>${esc(w.slice(0, cut))}</mark>${esc(w.slice(cut))}`;
+  }).join('');
+}
+
 async function loadInfo(ref) {
   let id = ref.rawgId;
   if (!id) {
@@ -576,7 +738,7 @@ function applyInfo(g, i) {
   if (!g.steamId && i.steamId) g.steamId = i.steamId;
   if (i.art) g.art = i.art;
   if (i.name && g.source !== 'custom') g.name = i.name;
-  g.developer = i.developers[0] || ''; g.genres = i.genres.slice(0, 3).join(', '); g.released = i.released;
+  g.developer = i.developers[0] || g.developer || ''; g.genres = i.genres.slice(0, 3).join(', ') || g.genres; if (i.released) g.released = i.released;
   save();
 }
 function errText(e) {
@@ -767,7 +929,8 @@ function confetti() {
 }
 
 // ---------- Tab e liste ----------
-let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false;
+let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false, searchVariants = [];
+function rememberSearch() { const q = searchQ.trim(); if (q.length < 2) return; const r = (S.settings.recent || []).filter(x => fold(x) !== fold(q)); r.unshift(q); S.settings.recent = r.slice(0, 8); save(); }
 
 function renderTabs() {
   const tabs = [...ORDER.map(k => [k, STATUS[k].title, ICONS[STATUS[k].icon]]), ['search', 'Cerca', ICONS.search]];
@@ -851,8 +1014,10 @@ function renderSearch() {
     return;
   }
   if (searchQ.trim().length < 2) {
-    main.innerHTML = `<div class="empty">${big(ICONS.search)}<h2>Cerca un gioco</h2>
-      <p>Scrivi il nome di un gioco PC o Switch, poi tocca + per metterlo in una lista o aprilo per vedere la scheda.</p>
+    const rec = S.settings.recent || [];
+    main.innerHTML = `${rec.length ? `<p class="sect">Ricerche recenti</p><div class="recent">${rec.map(r => `<button data-recent="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+      <div class="empty" style="padding-top:${rec.length ? 30 : 70}px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
+      <p>Scrivi anche solo l'inizio del nome, pure in italiano (“pokemon smeraldo”, “zelda lacrime del regno”): i giochi più famosi escono per primi.</p>
       <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
     return;
   }
@@ -860,15 +1025,16 @@ function renderSearch() {
   let html = '';
   if (searchErr) html += `<p class="empty">${esc(searchErr)}</p>`;
   if (searchRes && searchRes.length) {
-    html += `<div class="results">${searchRes.map(r => {
+    if (searchVariants[1]) html += `<p class="sect">Cercato anche come “${esc(searchVariants[1])}”</p>`;
+    html += `<p class="sect">Migliore corrispondenza</p><div class="results">${searchRes.map((r, n) => {
       const owned = S.games.find(g => g.rawgId === r.id);
       const ps = platsOf(r), tags = ps.slice(0, 4).map(k => platTag(k)).join('') + (ps.length > 4 ? `<span class="ptag">+${ps.length - 4}</span>` : '');
       const sub = [r.released ? r.released.slice(0, 4) : '', (r.genres || []).slice(0, 2).map(x => x.name).join(', ')].filter(Boolean).join(' · ');
       const badge = owned ? `<br><span class="badge" style="background:color-mix(in srgb,${STATUS[owned.status].color} 18%,transparent);color:${STATUS[owned.status].color}">${STATUS[owned.status].label}</span>` : '';
-      return `<div class="res"><button class="resb" data-rawg="${r.id}">
-          ${r.background_image ? `<img class="th" alt="" loading="lazy" onerror="this.style.visibility='hidden'" src="${esc(rawgThumb(r.background_image))}">` : '<span class="th"></span>'}
-          <span class="tx"><b>${esc(r.name)}</b><span>${tags}${esc(sub)}</span>${badge}</span></button>
-          ${owned ? '' : `<button class="plus" data-addrawg="${r.id}" aria-label="Aggiungi ${esc(r.name)}">${ICONS.plus}</button>`}</div>`;
+      return `<div class="res ${n === 0 ? 'best' : ''}"><button class="resb" data-rawg="${r.id}">
+          ${r.background_image ? `<img class="th" alt="" loading="lazy" onerror="this.style.visibility='hidden'" src="${esc(n === 0 ? rawgImg(r.background_image, 640) : rawgThumb(r.background_image))}">` : '<span class="th"></span>'}
+          <span class="tx"><b>${highlight(r.name, searchVariants)}</b><span>${tags}${esc(sub)}</span>${badge}</span></button>
+          ${owned ? '' : `<button class="plus" data-addrawg="${r.id}" aria-label="Aggiungi ${esc(r.name)}">${ICONS.plus}</button>`}</div>${n === 0 && searchRes.length > 1 ? '</div><p class="sect">Altri risultati</p><div class="results">' : ''}`;
     }).join('')}</div>`;
   } else if (searchRes && !searchErr) {
     html += `<p class="empty">Nessun gioco PC o Switch trovato per “${esc(searchQ)}”.</p>`;
@@ -883,7 +1049,7 @@ function runSearch() {
   if (q.length < 2 || !S.settings.rawgKey.trim()) { searchRes = null; searchErr = ''; renderSearch(); return; }
   searchT = setTimeout(async () => {
     const seq = ++searchSeq; searchBusy = true; renderSearch();
-    try { const r = await rawgSearch(q); if (seq !== searchSeq) return; searchRes = r; searchErr = ''; }
+    try { const r = await smartSearch(q); if (seq !== searchSeq) return; searchRes = r.list; searchVariants = r.variants; searchErr = ''; }
     catch (e) { if (seq !== searchSeq) return; searchErr = errText(e); searchRes = searchRes || []; }
     searchBusy = false; if (tab === 'search') renderSearch();
   }, 380);
@@ -1008,6 +1174,50 @@ function caseFor(k, y) {
 }
 const isLight = hex => { const n = parseInt((hex || '#000').slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 160; };
 
+const FLIPPABLE = ['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'md', 'gg', 'swcard', 'dscard', 'card3ds', 'vita', 'floppy'];
+function cartFaces(type, lab) {
+  const S = (x, y) => `<i class="screw" style="left:${x}%;top:${y}%"></i>`;
+  const P = (cols, w, h, l, t) => `<div class="pads" style="grid-template-columns:repeat(${cols},1fr);left:${l}%;top:${t}%;width:${w}%;height:${h}%">${'<i></i>'.repeat(cols)}</div>`;
+  switch (type) {
+    case 'nes': return [
+      `<i class="rec" style="left:7%;right:7%;top:5%;height:54%"></i><div class="lab">${lab}</div><i class="ridh" style="left:9%;right:9%;bottom:7%;height:27%"></i>`,
+      `<i class="ridh" style="left:9%;right:9%;top:8%;height:30%"></i>${S(30, 72)}${S(70, 72)}<i class="stk" style="left:30%;right:30%;top:46%;height:14%"></i>`];
+    case 'snes': return [
+      `<i class="ridh" style="left:5%;width:10%;top:20%;height:48%;border-radius:3px"></i><i class="ridh" style="right:5%;width:10%;top:20%;height:48%;border-radius:3px"></i>
+       <i class="rec" style="left:19%;right:19%;top:10%;height:63%"></i><div class="lab">${lab}</div><i class="rec" style="left:8%;right:8%;bottom:11%;height:3px;border-radius:2px"></i>`,
+      `${S(25, 70)}${S(75, 70)}<i class="stk" style="left:36%;right:36%;top:34%;height:18%"></i><i class="ridh" style="left:5%;width:10%;top:20%;height:48%"></i><i class="ridh" style="right:5%;width:10%;top:20%;height:48%"></i>`];
+    case 'n64': return [
+      `<i class="ridv" style="left:5%;right:5%;top:3%;height:17%"></i><i class="rec" style="left:13%;right:13%;top:22%;height:58%"></i><div class="lab">${lab}</div>`,
+      `<i class="ridv" style="left:5%;right:5%;top:3%;height:17%"></i>${S(30, 55)}${S(70, 55)}<i class="stk" style="left:38%;right:38%;top:42%;height:24%"></i>`];
+    case 'gb': case 'gbc': return [
+      `<i class="ridh" style="left:8%;right:20%;top:3%;height:10%"></i><i class="emb" style="left:14%;right:14%;top:14%;height:5%;border-radius:3px"></i>
+       <i class="rec" style="left:10%;right:10%;top:19%;height:56%"></i><div class="lab">${lab}</div><i class="arw" style="left:calc(50% - 8px);bottom:9%"></i>`,
+      `${S(50, 42)}<i class="stk" style="left:22%;right:22%;top:56%;height:18%"></i><i class="pins" style="left:8%;right:8%;bottom:0;height:8%"></i>`];
+    case 'gba': return [
+      `<i class="ridv" style="left:34%;right:34%;top:5%;height:9%;border-radius:2px"></i><div class="lab">${lab}</div>`,
+      `<i class="stk" style="left:24%;right:24%;top:20%;height:40%"></i><i class="pins" style="left:9%;right:9%;bottom:0;height:11%"></i>`];
+    case 'md': return [
+      `<i class="rec" style="left:8%;right:8%;top:7%;height:66%"></i><div class="lab">${lab}</div><i class="ridh" style="left:10%;right:10%;bottom:7%;height:14%"></i>`,
+      `${S(50, 30)}<i class="ridh" style="left:10%;right:10%;bottom:7%;height:14%"></i><i class="stk" style="left:28%;right:28%;top:46%;height:14%"></i>`];
+    case 'gg': return [
+      `<i class="rec" style="left:8%;right:8%;top:10%;height:66%"></i><div class="lab">${lab}</div>`,
+      `${S(50, 40)}<i class="stk" style="left:30%;right:30%;top:58%;height:16%"></i>`];
+    case 'swcard': return [
+      `<i class="ridv" style="left:12%;right:26%;top:3%;height:5%"></i><div class="lab">${lab}</div>`,
+      `${P(8, 76, 9, 12, 14)}<i class="ridv" style="left:12%;right:26%;bottom:4%;height:5%"></i>`];
+    case 'dscard': case 'card3ds': return [
+      `<div class="lab">${lab}</div><i class="ridv" style="left:22%;right:22%;bottom:6%;height:9%"></i>`,
+      `${P(17, 80, 13, 10, 6)}<i class="stk" style="left:22%;right:22%;top:46%;height:20%"></i>`];
+    case 'vita': return [
+      `<div class="lab">${lab}</div>`,
+      `${P(10, 74, 9, 13, 12)}`];
+    case 'floppy': return [
+      `<i class="shut"></i><div class="lab">${lab}</div><i class="emb" style="right:6%;bottom:5%;width:8px;height:8px;border-radius:1px;background:#0c0c0e"></i>`,
+      `<i class="shut"></i><i class="hubm"></i><i class="emb" style="left:6%;bottom:5%;width:8px;height:8px;border-radius:1px;background:#0c0c0e"></i>`];
+  }
+  return [`<div class="lab">${lab}</div>`, ''];
+}
+
 function mediaHTML(type, cov, art) {
   const land = art.length ? art : cov, port = cov.length ? cov : art;
   const lab = imgChainHTML(LANDSCAPE_LABEL.includes(type) ? land : port);
@@ -1018,7 +1228,12 @@ function mediaHTML(type, cov, art) {
       <div class="dface bot"><i class="hub"></i></div></div></button>`;
   }
   if (type === 'umd') return `<button class="media umd" data-act="media" aria-label="${esc(name)}"><div class="win"><div class="ud"></div></div><div class="lab">${lab}</div></button>`;
-  if (type === 'floppy') return `<button class="media floppy" data-act="media" aria-label="${esc(name)}"><i class="shut"></i><div class="lab">${lab}</div><i class="wp"></i></button>`;
+  if (FLIPPABLE.includes(type)) {
+    const [f, bk] = cartFaces(type, lab);
+    return `<button class="media flipm t-${type}" data-act="flipm" aria-label="${esc(name)}: tocca per girarla"><div class="m3d">
+      <div class="mf"><div class="sh">${f}</div>${type === 'card3ds' ? '<i class="tab"></i>' : ''}</div>
+      <div class="mb"><div class="sh">${bk}</div>${type === 'card3ds' ? '<i class="tab" style="right:auto;left:12%"></i>' : ''}</div></div></button>`;
+  }
   if (type === 'code') return `<button class="media code" data-act="media" aria-label="${esc(name)}: tocca per grattare"><div class="lab">${lab}</div><div class="cs"><b>CODICE DI DOWNLOAD</b><span class="sc">GIÀ RISCATTATO</span></div></button>`;
   const extra = type === 'snes' ? '<i class="rid"></i><i class="rid r"></i>' : '<i class="rid"></i>';
   const tail = type === 'gb' || type === 'gbc' ? '<i class="arrow"></i>' : type === 'card3ds' ? '<i class="tab"></i>' : '';
@@ -1036,7 +1251,7 @@ function showcaseHTML(p, i) {
   const shot = i?.shots?.[0] ? [rawgImg(i.shots[0], 420)] : art.slice(0, 1);
   const blurb = (i?.description || p.genres || '').slice(0, 260);
   const digitalOnly = k === 'ios' || k === 'android';
-  const label = digitalOnly ? 'Solo digitale' : `${MEDIA_NAME[type]}${type === 'disc' || DISCS.includes(type) ? ' · tocca per girarlo' : ''}`;
+  const label = digitalOnly ? 'Solo digitale' : `${MEDIA_NAME[type]}${DISCS.includes(type) ? ' · tocca per girarlo' : FLIPPABLE.includes(type) ? ' · tocca per vedere il retro' : ''}`;
   const boxCls = `k-${cs.kind}${cs.c && isLight(cs.c) ? ' lc' : ''}`;
   return `<div class="box" style="padding:0 0 10px;overflow:hidden"><h3 style="padding:16px 16px 0;margin:0">Da collezione</h3>
     <div class="show">
@@ -1055,7 +1270,7 @@ function showcaseHTML(p, i) {
 }
 
 function statsHTML(g, i) {
-  const pt = i?.playtime || 0;
+  const pt = refTime(g, i), fromHltb = !!(g.hltb && +g.hltb.main);
   const pct = pt ? Math.min(100, Math.round(g.hours / pt * 100)) : 0;
   const medals = medalsFor(g, i);
   const days = g.startedAt ? daysBetween(g.startedAt, g.finishedAt || today()) : null;
@@ -1063,11 +1278,41 @@ function statsHTML(g, i) {
     : days !== null ? [days, days === 1 ? 'giorno da quando hai iniziato' : 'giorni da quando hai iniziato'] : ['–', 'non ancora iniziato'];
   return `<div class="box"><h3>Statistiche e traguardi</h3>
     <div class="kpis"><div><b>${Math.round(g.hours)}</b><small>ore giocate</small></div>
-      <div><b>${pt ? '~' + pt : '–'}</b><small>ore medie per gli altri</small></div>
+      <div><b>${pt ? '~' + pt : '–'}</b><small>${fromHltb ? 'ore per la storia (HLTB)' : 'ore medie per gli altri'}</small></div>
       <div><b>${k3[0]}</b><small>${k3[1]}</small></div></div>
     ${pt ? `<div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i data-w="${pct}"></i></div>
       <p class="small" style="margin:0">${g.status === 'completed' ? (g.hours && g.hours < pt ? 'Finito più veloce della media!' : 'Completato.') : pct >= 100 ? 'Hai superato il tempo medio.' : `Sei al ${pct}% del tempo medio.`}</p>` : ''}
     <div class="medals">${medals.map(m => `<div class="medal ${m.ok ? 'on' : ''}" data-medal="${m.id}"><i>${m.sym}</i>${esc(m.name)}</div>`).join('')}</div></div>`;
+}
+
+// ---------- HowLongToBeat ----------
+const HLTB_ROWS = [['main', 'Storia principale'], ['extra', 'Storia + extra'], ['comp', 'Completista']];
+function hltbHTML(g, p, i) {
+  const h = (g && g.hltb) || {};
+  const url = `https://howlongtobeat.com/?q=${encodeURIComponent(p.name)}`;
+  const max = Math.max(1, ...HLTB_ROWS.map(([k]) => +h[k] || 0), g ? +g.hours || 0 : 0);
+  const rows = HLTB_ROWS.map(([k, l]) => {
+    const v = +h[k] || 0;
+    return `<div class="hrow"><div class="hl"><span>${l}</span>${g
+      ? `<input type="number" inputmode="decimal" min="0" step="0.5" data-hltb="${k}" value="${v || ''}" placeholder="–" aria-label="${l}, ore"><small>ore</small>`
+      : '<b>–</b>'}</div><div class="hbar"><i data-w="${v ? v / max * 100 : 0}"></i>${g && v && g.hours ? `<em style="left:${Math.min(100, g.hours / max * 100)}%" title="Le tue ore"></em>` : ''}</div></div>`;
+  }).join('');
+  const any = HLTB_ROWS.some(([k]) => +h[k]);
+  return `<div class="box hltb" id="hltbBox"><h3>HowLongToBeat</h3>${rows}
+    ${g && any && g.hours ? `<p class="small" style="margin-top:4px">La linea indica le tue ${Math.round(g.hours)} ore.</p>` : ''}
+    ${i?.playtime ? `<p class="small">Media dei giocatori su RAWG: ~${i.playtime} ore.</p>` : ''}
+    <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Apri su HowLongToBeat</a>
+    <p class="small">${g ? 'Copia i tre tempi dalla pagina del gioco su HowLongToBeat: restano salvati qui e vengono confrontati con le tue ore.' : 'Aggiungi il gioco alla libreria per salvare i tempi e confrontarli con le tue ore.'}</p></div>`;
+}
+function refreshHltb() {
+  const g = cur?.uid && findGame(cur.uid); const box = $('#hltbBox'); if (!g || !box) return;
+  const p = g, i = cur.info;
+  const tmp = document.createElement('div'); tmp.innerHTML = hltbHTML(g, p, i);
+  const nb = tmp.firstElementChild; nb.style.animation = 'none';
+  const focused = document.activeElement?.dataset?.hltb, pos = document.activeElement?.selectionStart;
+  box.replaceWith(nb);
+  requestAnimationFrame(() => nb.querySelectorAll('.hbar i').forEach(b => b.style.width = b.dataset.w + '%'));
+  if (focused) { const el = nb.querySelector(`[data-hltb="${focused}"]`); el?.focus(); try { el.setSelectionRange(pos, pos); } catch {} }
 }
 
 function renderDetail(fx = {}) {
@@ -1106,12 +1351,14 @@ function renderDetail(fx = {}) {
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
     h += statsHTML(g, i);
+    h += hltbHTML(g, p, i);
   } else {
     if (plats.length > 1) h += `<div class="line" style="margin-top:18px;background:var(--card);border-radius:12px;padding:0 14px"><span>Piattaforma</span>${platSelect('data-pplat', plats, cur.pplat || plats[0])}</div>`;
     h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
   }
 
   const isCustom = g && g.source === 'custom' && !g.rawgId;
+  if (!g) h += hltbHTML(null, p, i);
   h += showcaseHTML(p, i);
   if (i) {
     h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
@@ -1142,7 +1389,7 @@ function renderDetail(fx = {}) {
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
     if (g) { const ind = $('#segInd', el); if (ind) ind.style.transform = `translateX(${ORDER.indexOf(g.status) * 100}%)`; cur.segFrom = null; }
-    for (const bar of el.querySelectorAll('.prog i')) bar.style.width = bar.dataset.w + '%';
+    for (const bar of el.querySelectorAll('.prog i, .hbar i')) bar.style.width = bar.dataset.w + '%';
     if (fx.stars && motionOK()) el.querySelectorAll('.stars button.on').forEach((b, n) => b.animate([{ transform: 'scale(.4) rotate(-40deg)' }, { transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 420, delay: n * 55, easing: 'cubic-bezier(.34,1.56,.64,1)' }));
     for (const id of fx.medals || []) el.querySelector(`[data-medal="${id}"]`)?.classList.add('new');
   });
@@ -1362,10 +1609,11 @@ $('#main').onclick = e => {
   if (lpFired) { lpFired = false; return; }
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
-  const add = t.closest('[data-addrawg]'); if (add) { const r = searchRes.find(x => x.id === +add.dataset.addrawg); return r && openAddMenu(r, add); }
+  const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
+  const add = t.closest('[data-addrawg]'); if (add) { rememberSearch(); const r = searchRes.find(x => x.id === +add.dataset.addrawg); return r && openAddMenu(r, add); }
   const rw = t.closest('[data-rawg]');
   if (rw) {
-    const r = searchRes.find(x => x.id === +rw.dataset.rawg); if (!r) return;
+    const r = searchRes.find(x => x.id === +rw.dataset.rawg); if (!r) return; rememberSearch();
     const owned = S.games.find(g => g.rawgId === r.id);
     return openDetail(owned ? { uid: owned.uid } : { name: r.name, rawgId: r.id, art: r.background_image || '', released: r.released || '', platforms: platsOf(r), platform: platsOf(r)[0] || 'pc' });
   }
@@ -1413,7 +1661,7 @@ D.onclick = e => {
   }
   const sh = t.closest('[data-shot]'); if (sh) return openViewer(+sh.dataset.shot);
   const act = t.closest('[data-act]')?.dataset.act;
-  if (act === 'disc') { t.closest('[data-act]').classList.toggle('flip'); return; }
+  if (act === 'disc' || act === 'flipm') { t.closest('[data-act]').classList.toggle('flip'); return; }
   if (act === 'media') { const b = t.closest('[data-act]'); if (b.classList.contains('code') && b.classList.contains('go')) return; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); return; }
   if (act === 'more') { cur.expanded = !cur.expanded; renderDetail(); }
   if (act === 'retry' || act === 'lookup') { cur.err = ''; cur.info = null; if (act === 'lookup' && g) g.rawgId = 0; renderDetail(); fetchDetail(); }
@@ -1435,7 +1683,9 @@ function renderStatsOnly(fresh) {
   for (const id of fresh || []) nb.querySelector(`[data-medal="${id}"]`)?.classList.add('new');
 }
 D.addEventListener('input', e => {
-  const g = cur?.uid && findGame(cur.uid); const f = e.target.dataset.field; if (!g || !f) return;
+  const g0 = cur?.uid && findGame(cur.uid);
+  if (g0 && e.target.dataset.hltb) { g0.hltb ||= {}; g0.hltb[e.target.dataset.hltb] = Math.max(0, parseFloat(String(e.target.value).replace(',', '.')) || 0); save(); return; }
+  const g = g0; const f = e.target.dataset.field; if (!g || !f) return;
   if (f === 'hours') { g.hours = Math.max(0, parseFloat(e.target.value.replace(',', '.')) || 0); save(); renderStatsOnly(checkMedals(g)); return; }
   if (f !== 'store' && f !== 'platform') g[f] = e.target.value;
   save();
@@ -1447,6 +1697,7 @@ D.addEventListener('change', async e => {
   if (f === 'store') { g.store = e.target.value; save(); }
   if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; save(); renderDetail(); }
   if (f === 'startedAt' || f === 'finishedAt') renderStatsOnly(checkMedals(g));
+  if (e.target.dataset.hltb) { refreshHltb(); renderStatsOnly(checkMedals(g)); }
   if (e.target.matches('[data-cover]') && e.target.files[0]) { g.customCover = await shrinkImage(e.target.files[0]); g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
 });
 document.addEventListener('keydown', e => {
