@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline e le copertine restano in cache.
-const SHELL = 'backlog-shell-v5';
+const SHELL = 'backlog-shell-v6';
 const IMAGES = 'backlog-img-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   // Copertine e screenshot: prima la cache
-  if (req.destination === 'image' && /steamstatic\.com|rawg\.io/.test(url.hostname)) {
+  if (req.destination === 'image' && /steamstatic\.com|rawg\.io|igdb\.com|wikimedia\.org/.test(url.hostname)) {
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(req);
       if (hit) return hit;
