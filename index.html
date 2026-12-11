@@ -214,6 +214,78 @@ mark{background:none;color:var(--accent);font-weight:800}
 .pullout .casef{width:120px;transform:none;animation:pull .6s var(--spring) both}
 @keyframes pull{from{transform:translateY(60px) rotate(-6deg);opacity:0}}
 </style>
+<style>
+/* fascia superiore delle custodie moderne quando manca la scansione reale */
+.cband{position:absolute;left:0;right:0;top:0;height:8.5%;z-index:2;display:flex;align-items:center;padding:0 7%;font:900 clamp(6px,7cqw,13px)/1 var(--round);letter-spacing:.02em}
+.cover,.face.f,.lf{container-type:inline-size}
+.cband.b-ps5{background:#fff;color:#111}
+.cband.b-ps4{background:#0b57c9;color:#fff}
+.cband.b-xsx,.cband.b-xone{background:#0e7a0d;color:#fff;justify-content:center}
+.cband.b-switch{background:#e60012;color:#fff}
+
+/* ---- Stanza della collezione (schermo intero) ---- */
+.room{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,light-dark(#f6efe6,#2b2118),light-dark(#e3d6c4,#0e0a07));color:var(--ink);transform:translateY(100%);transition:transform .5s var(--ease);overscroll-behavior:contain}
+.room.open{transform:none}
+.rhead{flex:none;padding:calc(var(--st) + 8px) calc(14px + var(--sr)) 8px calc(14px + var(--sl));display:flex;flex-direction:column;gap:10px;background:linear-gradient(light-dark(rgba(246,239,230,.95),rgba(28,20,14,.95)),transparent)}
+.rtop{display:flex;align-items:center;gap:10px}
+.rtop h2{flex:1;margin:0;font:800 24px/1.1 var(--round)}
+.rtop small{display:block;font:600 12px var(--round);color:var(--sub);margin-top:2px}
+.rbtn{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.1));font-size:18px;transition:transform .2s var(--spring)}
+.rbtn:active{transform:scale(.85)}
+.rbtn.on{background:#ffcc4d;color:#3a2400}
+.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.rchips button{flex:none;height:32px;padding:0 13px;border-radius:16px;font:700 13px var(--round);background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.09));color:var(--sub)}
+.rchips button.on{background:var(--ink);color:var(--bg)}
+.rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px calc(10px + var(--sr)) calc(30px + var(--sb)) calc(10px + var(--sl))}
+.rbody .cab{min-height:100%}
+.room .books{perspective:700px}
+.bookend{flex:none;width:20px;height:74px;margin:0 3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#d9b96a,#f3dc96 45%,#b8913e);box-shadow:0 2px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;position:relative}
+.bookend::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:6px;border-radius:3px;background:var(--bc)}
+.bookend b{writing-mode:vertical-rl;transform:rotate(180deg);font:800 8.5px var(--round);color:#3b2a10;letter-spacing:.03em;white-space:nowrap;margin-top:8px}
+.plaque{display:inline-block;margin:0 0 6px 8px;padding:3px 9px;border-radius:3px;font:800 10px var(--round);letter-spacing:.04em;color:#3b2a10;background:linear-gradient(180deg,#f3d98b,#c9a24c);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+.spine.ghost,.faceout.ghost{opacity:.35;filter:grayscale(.6);outline:1.5px dashed rgba(255,255,255,.6);outline-offset:-2px}
+.spine.lift{opacity:.25}
+.spine.dropb{box-shadow:-5px 0 0 #ffcc4d}
+.dragclone{position:fixed;z-index:60;pointer-events:none;transform:rotate(-6deg) scale(1.15);filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+.room.dark .rbody::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle 150px at var(--mx,50%) var(--my,45%),rgba(255,230,170,.10) 0,transparent 45%,rgba(0,0,0,.9) 75%)}
+.room.dark .spine,.room.dark .faceout{filter:saturate(1.1)}
+.rhint{font-size:12px;color:var(--sub);text-align:center;margin:10px 0 0}
+
+/* ---- Ispettore: la scatola tirata fuori ---- */
+.insp{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(10,8,6,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s;padding:calc(var(--st) + 20px) 16px calc(var(--sb) + 20px)}
+.insp.open{opacity:1}
+.istage{perspective:1100px;touch-action:none;cursor:grab;padding:20px}
+.ibox{--ry:-24deg;--rx:-6deg;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .8s var(--spring)}
+.istage.drag .ibox{transition:none}
+.if{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.if img{width:100%;height:100%;object-fit:cover;display:block}
+.if.back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:#151517}
+.if.sl{top:0;width:var(--d);height:var(--h);left:calc(50% - var(--d)/2);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:var(--cc)}
+.if.sr{top:0;width:var(--d);height:var(--h);left:calc(50% - var(--d)/2);transform:rotateY(90deg) translateZ(calc(var(--w)/2));background:var(--cc);filter:brightness(.75)}
+.if.tp,.if.bt{left:0;width:var(--w);height:var(--d);top:calc(50% - var(--d)/2);background:var(--cc);filter:brightness(.85)}
+.if.tp{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.if.bt{transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+.if.tray{inset:0;transform:translateZ(calc(var(--d)/-2 + 2px));background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--cc) 60%,#fff),var(--cc));display:grid;place-items:center}
+.if.tray .media,.if.tray img.tm{transform:scale(.95)}
+.if.tray img.tm{width:78%;height:auto;max-height:80%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.ibox.big .if.tray{background:linear-gradient(#e9e2d6,#cfc4b2)}
+.ilid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transform:translateZ(calc(var(--d)/2));transition:transform 1s var(--spring)}
+.ibox.opened .ilid{transform:translateZ(calc(var(--d)/2)) rotateY(-158deg)}
+.ilid .lf,.ilid .li{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.ilid .lf{box-shadow:inset 0 0 0 3px var(--cc)}
+.ibox.big .ilid .lf{box-shadow:none}
+.ilid .lf::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.3),transparent 35%,transparent 70%,rgba(255,255,255,.08));pointer-events:none}
+.ilid .lf img{width:100%;height:100%;object-fit:cover}
+.ilid .li{transform:rotateY(180deg);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 70%,#000),var(--cc));display:grid;place-items:center;color:rgba(255,255,255,.5);font:700 11px var(--round)}
+.ilid .li img{width:86%;height:86%;object-fit:contain;opacity:.95}
+.ictl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ictl button{height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 15px var(--round);transition:transform .2s var(--spring)}
+.ictl button:active{transform:scale(.92)}
+.ictl button.pri{background:#fff;color:#111}
+.icap{text-align:center;color:#fff}
+.icap b{display:block;font:800 20px var(--round)}
+.icap span{font-size:13px;opacity:.75}
+</style>
 <main class="wrap" id="main"></main>
 
 <style>
@@ -529,7 +601,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.0 · 12 dicembre 2026';
+const APP_VERSION = '2.1 · 12 dicembre 2026';
+const INFO_V = 3;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -811,8 +884,8 @@ function highlight(name, variants) {
 // ---------- Stime dei tempi quando mancano i dati ----------
 const GENRE_MAP = [[/visual novel/, 34], [/avventura grafica|punta e clicca|point/, 2], [/picchiaduro|fighting/, 4], [/sparatutto|shooter/, 5], [/musical|ritmo|rhythm/, 7],
   [/piattaform|platform|metroidvania/, 8], [/rompicapo|puzzle/, 9], [/corse|guida|racing/, 10], [/tempo reale/, 11], [/ruolo|rpg/, 12], [/simula/, 13],
-  [/sport|calcio|tennis|golf/, 14], [/turni/, 16], [/tattic/, 24], [/strateg/, 15], [/hack|slash|picchiaduro a scorrimento|azione|action|roguelike|souls/, 25],
-  [/carte|tavolo/, 35], [/arcade/, 33], [/avventura|adventure|survival|horror|stealth|sandbox|mondo aperto/, 31]];
+  [/sport|calcio|tennis|golf/, 14], [/turni/, 16], [/tattic/, 24], [/strateg/, 15], [/avventura|adventure|survival|horror|stealth|sandbox|mondo aperto|open world/, 31],
+  [/hack|slash|picchiaduro a scorrimento|azione|action|roguelike|souls/, 25], [/carte|tavolo/, 35], [/arcade/, 33]];
 let genreMedP = null;
 const median = a => { const s = a.filter(x => x > 0).sort((x, y) => x - y); if (!s.length) return 0; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const halfH = x => Math.round(x * 2) / 2;
@@ -820,7 +893,9 @@ async function estimateTimes(i) {
   if (i.wd) {
     try {
       const rows = await sparql(`SELECT DISTINCT ?en WHERE { wd:${i.wd} wdt:P179 ?s . ?g wdt:P179 ?s ; wdt:P31 wd:Q7889 . FILTER(?g != wd:${i.wd}) ?g rdfs:label ?en FILTER(LANG(?en) = "en") } LIMIT 40`);
-      const ts = (await Promise.all(rows.map(b => timesFor([bv(b, 'en')], 0)))).filter(t => t && !t.est);
+      const all = (await Promise.all(rows.map(b => timesFor([bv(b, 'en')], 0)))).filter(t => t && !t.est && t.main);
+      let ts = all.filter(t => t.count >= 100).sort((a, b) => b.count - a.count).slice(0, 6);
+      if (ts.length < 2) ts = all.filter(t => t.count >= 20).sort((a, b) => b.count - a.count).slice(0, 6);
       if (ts.length >= 2) return { main: halfH(median(ts.map(t => t.main))), extra: halfH(median(ts.map(t => t.extra))), comp: halfH(median(ts.map(t => t.comp))), count: 0, est: 'series', basis: ts.length, label: i.series || 'la serie' };
     } catch {}
   }
@@ -835,6 +910,219 @@ async function estimateTimes(i) {
   return null;
 }
 const fmtH = x => (x % 1 ? String(x).replace('.5', '½') : String(x)) + ' h';
+
+// ---------- Fascia delle custodie moderne (solo se manca una scansione reale completa) ----------
+const BAND = { ps5: 'PS5', ps4: 'PS4', xsx: 'XBOX SERIES X', xone: 'XBOX ONE', switch: 'NINTENDO SWITCH' };
+function bandHTML(g) {
+  const k = g.platform;
+  if (!BAND[k] || g.customCover || g.real?.box3d) return '';
+  const y = yearOf(g, g.info), recent = y >= new Date().getFullYear() - 1;
+  if (g.real?.front && !recent) return '';
+  return `<div class="cband b-${k}">${BAND[k]}</div>`;
+}
+
+// ---------- Stanza della collezione ----------
+let room = null;
+const ROOM_SORTS = [['date', 'Data'], ['console', 'Console'], ['color', 'Colore'], ['rating', 'Voto'], ['az', 'A–Z'], ['custom', 'Personale']];
+function roomGames() {
+  const done = S.games.filter(g => g.status === 'completed');
+  const by = {
+    date: (a, b) => String(a.finishedAt || '9').localeCompare(String(b.finishedAt || '9')) || a.addedAt - b.addedAt,
+    console: (a, b) => ALL_PLATS.indexOf(a.platform) - ALL_PLATS.indexOf(b.platform) || String(a.finishedAt).localeCompare(String(b.finishedAt)),
+    color: (a, b) => (a.tint ? a.tint.h : 999) - (b.tint ? b.tint.h : 999),
+    rating: (a, b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name, 'it'),
+    az: (a, b) => a.name.localeCompare(b.name, 'it'),
+    custom: (a, b) => { const o = S.settings.shelfOrder || []; const ia = o.indexOf(a.uid), ib = o.indexOf(b.uid); return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib) || String(a.finishedAt).localeCompare(String(b.finishedAt)); }
+  };
+  return done.sort(by[room.sort] || by.date);
+}
+function spineEl(it, extra = '') {
+  const g = it.g;
+  const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
+  if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
+  if (g.real?.spine) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  return `<button class="spine k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+}
+function openRoom() {
+  room = Object.assign({ sort: 'date', group: false, lights: true }, S.settings.room || {});
+  let el = $('#room');
+  if (!el) { el = document.createElement('section'); el.id = 'room'; el.className = 'room'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.append(el); bindRoom(el); }
+  el.hidden = false;
+  renderRoom(true);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+  const done = S.games.filter(g => g.status === 'completed');
+  ensureReal(done).then(n => { if (n && room) renderRoom(); else ensureTints(done); });
+}
+function closeRoom() {
+  const el = $('#room'); if (!el || !room) return;
+  S.settings.room = { sort: room.sort, group: room.group, lights: room.lights }; save();
+  el.classList.remove('open'); room = null;
+  setTimeout(() => { if (!room) el.hidden = true; }, 500);
+  if (tab === 'completed') renderList({ noExit: true });
+}
+function renderRoom(first) {
+  const el = $('#room'); if (!el || !room) return;
+  const games = roomGames();
+  const ghosts = S.games.filter(g => g.status === 'playing');
+  const hours = games.reduce((s, g) => s + (+g.hours || 0), 0);
+  const consoles = new Set(games.map(g => g.platform)).size;
+  const width = (el.clientWidth || innerWidth) - 20;
+  const max = Math.max(200, width - 40);
+  const layout = items => {
+    const rows = [[]]; let used = 0;
+    for (const it of items) { const w = it.W + (it.face ? 14 : 2); if (used + w > max && rows[rows.length - 1].length) { rows.push([]); used = 0; } rows[rows.length - 1].push(it); used += w; }
+    return rows;
+  };
+  const shelfRows = (rows, label) => rows.map((r, n) => `<div class="shelf">${label && n === 0 ? `<span class="plaque">${esc(label)}</span>` : ''}<div class="books">${r.map(it => it.divider ? `<span class="bookend" style="--bc:${it.color || '#888'}"><b>${esc(it.label)}</b></span>` : spineEl(it, it.ghost ? 'ghost' : '')).join('')}</div><div class="plank"></div></div>`).join('');
+  let shelves = '';
+  const items = games.map(shelfItem);
+  const ghostItems = ghosts.map(g => Object.assign(shelfItem(g), { ghost: true, face: false })).map(it => Object.assign(it, { W: Math.max(13, Math.round(it.cs.d * 1.05)) }));
+  if (room.group) {
+    const groups = new Map();
+    for (const it of items) { const k = it.g.platform; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+    const seq = [];
+    for (const [k, list] of [...groups].sort((a, b) => ALL_PLATS.indexOf(a[0]) - ALL_PLATS.indexOf(b[0]))) seq.push({ divider: true, label: platName(k), color: PLAT[k]?.color, W: 20, H: 70 }, ...list);
+    if (ghostItems.length) seq.push({ divider: true, label: 'In corso', color: '#777', W: 20, H: 70 }, ...ghostItems);
+    shelves = shelfRows(layout(seq));
+  } else shelves = shelfRows(layout(items.concat(ghostItems)));
+  if (!games.length) shelves = `<div class="shelf"><div class="books" style="justify-content:center;color:var(--sub);font-size:14px;padding:30px 0">Finisci un gioco per mettere la prima scatola sullo scaffale.</div><div class="plank"></div></div>`;
+  const before = new Map();
+  if (!first) el.querySelectorAll('[data-room]').forEach(b => before.set(b.dataset.room, b.getBoundingClientRect()));
+  const scroll = el.querySelector('.rbody')?.scrollTop || 0;
+  el.classList.toggle('dark', !room.lights);
+  el.innerHTML = `<div class="rhead"><div class="rtop"><div style="flex:1"><h2>La mia collezione</h2><small>${games.length} ${games.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console${hours ? ` · ${Math.round(hours)} ore` : ''}</small></div>
+      <button class="rbtn ${room.lights ? '' : 'on'}" data-r="lights" aria-label="${room.lights ? 'Spegni le luci' : 'Accendi le luci'}">${room.lights ? '☾' : '☀'}</button>
+      <button class="rbtn ${room.group ? 'on' : ''}" data-r="group" aria-label="Raggruppa per console">▤</button>
+      <button class="rbtn" data-r="close" aria-label="Chiudi">✕</button></div>
+    <div class="rchips">${ROOM_SORTS.map(([k, t]) => `<button data-rsort="${k}" class="${room.sort === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="rbody"><div class="cab">${shelves}</div>
+    <p class="rhint">${room.lights ? 'Tocca una scatola per tirarla fuori · tieni premuto per spostarla' : 'Muovi il dito per illuminare lo scaffale'}${ghosts.length ? ' · le scatole trasparenti sono i giochi in corso' : ''}</p></div>`;
+  hydrate(el);
+  el.querySelector('.rbody').scrollTop = scroll;
+  if (motionOK()) {
+    let k = 0;
+    el.querySelectorAll('[data-room]').forEach(b => {
+      const o = before.get(b.dataset.room), nw = b.getBoundingClientRect();
+      if (o) { const dx = o.left - nw.left, dy = o.top - nw.top; if (dx || dy) b.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 550, easing: 'cubic-bezier(.34,1.3,.64,1)' }); }
+      else if (first) b.animate([{ transform: 'translateY(-40px) rotate(-6deg)', opacity: 0 }, { transform: 'none', opacity: b.classList.contains('ghost') ? .35 : 1 }], { duration: 600, delay: 200 + Math.min(k++, 40) * 22, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'backwards' });
+    });
+  }
+}
+function bindRoom(el) {
+  el.addEventListener('click', e => {
+    if (drag.moved) { drag.moved = false; return; }
+    const r = e.target.closest('[data-r]')?.dataset.r;
+    if (r === 'close') return closeRoom();
+    if (r === 'lights') { room.lights = !room.lights; return renderRoom(); }
+    if (r === 'group') { room.group = !room.group; return renderRoom(); }
+    const sb = e.target.closest('[data-rsort]'); if (sb) { room.sort = sb.dataset.rsort; return renderRoom(); }
+    const b = e.target.closest('[data-room]');
+    if (b) {
+      const g = findGame(b.dataset.room); if (!g) return;
+      if (g.status !== 'completed') { toast('Ancora in corso: finiscilo per metterlo sullo scaffale'); return; }
+      b.classList.add('out'); setTimeout(() => b.classList.remove('out'), 700);
+      openInspector(g, b);
+    }
+  });
+  el.addEventListener('pointermove', e => { if (room && !room.lights) { el.style.setProperty('--mx', e.clientX + 'px'); el.style.setProperty('--my', e.clientY + 'px'); } }, { passive: true });
+  // tieni premuto e trascina per riordinare
+  el.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-room]'); if (!b || b.classList.contains('ghost')) return;
+    drag.t = setTimeout(() => startDrag(b, e), 420); drag.x0 = e.clientX; drag.y0 = e.clientY;
+  });
+  el.addEventListener('pointermove', e => {
+    if (!drag.on) { if (drag.t && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 8) { clearTimeout(drag.t); drag.t = null; } return; }
+    moveDrag(e);
+  });
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+  el.addEventListener('touchmove', e => { if (drag.on) e.preventDefault(); }, { passive: false });
+}
+const drag = { on: false, t: null, uid: '', clone: null, target: null, moved: false };
+function startDrag(b, e) {
+  drag.t = null; drag.on = true; drag.uid = b.dataset.room;
+  try { navigator.vibrate?.(12); } catch {}
+  const r = b.getBoundingClientRect();
+  const c = b.cloneNode(true); c.classList.add('dragclone'); c.removeAttribute('data-room');
+  Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  document.body.append(c); drag.clone = c; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+  b.classList.add('lift');
+}
+function moveDrag(e) {
+  drag.moved = true;
+  drag.clone.style.left = (e.clientX - drag.dx) + 'px'; drag.clone.style.top = (e.clientY - drag.dy) + 'px';
+  const over = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset?.room && x.dataset.room !== drag.uid && !x.classList.contains('ghost'));
+  if (drag.target !== over) { drag.target?.classList.remove('dropb'); drag.target = over || null; over?.classList.add('dropb'); }
+}
+function endDrag() {
+  clearTimeout(drag.t); drag.t = null;
+  if (!drag.on) return;
+  drag.on = false; drag.clone?.remove(); drag.clone = null;
+  const target = drag.target; drag.target?.classList.remove('dropb'); drag.target = null;
+  if (target && room) {
+    const order = roomGames().map(g => g.uid).filter(u => u !== drag.uid);
+    order.splice(order.indexOf(target.dataset.room), 0, drag.uid);
+    S.settings.shelfOrder = order; room.sort = 'custom'; save();
+    toast('Ordine personale salvato');
+  }
+  renderRoom();
+  setTimeout(() => { drag.moved = false; }, 50);
+}
+
+// ---------- Ispettore: scatola reale da girare e aprire ----------
+function openInspector(g, fromEl) {
+  const pk = g.platform || 'pc', y = yearOf(g, g.info), cs = caseFor(pk, y), real = g.real || {};
+  const maxH = Math.min(innerHeight * .5, 340), k = Math.min(maxH / cs.h, (innerWidth - 120) / cs.w);
+  const W = Math.round(cs.w * k), H = Math.round(cs.h * k), D = Math.max(14, Math.round(cs.d * k));
+  const cc = cs.c || (g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#444');
+  const front = coverSrcs(g).map(x => x[0]);
+  const type = mediaFor(pk, y);
+  const art = g.art ? [rawgImg(g.art, 640)] : [];
+  const inside = real.disc && (DISCS.includes(type) || type === 'umd' || type === 'code' || type === 'floppy') ? `<img class="tm" alt="" src="${esc(real.disc)}">`
+    : real.cart ? `<img class="tm" alt="" src="${esc(real.cart)}">` : mediaHTML(type, front, art);
+  const shot = g.shotsRetro?.[0] || (g.info?.shots?.[0] ? rawgImg(g.info.shots[0], 640) : '');
+  const ov = document.createElement('div'); ov.className = 'insp'; ov.id = 'insp';
+  ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc}">
+      <div class="if back">${real.back ? `<img alt="" src="${esc(real.back)}">` : shot ? `<img alt="" src="${esc(shot)}" style="height:45%">` : ''}</div>
+      <div class="if sl">${real.spine ? `<img alt="" src="${esc(real.spine)}" style="object-fit:fill">` : ''}</div>
+      <div class="if sr"></div><div class="if tp"></div><div class="if bt"></div>
+      <div class="if tray">${inside}</div>
+      <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div><div class="li">${real.back && cs.kind !== 'big' ? '' : ''}</div></div>
+    </div></div>
+    <div class="icap"><b>${esc(g.name)}</b><span>${esc(platName(pk))}${g.finishedAt ? ' · finito il ' + itDate(g.finishedAt) : ''}${g.hours ? ` · ${Math.round(g.hours)} ore` : ''}${g.rating ? ' · ' + '★'.repeat(g.rating) : ''}</span></div>
+    <div class="ictl"><button data-i="turn">Gira</button><button data-i="open">${cs.kind === 'big' ? 'Apri la scatola' : 'Apri la custodia'}</button><button data-i="card">Scheda</button><button class="pri" data-i="back">Rimetti a posto</button></div>`;
+  document.body.append(ov);
+  hydrate(ov);
+  requestAnimationFrame(() => ov.classList.add('open'));
+  const box = $('#ibox', ov), st = $('#istage', ov);
+  let ry = -24, rx = -6;
+  // volo dalla posizione sullo scaffale
+  if (fromEl && motionOK()) {
+    const a = fromEl.getBoundingClientRect(); const bR = box.getBoundingClientRect();
+    box.animate([{ transform: `translate(${a.left + a.width / 2 - (bR.left + bR.width / 2)}px,${a.top + a.height / 2 - (bR.top + bR.height / 2)}px) scale(${a.height / bR.height}) rotateY(-90deg)` }, { transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }], { duration: 750, easing: 'cubic-bezier(.34,1.2,.64,1)' });
+  }
+  const set = () => { box.style.setProperty('--ry', ry + 'deg'); box.style.setProperty('--rx', rx + 'deg'); };
+  let x0 = null, y0 = 0, r0 = 0, q0 = 0;
+  st.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; r0 = ry; q0 = rx; st.classList.add('drag'); st.setPointerCapture(e.pointerId); };
+  st.onpointermove = e => { if (x0 === null) return; ry = r0 + (e.clientX - x0) * .7; rx = Math.max(-35, Math.min(35, q0 - (e.clientY - y0) * .3)); set(); };
+  st.onpointerup = st.onpointercancel = e => { if (x0 === null) return; const moved = Math.abs(e.clientX - x0) > 6; x0 = null; st.classList.remove('drag'); if (!moved) box.classList.toggle('opened'); };
+  const close = () => {
+    if (fromEl && motionOK()) {
+      const a = fromEl.getBoundingClientRect(), bR = box.getBoundingClientRect();
+      box.classList.remove('opened');
+      box.animate([{ transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }, { transform: `translate(${a.left + a.width / 2 - (bR.left + bR.width / 2)}px,${a.top + a.height / 2 - (bR.top + bR.height / 2)}px) scale(${a.height / bR.height}) rotateY(-90deg)`, opacity: .4 }], { duration: 520, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    }
+    ov.classList.remove('open'); setTimeout(() => ov.remove(), 480);
+  };
+  ov.addEventListener('click', e => {
+    const a = e.target.closest('[data-i]')?.dataset.i;
+    if (a === 'turn') { ry += 180; set(); }
+    if (a === 'open') { box.classList.toggle('opened'); if (box.classList.contains('opened')) { ry = Math.round(ry / 360) * 360 - 12; set(); } }
+    if (a === 'card') { ov.remove(); closeRoom(); openDetail({ uid: g.uid }); }
+    if (a === 'back') close();
+    if (e.target === ov) close();
+  });
+}
 
 // ---------- Scaffale dei completati ----------
 const SHELF_K = 0.72;
@@ -859,13 +1147,13 @@ function shelfHTML(list, width) {
   const one = it => {
     const g = it.g, isNew = !shelfSeen.has(g.uid);
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
-    if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g)}</button>`;
+    if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
     if (g.real?.spine) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
-  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} in collezione · ${consoles} ${consoles === 1 ? 'console' : 'console'}</span></div>
+  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} in collezione · ${consoles} console</span><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
-    <p class="slim">I giochi con 5 stelle sono esposti di fronte. Tocca una scatola per tirarla fuori.</p>`;
+    <p class="slim">I giochi con 5 stelle sono esposti di fronte. Tocca una scatola per tirarla fuori, o entra nella stanza per riordinare la collezione.</p>`;
 }
 function animateShelf(root) {
   const fresh = [...root.querySelectorAll('.nw')];
@@ -903,12 +1191,17 @@ async function timesFor(names, year) {
   for (const k of keys) {
     const sk = tshard(k);
     timesShards[sk] ||= fetch(`times/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    const sh = await timesShards[sk], list = Object.hasOwn(sh, k) ? sh[k] : null;
+    const sh = await timesShards[sk];
+    let list = Object.hasOwn(sh, k) ? sh[k] : null;
     if (!list || !list.length) continue;
+    // la raccolta si ferma a inizio 2024: per i giochi usciti dopo valgono solo i tempi aggiunti a mano
+    if (year >= 2024) list = list.filter(e => !e[4]);
+    list = list.filter(e => !e[4] || e[4] >= 5);
+    if (!list.length) continue;
     const best = list.slice().sort((a, b) => (year ? Math.abs(a[0] - year) - Math.abs(b[0] - year) : 0) || b[4] - a[4])[0];
     if (year && best[0] && Math.abs(best[0] - year) > 2) continue;
-    const [, main, extra, comp, count] = best;
-    return { main, extra, comp, count, src: 'hltb' };
+    const [, main, extra, comp, count, label] = best;
+    return { main, extra, comp, count, src: label ? 'manual' : 'hltb', label: label || '' };
   }
   return null;
 }
@@ -1341,7 +1634,7 @@ async function loadInfo(ref) {
   const ht = await timesFor([i.enName, i.name, ref.name, ...(i.aliases || [])], +String(i.released).slice(0, 4) || 0);
   if (ht) i.ttb = ht;
   if (!i.ttb) { try { i.ttb = await estimateTimes(i); } catch {} }
-  i.fetched = Date.now();
+  i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
   return i;
 }
@@ -1743,7 +2036,7 @@ function openDetail(ref) {
   setTimeout(() => el.classList.add('still'), 900);
   if (!cur.tint) tintFor(cur);
   if (g && g.source === 'custom' && !g.rawgId && !g.wd) return;
-  const stale = !cur.info || Date.now() - (cur.info.fetched || 0) > 30 * 864e5;
+  const stale = !cur.info || cur.info.v !== INFO_V || Date.now() - (cur.info.fetched || 0) > 30 * 864e5;
   if (stale) fetchDetail();
 }
 async function tintFor(me) {
@@ -1928,7 +2221,7 @@ function showcaseHTML(p, i) {
     <div class="show">
       ${digitalOnly ? '' : `<div class="stage" id="stage" aria-label="Confezione 3D: trascina per ruotarla, tocca per girarla">
         <div class="float"><div class="box3d ${boxCls}" id="box3d" style="--w:${cs.w}px;--h:${cs.h}px;--d:${cs.d}px;--c:${cs.c || 'var(--tint)'};--ry:${cur.flipped}deg">
-          <div class="face f">${imgChainHTML(front)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
+          <div class="face f">${imgChainHTML(front)}${bandHTML(p)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
           ${p.real?.back ? `<div class="face b">${imgChainHTML([p.real.back])}</div>` : `<div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>`}
           <div class="face s l">${p.real?.spine ? `<img alt="" class="spimg" src="${esc(p.real.spine)}">` : `<span>${esc(p.name)}</span>`}</div><div class="face s r"></div>
           <div class="face t u"></div><div class="face t d"></div>
@@ -1972,6 +2265,7 @@ function hltbHTML(g, p, i) {
   }).join('');
   const any = HLTB_ROWS.some(([k]) => val(k));
   const src = auto?.est ? `Stima: mediana di ${auto.basis ? auto.basis.toLocaleString('it-IT') + ' ' : ''}giochi ${auto.est === 'series' ? 'della serie ' + esc(auto.label) : auto.est === 'genre' ? 'del genere ' + esc(auto.label) : 'di ogni genere'} su HowLongToBeat. Il gioco non è ancora nella raccolta: puoi scrivere i tempi esatti qui sopra.`
+    : auto?.src === 'manual' ? `Tempi da ${esc(auto.label)}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi da IGDB (Twitch)'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : g ? 'Per questo gioco i tempi non sono nella raccolta (succede soprattutto con le uscite dopo il 2023): puoi copiarli da HowLongToBeat e restano salvati qui.' : 'Tempi non disponibili per questo gioco.';
   return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
@@ -2017,7 +2311,7 @@ function renderDetail(fx = {}) {
     i?.series ? `<span class="hs"><b>${esc(i.series)}</b><small>serie</small></span>` : ''
   ].join('');
   let h = `<div class="hero2"><img alt="" id="heroImg"><div class="hgrad"></div><div class="htop"><span class="pchip" style="background:${PLAT[pk]?.color || '#555'}">${esc(platName(pk))}</span></div></div><div class="dbody">
-    <div class="dhead2"><div class="hcase ${p.real?.box3d ? 'has3d' : ''}">${p.real?.box3d ? `<img class="b3dimg" alt="" src="${esc(p.real.box3d)}" onerror="this.parentNode.classList.remove('has3d');this.remove()">` : ''}<div class="casef k-${hcs.kind}" style="--cc:${hcs.c || 'var(--tint)'}">${coverHTML(p)}</div></div>
+    <div class="dhead2"><div class="hcase ${p.real?.box3d ? 'has3d' : ''}">${p.real?.box3d ? `<img class="b3dimg" alt="" src="${esc(p.real.box3d)}" onerror="this.parentNode.classList.remove('has3d');this.remove()">` : ''}<div class="casef k-${hcs.kind}" style="--cc:${hcs.c || 'var(--tint)'}">${coverHTML(p, bandHTML(p))}</div></div>
       <div class="dtit"><h2>${esc(title)}</h2><p>${esc([i?.developers?.[0] || p.developer, i?.publishers?.[0] && i.publishers[0] !== i?.developers?.[0] ? i.publishers[0] : ''].filter(Boolean).join(' · ') || g?.store || '')}</p>
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
@@ -2300,7 +2594,7 @@ $('#main').onclick = e => {
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
   const sb = t.closest('[data-shelf]');
-  if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openShelfItem(g); }
+  if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openInspector(g, sb); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
@@ -2327,6 +2621,7 @@ $('#main').onclick = e => {
       art: r.art || '', released: r.released || '', platforms: r.plats, platform: r.plats?.[0] || 'pc' });
   }
   const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'room') return openRoom();
   if (act === 'goSearch') { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); }
   if (act === 'settings') openSettings();
   if (act === 'manual') openManual(tab === 'search' ? searchQ.trim() : '');
@@ -2419,7 +2714,9 @@ D.addEventListener('change', async e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if ($('#viewer')) { $('#viewer').remove(); $('.vclose')?.remove(); }
+  if ($('#insp')) { $('#insp').remove(); }
+  else if (room) closeRoom();
+  else if ($('#viewer')) { $('#viewer').remove(); $('.vclose')?.remove(); }
   else if (!$('#sheet').hidden) closeSheet();
   else if (cur) closeDetail();
 });

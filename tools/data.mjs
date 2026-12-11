@@ -51,6 +51,7 @@ async function buildTimes() {
       if (!id || !name || seen.has(id)) continue;
       const main = +get('main') || 0, extra = +get('extra') || 0, comp = +get('completionist') || 0;
       if (!(main > 0 || extra > 0 || comp > 0)) continue;
+      if ((+get('people_polled') || 0) < 5) continue;
       seen.add(id);
       const raw = String(get('first_release_date') || '').trim();
       const ts = +raw;

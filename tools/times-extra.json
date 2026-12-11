@@ -1,5 +1,5 @@
 {
-  "_nota": "Tempi di HowLongToBeat riportati da fonti che li citano, per giochi assenti dalla raccolta PlayMyData (uscite recenti e alcune console portatili). Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori]; 0 = dato non disponibile.",
+  "_nota": "Tempi aggiunti a mano per giochi assenti dalla raccolta PlayMyData. Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori, fonte]. 0 = dato non disponibile. Se la fonte manca, i valori sono di HowLongToBeat riportati da altri siti.",
   "Pokémon Emerald": [
     2004,
     30.5,
@@ -34,5 +34,13 @@
     0,
     0,
     0
+  ],
+  "Grand Theft Auto VI": [
+    2026,
+    60,
+    110,
+    200,
+    0,
+    "recensioni (VGC, Kotaku) in attesa dei dati di HowLongToBeat"
   ]
 }
