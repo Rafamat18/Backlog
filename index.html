@@ -544,6 +544,11 @@ mark{background:none;color:var(--accent);font-weight:800}
 .k-case .ring{background:radial-gradient(circle,rgba(0,0,0,.08) 0 60%,rgba(255,255,255,.05) 61% 100%)}
 .tm-disc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .tdisc-real{display:block;object-fit:contain;border-radius:50%}
+.dstep{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.dstep button{width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font:800 18px/1 var(--round)}
+.dstep span{font:700 14px var(--round);color:var(--sub);min-width:70px;text-align:center}
+.tm-disc.multi{transform:translate(calc(-50% + var(--o) * 14px),calc(-50% + var(--o) * 14px))}
+.tm-disc .dnum{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:2px 7px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:800 10px/1.2 var(--round);white-space:nowrap}
 .tdisc{width:var(--sz);height:var(--sz);border-radius:50%;position:relative;overflow:hidden;background:conic-gradient(from 20deg,#cfd3db,#f4f5f8,#aeb4c0,#eef0f4,#c3c8d2,#f4f5f8,#cfd3db);-webkit-mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%)}
 .tdisc .lab{position:absolute;inset:1.5%;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(circle,transparent 0 18%,#000 18.5%);mask:radial-gradient(circle,transparent 0 18%,#000 18.5%)}
 .tdisc .lab img{width:100%;height:100%;object-fit:cover}
@@ -906,7 +911,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.8 · 12 dicembre 2026';
+const APP_VERSION = '4.9 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1016,7 +1021,7 @@ const store = {
 
 let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { trackChanges(); store.set('state', S); }, 250); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }, 250); }
 // ---------- Sincronizzazione automatica tra dispositivi (gist segreto su GitHub) ----------
 // Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
 // Ogni gioco ha l'ora dell'ultima modifica (mt): all'unione vince la versione più recente; i giochi eliminati lasciano una "lapide".
@@ -1470,7 +1475,7 @@ function cantinaHTML() {
     return `<button class="cg-disc" data-cg="${esc(g.uid)}" style="--i:${n}" aria-label="${esc(g.name)}">${g.real?.disc ? `<img alt="" src="${esc(g.real.disc)}">` : `<div class="tdisc" style="--sz:84px"><div class="lab">${imgChainHTML(lab)}</div></div>`}<span>${esc(g.name)}</span></button>`;
   };
   const lying = (g, n) => {
-    const cs = caseFor(g.platform || 'pc', yearOf(g, g.info)), col = g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555';
+    const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g)), col = g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555';
     const real = g.real?.spine && g.real.spineBad !== 2;
     const src = cgFront(g);
     return `<button class="cg-lie k-${cs.kind} p-${g.platform}" data-cg="${esc(g.uid)}" style="--len:${Math.round(Math.min(cs.h, 175) * .9)}px;--th:${Math.max(14, Math.round(cs.d * 1.15))}px;--sc:${cs.c || col};--pc:${col};--dx:${(hash32(g.uid) % 14) - 7}px${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}" aria-label="${esc(g.name)}">
@@ -1665,7 +1670,13 @@ function insideHTML(g, pk, cs, type, real, front, art, W) {
     const sz = Math.round(W * (cs.kind === 'jewel' ? .82 : type === 'mini' ? .62 : .89));
     media = realM ? `<img class="tdisc-real" alt="" src="${esc(realM)}" style="width:${sz}px;height:${sz}px">`
       : `<div class="tdisc ${type}" style="--sz:${sz}px"><div class="lab">${imgChainHTML(art.length ? art : front)}</div></div>`;
-    media = `<div class="tm-disc">${media}</div><i class="rosette" style="--rz:${Math.round(sz * .16)}px"></i>`;
+    const nd = Math.min(4, discsOf(g));
+    if (nd > 1) {
+      // custodia doppia: i dischi sono sfalsati, uno sopra l'altro, con il numero del CD
+      const one = k => (realM ? `<img class="tdisc-real" alt="" src="${esc(realM)}" style="width:${sz}px;height:${sz}px">`
+        : `<div class="tdisc ${type}" style="--sz:${sz}px"><div class="lab">${imgChainHTML(art.length ? art : front)}</div></div>`) + `<b class="dnum">CD ${k}</b>`;
+      media = Array.from({ length: nd }, (_, k) => `<div class="tm-disc multi" style="--o:${k - (nd - 1) / 2}">${one(k + 1)}</div>`).join('') + `<i class="rosette" style="--rz:${Math.round(sz * .16)}px;transform:translate(calc(-50% + ${((nd - 1) / 2) * 14}px),calc(-50% + ${((nd - 1) / 2) * 14}px))"></i>`;
+    } else media = `<div class="tm-disc">${media}</div><i class="rosette" style="--rz:${Math.round(sz * .16)}px"></i>`;
   } else {
     const tw = Math.round(W * (REL_W[type] || .5));
     const inner = realM ? `<img alt="" src="${esc(realM)}" style="width:${tw}px;height:auto;display:block">`
@@ -1681,7 +1692,7 @@ function insideHTML(g, pk, cs, type, real, front, art, W) {
   return { tray, lid };
 }
 function openInspector(g, fromEl, opts = {}) {
-  const pk = g.platform || 'pc', y = yearOf(g, g.info), cs = caseFor(pk, y), real = g.real || {};
+  const pk = g.platform || 'pc', y = yearOf(g, g.info), cs = caseFor(pk, y, discsOf(g)), real = g.real || {};
   const maxH = Math.min(innerHeight * .5, 340), k = Math.min(maxH / cs.h, (innerWidth - 120) / cs.w);
   const W = Math.round(cs.w * k), H = Math.round(cs.h * k), D = Math.max(14, Math.round(cs.d * k));
   const cc = cs.c || (g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#444');
@@ -1951,7 +1962,7 @@ async function loadPrices(me) {
 const SHELF_K = 0.72;
 let shelfSeen = new Set();
 function shelfItem(g) {
-  const cs = caseFor(g.platform || 'pc', yearOf(g, g.info));
+  const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g));
   const t = g.tint, col = t ? `hsl(${t.h} ${Math.max(t.s, 30)}% 36%)` : 'hsl(220 10% 34%)';
   const H = Math.round(cs.h * SHELF_K);
   // tutte di costa, come su uno scaffale vero
@@ -1994,7 +2005,7 @@ async function ensureTints(list) {
   if (found) { save(); if (tab === 'completed' && S.settings.shelf && !cur) renderList({ noExit: true }); }
 }
 function openShelfItem(g) {
-  const cs = caseFor(g.platform || 'pc', yearOf(g, g.info));
+  const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g));
   openSheet(`<header><span style="min-width:60px"></span><h3>${esc(g.name)}</h3><button data-act="close">Chiudi</button></header>
     <div class="pullout"><div class="casef k-${cs.kind}" style="--cc:${cs.c || 'var(--accent)'}">${coverHTML(g)}</div>
       <div><p style="margin:0 0 4px;font-weight:700">${esc(platName(g.platform))}</p>
@@ -3133,11 +3144,52 @@ const MEDIA_NAME = { floppy: 'Floppy disk da 3,5″', cd: 'CD-ROM', dvd: 'DVD', 
 const DISCS = ['cd', 'cdps1', 'dvd', 'dvdps2', 'bd', 'wiiu', 'mini', 'gd'];
 const LANDSCAPE_LABEL = ['nes', 'snes', 'n64', 'gba', 'gg', 'code', 'floppy', 'umd'];
 
-function caseFor(k, y) {
+
+// ---------- Giochi su più dischi e doppioni ----------
+// giochi famosi usciti su più CD (PS1, Saturn, Dreamcast): numero di dischi dell'edizione europea
+const MULTI_DISC = { 'final fantasy vii': 3, 'final fantasy 7': 3, 'final fantasy viii': 4, 'final fantasy 8': 4, 'final fantasy ix': 4, 'final fantasy 9': 4,
+  'metal gear solid': 2, 'resident evil 2': 2, 'xenogears': 2, 'chrono cross': 2, 'the legend of dragoon': 4, 'legend of dragoon': 4, 'parasite eve': 2, 'parasite eve ii': 2,
+  'galerians': 3, 'star ocean the second story': 2, 'lunar silver star story complete': 2, 'lunar 2 eternal blue complete': 3, 'fear effect': 4, 'fear effect 2 retro helix': 4,
+  'valkyrie profile': 2, 'wild arms 2': 2, 'grandia': 2, 'riven the sequel to myst': 5, 'myst': 1, 'policenauts': 3, 'thousand arms': 2, 'the granstream saga': 1,
+  'shenmue': 3, 'shenmue ii': 4, 'skies of arcadia': 2, 'grandia ii': 2, 'panzer dragoon saga': 4, 'final fantasy anthology': 2, 'final fantasy chronicles': 2,
+  'dino crisis 2': 1, 'syphon filter 2': 2, 'driver 2': 2, 'tomba 2': 1, 'koudelka': 4, 'alundra 2': 1, 'arc the lad iii': 2, 'persona 2 eternal punishment': 2 };
+function discsOf(g) {
+  if (+g.discs) return +g.discs;
+  if (!['ps1', 'saturn', 'dc', 'pc', 'ps2'].includes(g.platform)) return 1;
+  for (const n of [g.name, g.origName, g.info?.enName, g.info?.name]) { const k = tkey(n || '').replace(/^the /, ''); if (MULTI_DISC[k] || MULTI_DISC['the ' + k]) return MULTI_DISC[k] || MULTI_DISC['the ' + k]; }
+  return 1;
+}
+const STATUS_RANK = { backlog: 1, playing: 2, completed: 3 };
+const dupKey = g => (g.wd ? 'wd:' + g.wd : 'nm:' + tkey(g.origName || g.name)) + '|' + (g.platform || 'pc');
+// stesso gioco sulla stessa console aggiunto due volte: diventa uno solo, tenendo il meglio di entrambi
+function mergeDupes() {
+  const seen = new Map(), gone = [];
+  for (const g of S.games) {
+    const k = dupKey(g), a = seen.get(k);
+    if (!a) { seen.set(k, g); continue; }
+    const [keep, drop] = (STATUS_RANK[g.status] || 0) > (STATUS_RANK[a.status] || 0) ? [g, a] : [a, g];
+    keep.rating = Math.max(keep.rating || 0, drop.rating || 0);
+    keep.hours = Math.max(+keep.hours || 0, +drop.hours || 0);
+    keep.notes = [...new Set([keep.notes, drop.notes].map(x => (x || '').trim()).filter(Boolean))].join('\n');
+    keep.addedAt = Math.min(keep.addedAt || Infinity, drop.addedAt || Infinity);
+    if (!keep.startedAt || (drop.startedAt && drop.startedAt < keep.startedAt)) keep.startedAt = drop.startedAt || keep.startedAt;
+    if (drop.finishedAt && (!keep.finishedAt || drop.finishedAt > keep.finishedAt)) keep.finishedAt = drop.finishedAt;
+    keep.discs = Math.max(+keep.discs || 0, +drop.discs || 0) || undefined;
+    for (const f of ['info', 'real', 'boxart', 'customCover', 'store', 'steamId', 'wd', 'igdb', 'art', 'tint']) if (!keep[f] && drop[f]) keep[f] = drop[f];
+    keep.mt = Date.now();
+    seen.set(k, keep); gone.push(drop);
+  }
+  if (!gone.length) return 0;
+  for (const d of gone) markDeleted(d);
+  S.games = S.games.filter(g => !gone.includes(g));
+  return gone.length;
+}
+function caseFor(k, y, n = 1) {
   const C = (w, h, d, c, kind) => ({ w, h, d, c, kind });
   switch (k) {
     case 'pc': case 'mac': case 'linux': return !y || y >= 2005 ? C(130, 184, 15, '#111', 'case') : C(150, 190, 42, '', 'big');
-    case 'ps1': case 'saturn': case 'dc': return C(150, 132, 10, '', 'jewel');
+    // custodia jewel normale (1 CD) o doppia, più spessa, per 2-4 CD; da 5 in su un cofanetto
+    case 'ps1': case 'saturn': case 'dc': return n >= 5 ? C(150, 140, 46, '#151517', 'case') : n >= 2 ? C(150, 132, 24, '', 'jewel') : C(150, 132, 10, '', 'jewel');
     case 'ps2': case 'xbox': case 'gc': case 'md': case 'sms': return C(130, 184, 14, '#121212', 'case');
     case 'ps3': return C(132, 166, 13, '#161616', 'case');
     case 'ps4': return C(132, 166, 13, '#1d5fc4', 'case');
@@ -3236,14 +3288,15 @@ function realMediaHTML(p, type) {
 }
 function showcaseHTML(p, i) {
   const k = p.platform || 'pc', y = yearOf(p, i);
-  const type = mediaFor(k, y), cs = caseFor(k, y);
+  const type = mediaFor(k, y), cs = caseFor(k, y, discsOf(p));
   const cov = coverSrcs(p).map(x => x[0]);
   const art = [...(i?.art ? [rawgImg(i.art, 640)] : []), ...(p.art ? [rawgImg(p.art, 640)] : [])];
   const front = cs.w > cs.h ? (art.length ? art : cov) : cov;
   const shot = i?.shots?.[0] ? [rawgImg(i.shots[0], 420)] : art.slice(0, 1);
   const blurb = (i?.description || p.genres || '').slice(0, 260);
   const digitalOnly = k === 'ios' || k === 'android';
-  const label = digitalOnly ? 'Solo digitale' : `${MEDIA_NAME[type]}${DISCS.includes(type) ? ' · tocca per girarlo' : FLIPPABLE.includes(type) ? ' · tocca per vedere il retro' : ''}`;
+  const nDisc = discsOf(p);
+  const label = digitalOnly ? 'Solo digitale' : `${nDisc > 1 ? nDisc + ' × ' : ''}${MEDIA_NAME[type]}${DISCS.includes(type) ? ' · tocca per girarlo' : FLIPPABLE.includes(type) ? ' · tocca per vedere il retro' : ''}`;
   const boxCls = `k-${cs.kind}${cs.c && isLight(cs.c) ? ' lc' : ''}`;
   return `<div class="box" style="padding:0 0 10px;overflow:hidden"><h3 style="padding:16px 16px 0;margin:0">Da collezione</h3>
     <div class="show">
@@ -3257,7 +3310,7 @@ function showcaseHTML(p, i) {
         <div class="shadow3d"></div>
         <div class="cap">Confezione ${esc(platName(k))}</div>
       </div>`}
-      <div class="stage">${realMediaHTML(p, type) || mediaHTML(type, cov, art)}<div class="cap">${esc(label)}${realMediaHTML(p, type) ? ' · immagine reale' : ''}${y && ['pc', 'mac'].includes(k) ? ` (${y})` : ''}</div></div>
+      <div class="stage">${realMediaHTML(p, type) || mediaHTML(type, cov, art)}<div class="cap">${esc(label)}${realMediaHTML(p, type) ? ' · immagine reale' : ''}${y && ['pc', 'mac'].includes(k) ? ` (${y})` : ''}</div>${DISCS.includes(type) && cur.uid ? `<div class="dstep" aria-label="Numero di dischi"><button data-discs="-1" aria-label="Un disco in meno">−</button><span>${nDisc} ${nDisc === 1 ? 'disco' : 'dischi'}</span><button data-discs="1" aria-label="Un disco in più">+</button></div>` : ''}</div>
     </div></div>`;
 }
 
@@ -3329,7 +3382,7 @@ function renderDetail(fx = {}) {
   ].filter(f => f[1]) : [];
   const plats = i?.platforms?.length ? i.platforms : (cur.preview?.platforms?.length ? cur.preview.platforms : ['pc']);
 
-  const pk = p.platform || 'pc', yy = yearOf(p, i), hcs = caseFor(pk, yy);
+  const pk = p.platform || 'pc', yy = yearOf(p, i), hcs = caseFor(pk, yy, discsOf(p));
   const mainT = +(g?.hltb?.main) || i?.ttb?.main;
   const hstats = [
     i?.metacritic ? `<span class="hs"><b>${i.metacritic}</b><small>Metacritic</small></span>` : '',
@@ -3713,6 +3766,8 @@ D.onclick = e => {
     const m = checkMedals(g); if (m.length || hr) renderStatsOnly(m);
     return;
   }
+  const dsb = t.closest('[data-discs]');
+  if (dsb && cur?.uid) { const g = findGame(cur.uid); if (g) { g.discs = Math.max(1, Math.min(6, discsOf(g) + +dsb.dataset.discs)); save(); renderDetail(); } return; }
   const as = t.closest('[data-addstatus]');
   if (as && cur.preview) {
     const pv = cur.preview, s = as.dataset.addstatus;
@@ -3810,6 +3865,7 @@ async function enrichLibrary() {
   // giochi di esempio della prima apertura, mai toccati: restano su questo dispositivo e non vanno sincronizzati
   for (const g of S.games) if (!g.mt && SAMPLES.some(([id, name, status, rating, hours]) => g.steamId === id && g.name === name && g.status === status && (g.rating || 0) === rating && (+g.hours || 0) === hours)) g.sample = true;
   for (const g of S.games) gameSigs.set(g.uid, sigOf(g));
+  if (mergeDupes()) store.set('state', S);
   applyTheme(false);
   render({ stagger: true });
   if (syncOn()) setTimeout(() => syncNow(), 600);
