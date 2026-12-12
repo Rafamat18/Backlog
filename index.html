@@ -877,8 +877,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.3 · 12 dicembre 2026';
-const INFO_V = 5;
+const APP_VERSION = '4.4 · 12 dicembre 2026';
+const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -1915,14 +1915,29 @@ async function igdbData(slug) {
   igdbShards[k] ||= fetch(`igdb/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const row = (await igdbShards[k])[slug];
   if (!row) return null;
-  const [cover, main, extra, comp, count, ratings] = row;
-  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings };
+  const [cover, main, extra, comp, count, ratings, year] = row;
+  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings, year: year || 0 };
+}
+// slug di IGDB ricavato dal titolo inglese, per i giochi che su Wikidata non hanno il collegamento
+const igdbSlug = name => fold(name).replace(/ and /g, ' ').trim().replace(/ +/g, '-');
+// I tempi di IGDB arrivano da pochi giocatori e a volte sono assurdi (es. GTA VI non ancora uscito con 1000 ore):
+// si usano solo se abbastanza giocatori, il gioco è uscito e i valori hanno senso.
+function igdbTimes(d, relYear) {
+  const t = d?.ttb; if (!t || (t.count || 0) < 5) return null;
+  const nowY = new Date().getFullYear(), y = relYear || d.year;
+  if (y && y > nowY) return null;
+  const v = [t.main, t.extra, t.comp].map(x => +x || 0);
+  if (v.some(x => x > 400) || !v.some(Boolean)) return null;
+  const nz = v.filter(Boolean);
+  for (let k = 1; k < nz.length; k++) if (nz[k] < nz[k - 1] * .95) return null;
+  if (v[0] && v[2] && v[2] > v[0] * 12) return null;
+  return { main: v[0], extra: v[1], comp: v[2], count: t.count, src: 'igdb' };
 }
 const igdbCover = (id, size = 'cover_big_2x') => id ? `https://images.igdb.com/igdb/image/upload/t_${size}/${id}.jpg` : '';
 async function withIgdb(list) {
   await Promise.all(list.map(async r => {
     const d = await igdbData(r.igdb);
-    if (d) { r.igdbCover = d.cover; r.ratings = d.ratings; r.ttb = d.ttb; }
+    if (d) { r.igdbCover = d.cover; r.ratings = d.ratings; r.ttb = igdbTimes(d, +String(r.released || '').slice(0, 4) || 0); }
   }));
   return list;
 }
@@ -2265,8 +2280,13 @@ async function loadInfo(ref) {
     if (txt) { i.description = txt.extract; i.descLang = txt === itS ? 'it' : 'en'; i.wikiUrl = txt.content_urls?.desktop?.page || ''; }
     const img = enS?.thumbnail?.source || itS?.thumbnail?.source;
     if (img) i.wpCover = bigWiki(img, 600);
-    const ig = await igdbData(w.igdb);
-    if (ig) { i.igdbCover = ig.cover; i.ttb = ig.ttb ? { ...ig.ttb, src: 'igdb' } : null; i.ratings = ig.ratings; }
+    const relY = +String(w.released || '').slice(0, 4) || 0;
+    let ig = await igdbData(w.igdb);
+    if (!ig && !w.igdb && (w.enName || w.name)) {
+      const guess = await igdbData(igdbSlug(w.enName || w.name));
+      if (guess && (!guess.year || !relY || Math.abs(guess.year - relY) <= 1)) ig = guess;
+    }
+    if (ig) { i.igdbCover = ig.cover; i.ttb = igdbTimes(ig, relY); i.ratings = ig.ratings; }
   }
   if (S.settings.rawgKey.trim()) {
     try {
@@ -2290,8 +2310,9 @@ async function loadInfo(ref) {
   if (!i) throw new Error('notfound');
   if (ref.name && !ref.wd && !ref.rawgId && !sameGame(ref.name, i, ref.steamId)) throw new Error('notfound');
   const ht = await timesFor(lookupNames(i, ref), +String(i.released).slice(0, 4) || 0);
-  // i tempi inseriti a mano (count 0) lasciano il posto a quelli dei giocatori di IGDB, se ce ne sono abbastanza
-  if (ht && !(ht.count === 0 && i.ttb?.src === 'igdb' && (i.ttb.count || 0) >= 5)) i.ttb = ht;
+  // Quale fonte vince: HowLongToBeat (migliaia di giocatori) > tempi raccolti a mano da HowLongToBeat e recensioni > IGDB (pochi giocatori, solo se sensati) > stima
+  const ig = i.ttb;
+  i.ttb = ht || ig || null;
   if (!i.ttb) { try { i.ttb = await estimateTimes(i); } catch {} }
   i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
@@ -3036,7 +3057,7 @@ function hltbHTML(g, p, i) {
   const any = HLTB_ROWS.some(([k]) => val(k));
   const src = auto?.est ? `Stima: mediana di ${auto.basis ? auto.basis.toLocaleString('it-IT') + ' ' : ''}giochi ${auto.est === 'series' ? 'della serie ' + esc(auto.label) : auto.est === 'genre' ? 'del genere ' + esc(auto.label) : 'di ogni genere'} su HowLongToBeat. Il gioco non è ancora nella raccolta: puoi scrivere i tempi esatti qui sopra.`
     : auto?.src === 'manual' ? `Tempi da ${esc(auto.label)}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
-    : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi da IGDB (Twitch)'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
+    : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi dei giocatori su IGDB'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : g ? 'Per questo gioco i tempi non sono nella raccolta (succede soprattutto con le uscite dopo il 2023): puoi copiarli da HowLongToBeat e restano salvati qui.' : 'Tempi non disponibili per questo gioco.';
   return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
     ${g && any && g.hours ? `<p class="small" style="margin-top:4px">La linea indica le tue ${Math.round(g.hours)} ore.</p>` : ''}

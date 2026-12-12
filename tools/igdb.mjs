@@ -45,15 +45,17 @@ for (const t of await all('game_time_to_beats', 'game_id,hastily,normally,comple
 }
 console.log('Tempi di gioco:', ttb.size);
 
-const games = await all('games', 'slug,cover.image_id,total_rating_count', 'cover != null');
-console.log('Giochi con copertina:', games.length);
+// tutti i giochi con copertina, più quelli senza copertina ma con i tempi di gioco
+const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date')).filter(g => g.cover || ttb.has(g.id));
+console.log('Giochi salvati:', games.length);
 
 const shards = {};
 const key = slug => { const k = slug.slice(0, 2).replace(/[^a-z0-9]/g, '_'); return k.length === 2 ? k : (k + '_').slice(0, 2); };
 for (const g of games) {
   if (!g.slug) continue;
   const t = ttb.get(g.id) || [0, 0, 0, 0];
-  (shards[key(g.slug)] ||= {})[g.slug] = [g.cover?.image_id || '', ...t, g.total_rating_count || 0];
+  const year = g.first_release_date ? new Date(g.first_release_date * 1000).getUTCFullYear() : 0;
+  (shards[key(g.slug)] ||= {})[g.slug] = [g.cover?.image_id || '', ...t, g.total_rating_count || 0, year];
 }
 await rm('igdb', { recursive: true, force: true });
 await mkdir('igdb', { recursive: true });
