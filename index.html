@@ -344,9 +344,13 @@ mark{background:none;color:var(--accent);font-weight:800}
 /* scatole di cartone: la stampa della copertina continua sui lembi, con le pieghe del cartone */
 .ibox.e-big .if.tp,.ibox.e-big .if.bt,.ibox.e-big .if.sr{filter:none;background:var(--pc)}
 .ibox.e-big .if.tp::before,.ibox.e-big .if.bt::before,.ibox.e-big .if.sr::before{content:"";position:absolute;background:var(--art) no-repeat;background-size:var(--w) var(--h)}
-.ibox.e-big .if.tp::before{inset:0;background-position:center top;transform:scaleY(-1)}
-.ibox.e-big .if.bt::before{inset:0;background-position:center bottom;transform:scaleY(-1)}
-.ibox.e-big .if.sr::before{inset:0;background-position:right center;transform:scaleX(-1)}
+.ibox.e-big .if.tp::before,.ibox.e-big .if.bt::before,.ibox.e-big .if.sr::before{inset:-30%;background-position:center;background-size:cover;filter:blur(9px) saturate(1.3) brightness(.7)}
+.ibox.e-big .if.tp,.ibox.e-big .if.sr{display:flex;align-items:center;gap:6%;padding:0 6%}
+.ibox.e-big .if .et{position:relative;z-index:2;flex:1;min-width:0;color:#fff;font:800 clamp(6px,calc(var(--d) * .32),12px)/1.1 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.ibox.e-big .if .et.v{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;max-height:90%;flex:none;margin:auto}
+.ibox.e-big .if.sr{justify-content:center;padding:0}
+.ibox.e-big .if.back{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),var(--art) center/cover,var(--pc)}
+.ibox.e-big .if .eb{position:relative;z-index:2;flex:none;padding:2px 5px;border-radius:2px;font:900 clamp(5px,calc(var(--d) * .22),9px)/1 var(--round);white-space:nowrap}
 .ibox.e-big .if.tp::after,.ibox.e-big .if.bt::after,.ibox.e-big .if.sr::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 6px rgba(0,0,0,.35)}
 .ibox.e-big .if.tp::after{background:linear-gradient(rgba(255,255,255,.12),rgba(0,0,0,.05))}
 .ibox.e-big .if.bt::after{background:rgba(0,0,0,.35)}
@@ -750,7 +754,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.6 · 12 dicembre 2026';
+const APP_VERSION = '3.7 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1298,7 +1302,7 @@ function openInspector(g, fromEl) {
   ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''} e-${cs.kind} p-${pk}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc};--pc:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555'}${artSrc ? `;--art:url('${String(artSrc).replace(/'/g, '%27')}')` : ''}">
       <div class="if back">${real.back ? `<img alt="" src="${esc(real.back)}">` : shot ? `<img alt="" src="${esc(shot)}" style="height:45%">` : ''}</div>
       <div class="if sl">${real.spine ? `<img alt="" src="${esc(real.spine)}" style="object-fit:fill">` : ''}</div>
-      <div class="if sr"><i class="seam"></i><i class="notch"></i></div><div class="if tp"><i class="seam"></i></div><div class="if bt"><i class="seam"></i></div>
+      <div class="if sr"><i class="seam"></i><i class="notch"></i>${cs.kind === 'big' ? `<span class="et v">${esc(g.name)}</span>` : ''}</div><div class="if tp"><i class="seam"></i>${cs.kind === 'big' ? `${PLAT_BAND[pk] ? `<span class="eb" style="background:${PLAT_BAND[pk][0]};color:${PLAT_BAND[pk][1]}">${PLAT_BAND[pk][2]}</span>` : ''}<span class="et">${esc(g.name)}</span>` : ''}</div><div class="if bt"><i class="seam"></i></div>
       ${ins.tray}
       <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div>${ins.lid}</div>
     </div></div>
