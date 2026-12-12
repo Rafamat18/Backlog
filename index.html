@@ -296,6 +296,103 @@ mark{background:none;color:var(--accent);font-weight:800}
 .face.s.l.p-switch .pb i{width:9px;height:8px;border:1.2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 50%,#fff 50%)}
 
 /* ---- Stanza della collezione (schermo intero) ---- */
+/* ---- La cantina ---- */
+.cantina{position:fixed;inset:0;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;color:#f3e9dc;transform:translateY(100%);transition:transform .5s var(--ease);
+  background:linear-gradient(rgba(10,6,4,.55),rgba(10,6,4,.8)),repeating-linear-gradient(0deg,transparent 0 22px,rgba(0,0,0,.35) 22px 24px),repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.3) 46px 48px),linear-gradient(#5a2e1f,#3e1f15);background-attachment:local}
+.cantina.open{transform:none}
+.cg-top{position:sticky;top:0;z-index:4;padding:calc(env(safe-area-inset-top) + 14px) 20px 14px;text-align:center;background:linear-gradient(rgba(14,9,6,.95),rgba(14,9,6,.6) 80%,transparent)}
+.cg-top p{margin:6px 0 0;font-size:13px;color:#cdb9a3}
+.cg-x{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 14px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+.cg-neon{display:inline-block;font:900 34px/1 var(--round);letter-spacing:.18em;color:#ffd6f4;padding:6px 14px;border:3px solid #ff4fc1;border-radius:12px;text-shadow:0 0 4px #ff4fc1,0 0 12px #ff4fc1,0 0 26px #ff2aa8;box-shadow:0 0 10px #ff4fc1,inset 0 0 10px #ff4fc1;animation:cgflick 6s infinite}
+@keyframes cgflick{0%,92%,100%{opacity:1}93%{opacity:.45}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
+.cg-body{padding:6px 16px calc(env(safe-area-inset-bottom) + 30px)}
+.cg-zone{margin:18px 0 26px}
+.cg-zone h3{margin:0 0 12px;font:800 15px var(--round);letter-spacing:.06em;text-transform:uppercase;color:#e9c99c}
+.cg-empty{color:#cdb9a3;font-size:14px;padding:20px;text-align:center}
+.cg-cov{padding:0;border:0;background:none;width:100%}
+.cg-cov .cover{border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+/* vetrina */
+.cg-vitrine{position:relative;padding:18px 14px 8px;border-radius:10px;background:linear-gradient(#1b1512,#0e0a08);border:8px solid #4a2e1d;box-shadow:inset 0 0 40px rgba(0,0,0,.8),0 14px 30px rgba(0,0,0,.6);overflow:hidden}
+.cg-led{position:absolute;left:8%;right:8%;top:0;height:4px;border-radius:2px;background:#fff6dc;box-shadow:0 0 18px 6px rgba(255,236,190,.55),0 0 60px 20px rgba(255,236,190,.18)}
+.cg-glass{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;padding:0 4px 10px;margin-bottom:14px;border-bottom:5px solid rgba(200,230,255,.28);box-shadow:0 6px 10px -6px rgba(200,230,255,.4)}
+.cg-glare{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 38%,transparent 46%,transparent 62%,rgba(255,255,255,.05) 68%,transparent 74%)}
+/* tv */
+.cg-tvwrap{display:flex;flex-direction:column;align-items:center}
+.cg-tv{position:relative;box-sizing:border-box;width:min(300px,82vw);height:calc(min(300px,82vw) / 1.32);border-radius:22px;padding:16px 74px 16px 16px;background:linear-gradient(160deg,#5c5650,#2f2b28);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 18px 30px rgba(0,0,0,.6)}
+.cg-screen{position:relative;height:100%;border-radius:26px/20px;overflow:hidden;background:#0b0f0c;box-shadow:inset 0 0 22px rgba(0,0,0,.9),0 0 0 4px #1b1917}
+.cg-screen img{width:100%;height:100%;object-fit:cover;filter:saturate(1.3) contrast(1.05) brightness(1.05);animation:cgtv 4s infinite}
+@keyframes cgtv{0%,100%{filter:saturate(1.3) brightness(1.05)}50%{filter:saturate(1.25) brightness(.96)}}
+.cg-scan{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.28) 2px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+.cg-screen span{position:absolute;left:8px;bottom:6px;font:700 11px/1 ui-monospace,monospace;color:#9eff9e;text-shadow:0 0 6px #4cff4c}
+.cg-knob{position:absolute;right:24px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9a948c,#3a3632);box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.cg-knob.a{top:24px}.cg-knob.b{top:62px}
+.cg-grill{position:absolute;right:18px;bottom:20px;width:40px;height:50px;background:repeating-linear-gradient(transparent 0 4px,rgba(0,0,0,.45) 4px 6px)}
+.cg-cab{position:relative;width:min(340px,92vw);height:92px;margin-top:-4px;border-radius:6px;background:linear-gradient(#7a4a2c,#5b3520);box-shadow:inset 0 3px 0 rgba(255,255,255,.12),0 14px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.cg-boxflat{width:110px;transform:perspective(300px) rotateX(58deg) rotateZ(-8deg);transform-origin:bottom;padding:0;border:0;background:none;margin-top:-30px}
+.cg-pad{width:110px;transform:rotate(8deg);filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+/* poster */
+.cg-posters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cg-poster{position:relative;padding:0;border:0;background:none;color:#e9d8c4;transform:rotate(var(--t))}
+.cg-frame{aspect-ratio:2/3;border:6px solid #1d1410;outline:2px solid #6e4a2e;box-shadow:0 10px 18px rgba(0,0,0,.6);overflow:hidden;background:#111}
+.cg-frame img{width:100%;height:100%;object-fit:cover}
+.cg-poster span{display:block;margin-top:6px;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-lamp{position:absolute;left:50%;top:-10px;width:50%;height:6px;transform:translateX(-50%);border-radius:3px;background:#2a2a2a;box-shadow:0 8px 24px 6px rgba(255,220,150,.28);z-index:1}
+/* cassa */
+.cg-crate{position:relative;padding:16px 12px 26px;border-radius:6px;background:repeating-linear-gradient(90deg,#9a6b3f 0 58px,#8a5d34 58px 60px);box-shadow:inset 0 10px 22px rgba(0,0,0,.55),0 12px 22px rgba(0,0,0,.5)}
+.cg-pile{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.cg-cart{padding:0;border:0;background:none;width:66px;margin:-6px -2px;transform:rotate(var(--r));filter:drop-shadow(0 5px 5px rgba(0,0,0,.55));transition:transform .25s var(--spring)}
+.cg-cart:active{transform:rotate(0) translateY(-8px) scale(1.08)}
+.cg-cart img{width:100%;height:auto;display:block}
+.cg-cart .mc{position:relative;width:100%;aspect-ratio:.86;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#9c9ca4,#c9c9cf 30%,#b4b4bb);box-shadow:inset 0 2px 0 rgba(255,255,255,.4)}
+.cg-cart .mc::before{content:"";position:absolute;left:12%;right:12%;top:5%;height:6%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 5px)}
+.cg-cart .mc .ml{position:absolute;left:10%;right:10%;top:16%;bottom:16%;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.cg-cart .mc .ml img{width:100%;height:100%;object-fit:cover}
+.cg-cart .mc.t-swcard,.cg-cart .mc.t-vita{aspect-ratio:.7;background:linear-gradient(#e8e8ea,#c9c9cd)}
+.cg-cart .mc.t-swcard{background:linear-gradient(#e44,#b10)}
+.cg-cart .mc.t-swcard .ml{top:10%;bottom:22%}
+.cg-cart .mc.t-dscard,.cg-cart .mc.t-card3ds{aspect-ratio:1.03;background:linear-gradient(#3a3a40,#1f1f24)}
+.cg-cart .mc.t-card3ds{background:linear-gradient(#f2f2f4,#cfcfd4)}
+.cg-cart .mc.t-gba{aspect-ratio:1.5;background:linear-gradient(#55555e,#2f2f36)}
+.cg-cart .mc.t-gba .ml{top:12%;bottom:12%;left:14%;right:14%}
+.cg-cart .mc.t-snes,.cg-cart .mc.t-n64{aspect-ratio:1.2;background:linear-gradient(#5b5b63,#3a3a41)}
+.cg-cart .mc.t-nes{aspect-ratio:.9;background:linear-gradient(#8c8c92,#6c6c72)}
+.cg-cart .mc.t-md{aspect-ratio:1;background:linear-gradient(#26262b,#111)}
+.cg-slat{position:absolute;left:0;right:0;height:16px;background:linear-gradient(#b07d4c,#86592f);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.cg-slat.a{bottom:0;border-radius:0 0 6px 6px}.cg-slat.b{bottom:22px;height:10px;opacity:.85}
+/* dischi */
+.cg-peg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;padding:16px;border-radius:8px;background:radial-gradient(circle,rgba(0,0,0,.45) 1.5px,transparent 2px) 0 0/18px 18px,linear-gradient(#c9a27a,#b48c63);box-shadow:inset 0 0 20px rgba(0,0,0,.35),0 10px 20px rgba(0,0,0,.45)}
+.cg-disc{position:relative;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#2a1a10;animation:cgspin 30s linear infinite paused}
+.cg-disc img,.cg-disc .tdisc{width:84px;height:84px;border-radius:50%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.cg-disc img{object-fit:contain}
+.cg-disc::before{content:"";position:absolute;top:-6px;left:50%;width:6px;height:10px;transform:translateX(-50%);border-radius:2px;background:#555;z-index:1}
+.cg-disc span{font:700 10px/1.2 var(--round);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-disc:active img,.cg-disc:active .tdisc{transform:rotate(40deg);transition:transform .4s}
+/* pile */
+.cg-piles{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:10px;min-height:120px}
+.cg-stack{display:flex;flex-direction:column-reverse;align-items:center}
+.cg-lie{position:relative;width:min(var(--len),100%);height:var(--th);margin-top:-1px;padding:0;border:0;border-radius:2px;transform:translateX(var(--dx));background:var(--sc);overflow:hidden;box-shadow:0 3px 4px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.2);display:flex;align-items:center;gap:6px;color:#fff}
+.cg-lie::before{content:"";position:absolute;inset:2px 3px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),var(--art,none) center/cover,var(--pc)}
+.cg-lie.k-big::before{inset:-40%;filter:blur(8px) brightness(.75)}
+.cg-lie img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:2}
+.cg-lie .lb{position:relative;z-index:1;flex:none;height:100%;padding:0 5px;display:grid;place-items:center;background:rgba(0,0,0,.55);font:900 7px/1 var(--round);font-style:normal;letter-spacing:.04em}
+.cg-lie b{position:relative;z-index:1;flex:1;min-width:0;font:800 9px/1 var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.8);text-align:left}
+.cg-floor{height:18px;margin:0 -16px;background:linear-gradient(#4a3426,#2d1f16);box-shadow:inset 0 3px 6px rgba(0,0,0,.5)}
+/* cimeli */
+.cg-gadgets{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:0 6px}
+.cg-gad{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;text-align:center}
+.cg-gad svg{width:100%;max-width:62px;height:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+.cg-gad b{font:900 18px/1 var(--round);color:#ffe08a}
+.cg-gad small{font-size:10px;color:#cdb9a3;line-height:1.2}
+.cg-lava{position:relative;width:34px;height:84px;clip-path:polygon(30% 0,70% 0,100% 70%,85% 100%,15% 100%,0 70%);background:linear-gradient(#ff8a3d,#ff3d6e)}
+.cg-lava::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:#2c2c32}
+.cg-lava i{position:absolute;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:#ffd23d;filter:blur(1px);animation:cglava 7s ease-in-out infinite}
+.cg-lava i:nth-child(2){left:44%;width:30%;animation-delay:-2.5s;animation-duration:9s}
+.cg-lava i:nth-child(3){left:24%;width:26%;animation-delay:-5s;animation-duration:8s}
+@keyframes cglava{0%,100%{bottom:24%}50%{bottom:78%}}
+.cg-sign{font:900 12px/1.05 var(--round);color:#9ff;padding:6px 8px;border:2px solid #3ff;border-radius:8px;text-shadow:0 0 6px #3ff,0 0 14px #0cf;box-shadow:0 0 10px #3ff,inset 0 0 8px #3ff;animation:cgflick 7.5s infinite}
+.cg-plank{height:12px;margin-top:6px;border-radius:2px;background:linear-gradient(#a8784b,#7a5232);box-shadow:0 8px 14px rgba(0,0,0,.5)}
+.cg-foot{text-align:center;color:#cdb9a3;font-size:13px;margin-top:20px}
+@media (prefers-reduced-motion:reduce){.cg-neon,.cg-sign,.cg-lava i,.cg-screen img{animation:none}}
 .room{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,light-dark(#f6efe6,#2b2118),light-dark(#e3d6c4,#0e0a07));color:var(--ink);transform:translateY(100%);transition:transform .5s var(--ease);overscroll-behavior:contain}
 .room.open{transform:none}
 .rhead{flex:none;padding:calc(var(--st) + 8px) calc(14px + var(--sr)) 8px calc(14px + var(--sl));display:flex;flex-direction:column;gap:10px;background:linear-gradient(light-dark(rgba(246,239,230,.95),rgba(28,20,14,.95)),transparent)}
@@ -778,7 +875,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.0 · 12 dicembre 2026';
+const APP_VERSION = '4.1 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1172,6 +1269,106 @@ function openRoom() {
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
   const done = S.games.filter(g => g.status === 'completed');
   ensureReal(done).then(n => { if (n && room) renderRoom(); else ensureTints(done); });
+}
+// ---------- La cantina: una stanza extra dove la collezione è esposta in modi diversi ----------
+function cgPick(list, n, seed = 0) { return list.slice().sort((a, b) => ((hash32(a.uid) + seed) % 997) - ((hash32(b.uid) + seed) % 997)).slice(0, n); }
+function hash32(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const cgFront = g => g.real?.front || coverSrcs(g)[0] || '';
+function cgCover(g, cls = '') {
+  return `<button class="cg-cov ${cls}" data-cg="${esc(g.uid)}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
+}
+function cgShot(g) {
+  return g.shotsRetro?.[0] || (g.info?.shots?.[0] ? rawgImg(g.info.shots[0], 640) : '') || (g.art ? rawgImg(g.art, 640) : '') || cgFront(g);
+}
+function cantinaHTML() {
+  const done = S.games.filter(g => g.status === 'completed');
+  const playing = S.games.filter(g => g.status === 'playing');
+  const hours = Math.round(S.games.reduce((n, g) => n + (+g.hours || 0), 0));
+  const best = done.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0) || String(b.finishedAt).localeCompare(String(a.finishedAt))).slice(0, 8);
+  const used = new Set(best.map(g => g.uid));
+  const now = playing[0] || done.slice().sort((a, b) => String(b.finishedAt).localeCompare(String(a.finishedAt)))[0];
+  const posters = cgPick(done.filter(g => !used.has(g.uid) && (g.art || cgFront(g))), 3, 7);
+  posters.forEach(g => used.add(g.uid));
+  const cartTypes = ['swcard', 'dscard', 'card3ds', 'vita', 'nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'md', 'gg'];
+  const carts = done.filter(g => cartTypes.includes(mediaFor(g.platform, yearOf(g, g.info))));
+  const discs = done.filter(g => DISCS.includes(mediaFor(g.platform, yearOf(g, g.info))) || g.platform === 'psp');
+  const pile = done.filter(g => !used.has(g.uid));
+  const piles = [[], []]; pile.forEach((g, n) => piles[n % 2].push(g));
+
+  const cartHTML = (g, n) => {
+    const type = mediaFor(g.platform, yearOf(g, g.info)), rot = ((hash32(g.uid) % 30) - 15);
+    const inner = g.real?.cart ? `<img alt="" src="${esc(g.real.cart)}">` : `<div class="mc t-${type}"><div class="ml">${imgChainHTML(coverSrcs(g))}</div></div>`;
+    return `<button class="cg-cart" data-cg="${esc(g.uid)}" style="--r:${rot}deg;--i:${n}" aria-label="${esc(g.name)}">${inner}</button>`;
+  };
+  const discHTML = (g, n) => {
+    const lab = g.art ? [rawgImg(g.art, 420)] : coverSrcs(g);
+    return `<button class="cg-disc" data-cg="${esc(g.uid)}" style="--i:${n}" aria-label="${esc(g.name)}">${g.real?.disc ? `<img alt="" src="${esc(g.real.disc)}">` : `<div class="tdisc" style="--sz:84px"><div class="lab">${imgChainHTML(lab)}</div></div>`}<span>${esc(g.name)}</span></button>`;
+  };
+  const lying = (g, n) => {
+    const cs = caseFor(g.platform || 'pc', yearOf(g, g.info)), col = g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555';
+    const real = g.real?.spine && g.real.spineBad !== 2;
+    const src = cgFront(g);
+    return `<button class="cg-lie k-${cs.kind} p-${g.platform}" data-cg="${esc(g.uid)}" style="--len:${Math.round(Math.min(cs.h, 175) * .9)}px;--th:${Math.max(14, Math.round(cs.d * 1.15))}px;--sc:${cs.c || col};--pc:${col};--dx:${(hash32(g.uid) % 14) - 7}px${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}" aria-label="${esc(g.name)}">
+      ${real ? `<img alt="" src="${esc(g.real.spine)}">` : `<i class="lb">${esc((PLAT_BAND[g.platform] || [, , platName(g.platform)])[2].replace('NINTENDO ', ''))}</i><b>${esc(g.name)}</b>`}</button>`;
+  };
+
+  return `<header class="cg-top"><button class="cg-x" data-cgx aria-label="Chiudi">✕</button>
+      <div class="cg-neon" aria-hidden="true">CANTINA</div>
+      <p>${done.length} giochi finiti · ${playing.length} in corso · ${hours} ore giocate</p></header>
+    <div class="cg-body">
+      <section class="cg-zone cg-wall"><h3>La vetrina</h3>
+        <div class="cg-vitrine"><i class="cg-led"></i>
+          ${[best.slice(0, 4), best.slice(4, 8)].filter(r => r.length).map(r => `<div class="cg-glass">${r.map(g => cgCover(g, 'v')).join('')}</div>`).join('') || '<p class="cg-empty">Finisci un gioco per metterlo in vetrina.</p>'}
+          <i class="cg-glare"></i></div></section>
+
+      <section class="cg-zone cg-tvzone"><h3>${playing.length ? 'Ora in gioco' : 'L’ultimo finito'}</h3>
+        <div class="cg-tvwrap">
+          <div class="cg-tv"><div class="cg-screen">${now ? `<img alt="" src="${esc(cgShot(now))}" onerror="this.remove()">` : ''}<i class="cg-scan"></i><span>${now ? esc(now.name) : 'Nessun segnale'}</span></div><i class="cg-knob a"></i><i class="cg-knob b"></i><i class="cg-grill"></i></div>
+          <div class="cg-cab">${now ? `<button class="cg-boxflat" data-cg="${esc(now.uid)}" aria-label="${esc(now.name)}">${coverHTML(now, '')}</button>` : ''}
+            <svg class="cg-pad" viewBox="0 0 120 70" aria-hidden="true"><path d="M30 18h60c14 0 24 10 27 26 3 15-6 24-15 20-7-3-10-12-17-14H35c-7 2-10 11-17 14-9 4-18-5-15-20 3-16 13-26 27-26z" fill="#2a2a30" stroke="#121216" stroke-width="2"/><rect x="25" y="32" width="14" height="4" rx="1" fill="#55555e"/><rect x="30" y="27" width="4" height="14" rx="1" fill="#55555e"/><circle cx="86" cy="29" r="3.6" fill="#e0524a"/><circle cx="94" cy="36" r="3.6" fill="#4fae5d"/><circle cx="78" cy="36" r="3.6" fill="#4b8de0"/><circle cx="86" cy="43" r="3.6" fill="#e8c34a"/><path d="M60 18c0-8 4-14 14-16" stroke="#1a1a1e" stroke-width="2.4" fill="none"/></svg></div>
+        </div></section>
+
+      ${posters.length ? `<section class="cg-zone cg-wall"><h3>I poster</h3><div class="cg-posters">${posters.map((g, n) => `<button class="cg-poster" data-cg="${esc(g.uid)}" style="--t:${[-2, 1.5, -1][n]}deg" aria-label="${esc(g.name)}"><i class="cg-lamp"></i><div class="cg-frame">${imgChainHTML(g.art ? [rawgImg(g.art, 640), cgFront(g)] : [cgFront(g)])}</div><span>${esc(g.name)}</span></button>`).join('')}</div></section>` : ''}
+
+      ${carts.length ? `<section class="cg-zone"><h3>La cassa delle cartucce</h3><div class="cg-crate"><div class="cg-pile">${carts.slice(0, 24).map(cartHTML).join('')}</div><i class="cg-slat a"></i><i class="cg-slat b"></i></div></section>` : ''}
+
+      ${discs.length ? `<section class="cg-zone cg-wall"><h3>Il muro dei dischi</h3><div class="cg-peg">${discs.slice(0, 15).map(discHTML).join('')}</div></section>` : ''}
+
+      ${pile.length ? `<section class="cg-zone"><h3>Le pile sul pavimento</h3><div class="cg-piles">${piles.filter(p => p.length).map(p => `<div class="cg-stack">${p.slice(0, 12).map(lying).join('')}</div>`).join('')}</div><div class="cg-floor"></div></section>` : ''}
+
+      <section class="cg-zone cg-wall"><h3>La mensola dei cimeli</h3>
+        <div class="cg-gadgets">
+          <div class="cg-gad"><svg viewBox="0 0 80 90" aria-hidden="true"><defs><linearGradient id="cgGold" x1="0" x2="1"><stop offset="0" stop-color="#b9841f"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#a8721a"/></linearGradient></defs><path d="M20 8h40v18c0 14-9 24-20 24S20 40 20 26z" fill="url(#cgGold)"/><path d="M20 14H8c0 12 6 18 14 18M60 14h12c0 12-6 18-14 18" stroke="url(#cgGold)" stroke-width="4" fill="none"/><rect x="35" y="50" width="10" height="14" fill="url(#cgGold)"/><rect x="24" y="64" width="32" height="8" rx="2" fill="url(#cgGold)"/><rect x="20" y="72" width="40" height="12" rx="2" fill="#3b2a1c"/></svg><b>${done.length}</b><small>giochi finiti</small></div>
+          <div class="cg-gad"><svg viewBox="0 0 80 90" aria-hidden="true"><path d="M26 4h10l10 30H36zM54 4H44L34 34h10z" fill="#c8323a"/><path d="M30 4h4l8 26h-4zM50 4h-4l-8 26h4z" fill="#f2f2f2" opacity=".85"/><circle cx="40" cy="56" r="22" fill="url(#cgGold)"/><circle cx="40" cy="56" r="16" fill="none" stroke="#9a6a16" stroke-width="2"/><path d="M40 45l3.4 7 7.6 1-5.5 5.3 1.3 7.6L40 62.3 33.2 66l1.3-7.6L29 53l7.6-1z" fill="#9a6a16"/></svg><b>${hours}</b><small>ore giocate</small></div>
+          <div class="cg-gad"><div class="cg-lava"><i></i><i></i><i></i></div><small>lampada lava</small></div>
+          <div class="cg-gad"><svg viewBox="0 0 70 100" aria-hidden="true"><rect x="6" y="4" width="58" height="92" rx="8" fill="#cfd0c8"/><rect x="13" y="12" width="44" height="36" rx="3" fill="#2d2f2a"/><rect x="17" y="16" width="36" height="28" fill="#8bac0f"/><rect x="22" y="30" width="6" height="6" fill="#306230"/><rect x="34" y="24" width="6" height="12" fill="#306230"/><rect x="44" y="20" width="4" height="16" fill="#306230"/><path d="M14 64h6v-6h6v6h6v6h-6v6h-6v-6h-6z" fill="#2a2a2e"/><circle cx="50" cy="62" r="5" fill="#9b2257"/><circle cx="40" cy="70" r="5" fill="#9b2257"/><rect x="26" y="84" width="8" height="3" rx="1.5" fill="#7a7a80"/><rect x="38" y="84" width="8" height="3" rx="1.5" fill="#7a7a80"/></svg><small>portatile anni ’90</small></div>
+          <div class="cg-gad"><div class="cg-sign">GAME<br>OVER?</div><small>insegna</small></div>
+        </div><div class="cg-plank"></div></section>
+      <p class="cg-foot">Tocca un gioco per prenderlo in mano.</p>
+    </div>`;
+}
+function openCantina() {
+  let el = $('#cantina');
+  if (!el) {
+    el = document.createElement('section'); el.id = 'cantina'; el.className = 'cantina'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'La cantina');
+    document.body.append(el);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-cgx]')) return closeCantina();
+      const b = e.target.closest('[data-cg]'); if (!b) return;
+      const g = findGame(b.dataset.cg); if (g) openInspector(g, b);
+    });
+  }
+  el.innerHTML = cantinaHTML();
+  el.hidden = false;
+  hydrate(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+  const done = S.games.filter(g => g.status === 'completed');
+  ensureReal(done).then(n => { if (n && !el.hidden && el.classList.contains('open')) { el.innerHTML = cantinaHTML(); hydrate(el); } });
+}
+function closeCantina() {
+  const el = $('#cantina'); if (!el) return;
+  el.classList.remove('open');
+  setTimeout(() => { el.hidden = true; }, 450);
 }
 function closeRoom() {
   const el = $('#room'); if (!el || !room) return;
@@ -1575,7 +1772,7 @@ function shelfHTML(list, width) {
     if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
-  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
+  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button><button class="pill soft" style="height:36px;padding:0 14px;font-size:14px" data-act="cantina">Scendi in cantina ↓</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
     <p class="slim">Tocca una scatola per tirarla fuori, o entra nella stanza per riordinare la collezione.</p>`;
 }
@@ -3193,6 +3390,7 @@ $('#main').onclick = e => {
   }
   const act = t.closest('[data-act]')?.dataset.act;
   if (act === 'room') return openRoom();
+  if (act === 'cantina') return openCantina();
   if (act === 'goSearch') { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); }
   if (act === 'settings') openSettings();
   if (act === 'manual') openManual(tab === 'search' ? searchQ.trim() : '');
