@@ -268,6 +268,10 @@ mark{background:none;color:var(--accent);font-weight:800}
 .spine:has(.pb) .sl{display:none}
 .spine:has(.pb) .st{bottom:8px}
 .spine.p-vita,.spine.p-ps4{background:linear-gradient(90deg,#174fae,#3a78dc 45%,#123f8f)}
+.spine.synth::before{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 40%,rgba(0,0,0,.3)),linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35)),var(--art) left center/cover no-repeat,var(--pc)}
+.spine.synth.k-big{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.08) 40%,rgba(0,0,0,.35)),var(--art) left center/cover no-repeat,var(--pc)}
+.spine.synth.k-big::before{display:none}
+.spine.synth .st,.spine.synth.p-switch .st{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
 .spine.p-psp{background:linear-gradient(90deg,#b9bdc6,#f2f3f6 45%,#aeb2bb)}
 .face.s.l.p-ps5,.face.s.l.p-switch{position:relative}
 .face.s.l.p-ps5 .pb{position:absolute;left:0;right:0;top:0;height:14%;background:#fff;color:#000;display:grid;place-items:center;font:italic 900 8px/1 var(--round)}
@@ -702,7 +706,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.0 · 12 dicembre 2026';
+const APP_VERSION = '3.1 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1056,6 +1060,11 @@ function stStyle(g, it) {
   const fs = Math.max(3.5, Math.min(9, w * .42, avail / (Math.max(4, g.name.length) * .68)));
   return `style="font-size:${fs.toFixed(1)}px"`;
 }
+// costa senza foto: come quelle vere, è il bordo sinistro della copertina che continua sul dorso, con la fascia ufficiale e il titolo
+function spineArt(g) {
+  const src = g.real?.front || coverSrcs(g)[0];
+  return src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : '';
+}
 function spineBand(k) {
   if (k === 'ps5') return '<span class="pb gb" style="--bb:#fff;--bc:#000"><svg viewBox="0 0 40 13"><text x="20" y="9.6" text-anchor="middle" font-style="italic" style="font-size:11px">PS5</text></svg></span>';
   if (k === 'switch') return '<span class="pb"><i></i></span>';
@@ -1069,8 +1078,8 @@ function spineEl(it, extra = '') {
   const g = it.g;
   const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
   if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-  if (g.real?.spine) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-  return `<button class="spine k-${it.cs.kind} p-${g.platform} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  if (g.real?.spine && !g.real.spineBad) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${extra}" data-room="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
 }
 function openRoom() {
   room = Object.assign({ sort: 'date', group: false, lights: true }, S.settings.room || {});
@@ -1381,9 +1390,8 @@ function shelfItem(g) {
   const cs = caseFor(g.platform || 'pc', yearOf(g, g.info));
   const t = g.tint, col = t ? `hsl(${t.h} ${Math.max(t.s, 30)}% 36%)` : 'hsl(220 10% 34%)';
   const H = Math.round(cs.h * SHELF_K);
-  // senza una foto vera della costa il gioco si espone di fronte con la copertina vera: niente coste disegnate se c'è un'immagine
-  const realSpine = g.real?.spine && !g.real.spineBad;
-  const face = g.rating === 5 || (!realSpine && coverSrcs(g).length > 0);
+  // tutte di costa, come su uno scaffale vero
+  const face = false;
   const W = face ? Math.round(cs.w * SHELF_K) : Math.max(13, Math.round(cs.d * 1.05));
   return { g, cs, col, W, H, face };
 }
@@ -1400,12 +1408,12 @@ function shelfHTML(list, width) {
     const g = it.g, isNew = !shelfSeen.has(g.uid);
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-    if (g.real?.spine) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-    return `<button class="spine k-${it.cs.kind} p-${g.platform} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    if (g.real?.spine && !g.real.spineBad) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
-    <p class="slim">I giochi con 5 stelle sono esposti di fronte. Tocca una scatola per tirarla fuori, o entra nella stanza per riordinare la collezione.</p>`;
+    <p class="slim">Tocca una scatola per tirarla fuori, o entra nella stanza per riordinare la collezione.</p>`;
 }
 function animateShelf(root) {
   const fresh = [...root.querySelectorAll('.nw')];
