@@ -50,11 +50,17 @@ img{display:block}
 .field input{flex:1;border:0;background:none;outline:none;font-size:16px;height:100%}
 .wrap{max-width:1100px;margin:0 auto;padding:0 calc(16px + var(--sr)) calc(100px + var(--sb)) calc(16px + var(--sl))}
 .meta{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:15px;margin:14px 0 10px;gap:10px}
-.meta select{border:0;background:none;color:var(--accent);font-size:15px;text-align:right;appearance:none;-webkit-appearance:none}
+.meta select,.shelfmeta select,.durhead select{border:0;background:none;color:var(--accent);font-size:15px;text-align:right;appearance:none;-webkit-appearance:none}
 .pf{display:flex;gap:8px;margin:0 -16px 16px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
 .pf button{flex:none;height:32px;padding:0 14px;border-radius:16px;background:var(--card2);font-size:14px;font-weight:600;color:var(--sub);transition:background .2s,color .2s,transform .2s var(--spring)}
 .pf button:active{transform:scale(.92)}
 .pf button.on{background:var(--ink);color:var(--bg)}
+.pf button small{opacity:.6;font-weight:700;margin-left:2px}
+.durbar{margin:-4px 0 12px}
+.durhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font:700 14px var(--round);color:var(--sub)}
+.durbar .pf{margin-bottom:8px}
+.durtot{margin:0 2px 4px;font-size:14px;color:var(--sub)}.durtot b{color:var(--ink)}
+.shelfmeta select{max-width:46%}
 </style>
 <header class="top" id="top">
   <div class="row">
@@ -203,7 +209,7 @@ mark{background:none;color:var(--accent);font-weight:800}
 .faceout.k-big{padding:0}
 .faceout .cover{aspect-ratio:auto;height:100%;border-radius:2px;box-shadow:none}
 .faceout:active{transform:rotate(0) translateY(-10px)}
-.shelfmeta{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;color:var(--sub);font-size:14px}
+.shelfmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:var(--sub);font-size:14px}
 .vtog{display:inline-flex;background:var(--card2);border-radius:9px;padding:2px}
 .vtog button{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:700;color:var(--sub)}
 .vtog button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -688,7 +694,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.3 · 12 dicembre 2026';
+const APP_VERSION = '2.4 · 12 dicembre 2026';
 const INFO_V = 4;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1013,17 +1019,19 @@ function bandHTML(g) {
 // ---------- Stanza della collezione ----------
 let room = null;
 const ROOM_SORTS = [['date', 'Data'], ['console', 'Console'], ['color', 'Colore'], ['rating', 'Voto'], ['az', 'A–Z'], ['custom', 'Personale']];
-function roomGames() {
-  const done = S.games.filter(g => g.status === 'completed');
-  const by = {
+const SHELF_BY = {
     date: (a, b) => String(a.finishedAt || '9').localeCompare(String(b.finishedAt || '9')) || a.addedAt - b.addedAt,
     console: (a, b) => ALL_PLATS.indexOf(a.platform) - ALL_PLATS.indexOf(b.platform) || String(a.finishedAt).localeCompare(String(b.finishedAt)),
     color: (a, b) => (a.tint ? a.tint.h : 999) - (b.tint ? b.tint.h : 999),
     rating: (a, b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name, 'it'),
     az: (a, b) => a.name.localeCompare(b.name, 'it'),
     custom: (a, b) => { const o = S.settings.shelfOrder || []; const ia = o.indexOf(a.uid), ib = o.indexOf(b.uid); return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib) || String(a.finishedAt).localeCompare(String(b.finishedAt)); }
-  };
-  return done.sort(by[room.sort] || by.date);
+};
+const shelfSort = () => S.settings.room?.sort || 'date';
+function setShelfSort(k) { S.settings.room = Object.assign({}, S.settings.room || {}, { sort: k }); if (room) room.sort = k; save(); }
+function roomGames() {
+  const done = S.games.filter(g => g.status === 'completed');
+  return done.sort(SHELF_BY[room.sort] || SHELF_BY.date);
 }
 function spineBand(k) {
   return k === 'ps5' ? '<span class="pb">PS5</span>' : k === 'switch' ? '<span class="pb"><i></i></span>' : '';
@@ -1107,7 +1115,7 @@ function bindRoom(el) {
     if (r === 'close') return closeRoom();
     if (r === 'lights') { room.lights = !room.lights; return renderRoom(); }
     if (r === 'group') { room.group = !room.group; return renderRoom(); }
-    const sb = e.target.closest('[data-rsort]'); if (sb) { room.sort = sb.dataset.rsort; return renderRoom(); }
+    const sb = e.target.closest('[data-rsort]'); if (sb) { setShelfSort(sb.dataset.rsort); return renderRoom(); }
     const b = e.target.closest('[data-room]');
     if (b) {
       const g = findGame(b.dataset.room); if (!g) return;
@@ -1154,7 +1162,7 @@ function endDrag() {
   if (target && room) {
     const order = roomGames().map(g => g.uid).filter(u => u !== drag.uid);
     order.splice(order.indexOf(target.dataset.room), 0, drag.uid);
-    S.settings.shelfOrder = order; room.sort = 'custom'; save();
+    S.settings.shelfOrder = order; setShelfSort('custom');
     toast('Ordine personale salvato');
   }
   renderRoom();
@@ -1349,7 +1357,7 @@ function shelfItem(g) {
   return { g, cs, col, W, H, face };
 }
 function shelfHTML(list, width) {
-  const items = list.slice().sort((a, b) => String(a.finishedAt || '9').localeCompare(String(b.finishedAt || '9')) || a.addedAt - b.addedAt).map(shelfItem);
+  const items = list.slice().sort(SHELF_BY[shelfSort()] || SHELF_BY.date).map(shelfItem);
   const rows = [[]]; let used = 0; const max = Math.max(200, width - 36);
   for (const it of items) {
     const w = it.W + (it.face ? 14 : 2);
@@ -1364,7 +1372,7 @@ function shelfHTML(list, width) {
     if (g.real?.spine) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} p-${g.platform} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
-  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} in collezione · ${consoles} console</span><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
+  return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
     <p class="slim">I giochi con 5 stelle sono esposti di fronte. Tocca una scatola per tirarla fuori, o entra nella stanza per riordinare la collezione.</p>`;
 }
@@ -1926,16 +1934,30 @@ function imgChainHTML(list, cls = '') {
 // scansioni con le stesse proporzioni → riempiono tutta la faccia; scansioni "aperte" (retro + costa + fronte) → si prende la parte giusta;
 // immagini con proporzioni diverse (es. copertine Steam) → intere, senza tagli.
 const CASE_FACE = '.casef .cover, .faceout .cover, .face.f, .face.b, .if.back, .ilid .lf';
+const CASE_SPINE = '.spine.realsp, .if.sl, .face.s.l';
 function fitCaseImg(im, tries = 0) {
   const box = im.parentElement;
-  if (!box || !box.matches(CASE_FACE) || !im.naturalWidth) return;
+  if (!box || !im.naturalWidth) return;
+  const spine = box.matches(CASE_SPINE);
+  if (!spine && !box.matches(CASE_FACE)) return;
   const cw = box.offsetWidth, ch = box.offsetHeight;
   if (!cw || !ch) { if (tries < 8) setTimeout(() => fitCaseImg(im, tries + 1), 250); return; }
+  im.classList.add('fitted'); box.classList.remove('letter');
+  if (spine) {
+    // molte coste sono salvate in orizzontale: le si ruota invece di schiacciarle nella costa verticale
+    const rot = (im.naturalWidth > im.naturalHeight) !== (cw > ch);
+    const q = rot ? (im.naturalHeight / im.naturalWidth) / (cw / ch) : (im.naturalWidth / im.naturalHeight) / (cw / ch);
+    Object.assign(im.style, rot
+      ? { position: 'absolute', inset: 'auto', width: ch + 'px', height: cw + 'px', left: (cw - ch) / 2 + 'px', top: (ch - cw) / 2 + 'px', transform: 'rotate(90deg)', maxWidth: 'none' }
+      : { transform: '', width: '100%', height: '100%' });
+    im.style.objectFit = q > .9 && q < 1.11 ? 'fill' : 'cover';
+    return;
+  }
   const q = (im.naturalWidth / im.naturalHeight) / (cw / ch);
   const back = box.matches('.face.b, .if.back');
-  im.classList.add('fitted'); box.classList.remove('letter');
   if (q > 1.55) { im.style.objectFit = 'cover'; im.style.objectPosition = back ? 'left center' : 'right center'; }
-  else if (q > .86 && q < 1.16) { im.style.objectFit = 'fill'; im.style.objectPosition = 'center'; }
+  else if (q > .95 && q < 1.05) { im.style.objectFit = 'fill'; im.style.objectPosition = 'center'; }
+  else if (q > .86 && q < 1.16) { im.style.objectFit = 'cover'; im.style.objectPosition = 'center top'; }
   else { im.style.objectFit = 'contain'; im.style.objectPosition = 'center'; box.classList.add('letter'); }
 }
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitCaseImg(e.target); }, true);
@@ -2129,6 +2151,35 @@ function render(opts = {}) {
   isSearch ? renderSearch() : renderList(opts);
 }
 
+// ---------- Durata (HowLongToBeat) per filtrare e ordinare ----------
+const DUR_KINDS = [['main', 'Storia'], ['extra', 'Storia + extra'], ['comp', 'Completista']];
+const DUR_RANGES = [['all', 'Tutte', 0, Infinity], ['s', 'Fino a 10 h', 0, 10], ['m', '10–20 h', 10, 20], ['l', '20–40 h', 20, 40], ['xl', '40–80 h', 40, 80], ['xxl', 'Oltre 80 h', 80, Infinity], ['none', 'Senza dati', -1, -1]];
+const durGet = () => Object.assign({ kind: 'main', range: 'all' }, (S.settings.dur || {})[tab] || {});
+function durSet(v) { S.settings.dur ||= {}; S.settings.dur[tab] = Object.assign(durGet(), v); save(); }
+function timeOf(g, kind = 'main') {
+  const mine = +(g.hltb?.[kind]) || 0, auto = +(g.info?.ttb?.[kind]) || 0;
+  let t = mine || auto;
+  if (!t && kind !== 'main') t = 0;
+  return t;
+}
+// ore che servono ancora: per i giochi in corso si tolgono quelle già giocate
+function needOf(g, kind) { const t = timeOf(g, kind); if (!t) return 0; return g.status === 'playing' ? Math.max(0.5, t - (+g.hours || 0)) : t; }
+const roundH = x => x >= 10 ? Math.round(x) : Math.round(x * 2) / 2;
+const LIST_SORTS = [['recent', 'Aggiunti di recente'], ['name', 'Nome A–Z'], ['short', 'Durata: più brevi'], ['long', 'Durata: più lunghi'], ['rating', 'Voto'], ['hours', 'Ore giocate'], ['console', 'Console'], ['release', 'Anno di uscita'], ['finished', 'Data di fine'], ['color', 'Colore']];
+let timesRunning = false;
+async function ensureTimes(list) {
+  if (timesRunning) return;
+  const todo = list.filter(g => !timeOf(g) && !g.ttbTried && g.source !== 'custom').slice(0, 12);
+  if (!todo.length) return;
+  timesRunning = true;
+  let got = 0;
+  for (const g of todo) {
+    g.ttbTried = 1;
+    try { const i = await loadInfo({ wd: g.wd, rawgId: g.rawgId, name: g.origName || g.name, steamId: g.steamId }); if (applyInfo(g, i) !== false && timeOf(g)) got++; } catch {}
+  }
+  timesRunning = false; save();
+  if (got && !cur && (tab === 'backlog' || tab === 'playing')) renderList({ noExit: true });
+}
 function renderList(opts = {}) {
   const main = $('#main');
   const all = S.games.filter(g => g.status === tab);
@@ -2136,10 +2187,26 @@ function renderList(opts = {}) {
   const f = norm(filter);
   let list = all.filter(g => pf === 'all' || g.platform === pf);
   if (f) list = list.filter(g => norm(g.name + g.genres + g.store + g.developer + platName(g.platform)).includes(f));
-  const sort = S.settings.sort[tab] || 'recent';
-  const by = { recent: (a, b) => b.addedAt - a.addedAt, name: (a, b) => a.name.localeCompare(b.name, 'it'),
-               rating: (a, b) => b.rating - a.rating, hours: (a, b) => b.hours - a.hours };
+  const timed = tab === 'backlog' || tab === 'playing';
+  const dur = durGet();
+  if (timed && dur.range !== 'all') {
+    const [, , lo, hi] = DUR_RANGES.find(r => r[0] === dur.range) || DUR_RANGES[0];
+    list = list.filter(g => { const n = needOf(g, dur.kind); return dur.range === 'none' ? !n : n > lo && n <= hi; });
+  }
+  let sort = S.settings.sort[tab] || 'recent';
+  if (!LIST_SORTS.some(x => x[0] === sort)) sort = 'recent';
+  const nm = (a, b) => a.name.localeCompare(b.name, 'it');
+  const dk = timed ? dur.kind : 'main', need = g => (timed ? needOf(g, dk) : timeOf(g, dk)) || Infinity;
+  const by = { recent: (a, b) => b.addedAt - a.addedAt, name: nm,
+               rating: (a, b) => (b.rating || 0) - (a.rating || 0) || nm(a, b), hours: (a, b) => (+b.hours || 0) - (+a.hours || 0) || nm(a, b),
+               console: (a, b) => ALL_PLATS.indexOf(a.platform) - ALL_PLATS.indexOf(b.platform) || nm(a, b),
+               release: (a, b) => String(b.released || '0').localeCompare(String(a.released || '0')) || nm(a, b),
+               finished: (a, b) => String(b.finishedAt || '0').localeCompare(String(a.finishedAt || '0')) || nm(a, b),
+               color: (a, b) => (a.tint ? a.tint.h : 999) - (b.tint ? b.tint.h : 999),
+               short: (a, b) => need(a) - need(b) || nm(a, b),
+               long: (a, b) => { const x = need(a), y = need(b); return (y === Infinity ? -1 : y) - (x === Infinity ? -1 : x) || nm(a, b); } };
   list.sort(by[sort]);
+  if (timed) ensureTimes(all);
 
   // Animazione d'uscita per i giochi che lasciano la lista
   const keep = new Set(list.map(g => g.uid));
@@ -2171,16 +2238,27 @@ function renderList(opts = {}) {
     return;
   }
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
-    <select id="sort" aria-label="Ordina">${[['recent','Recenti'],['name','Nome A–Z'],['rating','Voto'],['hours','Ore giocate']].map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
+    <select id="sort" aria-label="Ordina">${LIST_SORTS.filter(([k]) => k !== 'finished' || tab === 'completed').map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
     ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
+    ${timed ? durBarHTML(all, list, dur) : ''}
     <div class="grid">${list.map(cardHTML).join('')}</div>
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   flip(main, before);
 }
+function durBarHTML(all, list, dur) {
+  const counts = Object.fromEntries(DUR_RANGES.map(([k, , lo, hi]) => [k, k === 'all' ? all.length : all.filter(g => { const n = needOf(g, dur.kind); return k === 'none' ? !n : n > lo && n <= hi; }).length]));
+  const tot = list.reduce((s, g) => s + needOf(g, dur.kind), 0), miss = list.filter(g => !needOf(g, dur.kind)).length;
+  const what = tab === 'playing' ? 'per finire quelli in corso' : 'per finirli tutti';
+  return `<div class="durbar"><div class="durhead"><span>Tempo per finirli</span><select id="durKind" aria-label="Tipo di durata">${DUR_KINDS.map(([k, t]) => `<option value="${k}" ${k === dur.kind ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="pf" role="group" aria-label="Durata">${DUR_RANGES.filter(([k]) => k === 'all' || counts[k]).map(([k, t]) => `<button data-dur="${k}" class="${dur.range === k ? 'on' : ''}">${t} <small>${counts[k]}</small></button>`).join('')}</div>
+    ${tot ? `<p class="durtot">Ti servono circa <b>${roundH(tot)} ore</b> ${what}${miss ? ` (${miss} senza dati)` : ''}${dur.range !== 'all' ? ' tra quelli filtrati' : ''}.</p>` : ''}</div>`;
+}
 function cardHTML(g) {
   let sub;
-  if (g.status === 'playing') sub = g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato';
+  const dk = durGet().kind, need = needOf(g, dk), est = !+(g.hltb?.[dk]) && g.info?.ttb?.est ? '~' : '';
+  if (g.status === 'playing') sub = (g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato') + (need ? ` · ne mancano ${est}${roundH(need)}` : '');
+  else if (g.status === 'backlog' && need) sub = `⏱ ${est}${fmtH(roundH(need))}` + (g.genres ? ' · ' + g.genres.split(',')[0] : '');
   else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
   else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
   const star = g.rating ? `<span class="star">★ ${g.rating}</span>` : '';
@@ -2864,6 +2942,7 @@ $('#main').onclick = e => {
   const sb = t.closest('[data-shelf]');
   if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openInspector(g, sb); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
+  const dub = t.closest('[data-dur]'); if (dub) { durSet({ range: dub.dataset.dur }); return renderList(); }
   const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
   const rcb = t.closest('[data-rec]'); if (rcb) { const r = recRes[+rcb.dataset.rec]; if (r) return openDetail({ name: r.name, wd: r.wd, steamId: r.steamId, hltbId: r.hltbId, igdb: r.igdb, igdbCover: r.igdbCover, wpCover: r.cover ? bigWiki(r.cover, 600) : '', released: r.released, platforms: r.plats, platform: r.plats?.[0] || 'pc' }); }
@@ -2897,6 +2976,8 @@ $('#main').onclick = e => {
 $('#main').onchange = e => {
   const id = e.target.id;
   if (id === 'sort') { S.settings.sort[tab] = e.target.value; save(); renderList(); }
+  if (id === 'shelfSort') { setShelfSort(e.target.value); renderList({ noExit: true }); }
+  if (id === 'durKind') { durSet({ kind: e.target.value }); renderList(); }
   if (id === 'fPlat') { sf.plat = e.target.value; renderSearch(); }
   if (id === 'fGen') { sf.genre = e.target.value; renderSearch(); }
   if (id === 'fEra') { sf.era = e.target.value; renderSearch(); }
