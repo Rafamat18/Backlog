@@ -101,6 +101,11 @@ img{display:block}
 .fchip.on{background:var(--ink);color:var(--bg)}
 .fchip select{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
 .fchip.clear{color:var(--accent);padding:0 14px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}.phead h3{margin:0}
+.plot .sp{margin:0 0 10px;line-height:1.5;filter:blur(5px);opacity:.75;cursor:pointer;user-select:none;transition:filter .35s,opacity .35s;-webkit-tap-highlight-color:transparent}
+.plot .sp.on{filter:none;opacity:1;user-select:text;cursor:auto}
+.plot .ph{margin:14px 0 6px;font:800 14px var(--round);color:var(--sub)}
+.plot.clip .xtra{display:none}
 .pbest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tint-soft);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);color:var(--ink)}
 .pbest small{display:block;font:700 12px var(--round);color:var(--sub)}
 .pbest b{display:block;font:800 30px/1.1 var(--round);color:var(--tint-ink)}
@@ -709,7 +714,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.2 · 12 dicembre 2026';
+const APP_VERSION = '3.3 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1293,6 +1298,69 @@ function openInspector(g, fromEl) {
     if (a === 'back') close();
     if (e.target === ov) close();
   });
+}
+
+// ---------- Trama (giochi completati): sezione "Trama"/"Plot" di Wikipedia, con spoiler da toccare ----------
+const plotCache = {};
+const PLOT_RE = /^(trama|storia|plot|synopsis|story|storyline|premise|setting e trama|trama e ambientazione|ambientazione e trama|plot and setting)$/i;
+async function wikiPlot(lang, title) {
+  const api = `https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
+  const sec = await (await fetch(api + '&action=parse&prop=sections')).json();
+  const list = sec?.parse?.sections || [];
+  const hit = list.find(x => x.toclevel === 1 && PLOT_RE.test(x.line.replace(/<[^>]+>/g, '').trim())) || list.find(x => /trama|plot|synopsis/i.test(x.line));
+  if (!hit) return null;
+  const d = await (await fetch(api + `&action=parse&prop=text&section=${hit.index}&disableeditsection=1`)).json();
+  const doc = new DOMParser().parseFromString(d?.parse?.text?.['*'] || '', 'text/html');
+  doc.querySelectorAll('sup, .reference, .mw-editsection, table, style, .hatnote, .thumb, figure, .noprint').forEach(n => n.remove());
+  const parts = [];
+  doc.querySelectorAll('h3, h4, p, li').forEach(n => {
+    const t = n.textContent.replace(/\[\d+\]|\[[a-z ]+\]/gi, '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if (/^H[34]$/.test(n.tagName)) parts.push({ h: t });
+    else if (n.tagName === 'LI') { if (!n.closest('li li') && t.length > 40) parts.push({ p: '• ' + t }); }
+    else if (t.length > 30) parts.push({ p: t });
+  });
+  if (!parts.some(x => x.p)) return null;
+  return { lang, parts, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}#${encodeURIComponent(hit.anchor || '')}` };
+}
+async function plotFor(i) {
+  const k = i.wd || i.enw || i.itw || i.name;
+  return plotCache[k] ||= (async () => {
+    if (i.itw) { try { const r = await wikiPlot('it', i.itw); if (r) return r; } catch {} }
+    if (i.enw) { try { const r = await wikiPlot('en', i.enw); if (r) return r; } catch {} }
+    return null;
+  })();
+}
+function plotBoxHTML() {
+  return `<div class="box" id="plotBox"><h3>Trama</h3><div class="spin" style="margin:16px auto"></div></div>`;
+}
+async function loadPlot(me) {
+  const i = me.info;
+  if (!i || !(i.itw || i.enw)) { const b = $('#plotBox'); if (b) b.remove(); return; }
+  const pl = await plotFor(i).catch(() => null);
+  if (cur !== me) return;
+  const box = $('#plotBox'); if (!box) return;
+  if (!pl) { box.innerHTML = `<h3>Trama</h3><p class="small" style="margin:0">Wikipedia non ha una sezione sulla trama di questo gioco.${i.wikiUrl ? ` <a href="${esc(i.wikiUrl)}" target="_blank" rel="noopener">Apri la voce</a>` : ''}</p>`; return; }
+  const words = pl.parts.reduce((n, x) => n + (x.p || '').split(' ').length, 0);
+  const SHOW = 3; // paragrafi visibili prima di "Leggi tutto"
+  let np = 0;
+  const body = pl.parts.map(x => {
+    if (x.h) return `<h4 class="ph ${np >= SHOW ? 'xtra' : ''}">${esc(x.h)}</h4>`;
+    np++;
+    return `<p class="sp ${np > SHOW ? 'xtra' : ''}" tabindex="0" role="button" aria-label="Spoiler: tocca per leggere">${esc(x.p)}</p>`;
+  }).join('');
+  box.innerHTML = `<div class="phead"><h3>Trama</h3><button class="pill soft" data-plot="all">Mostra tutto</button></div>
+    <p class="small" style="margin:0 0 10px">Contiene spoiler: tocca un paragrafo per leggerlo · circa ${Math.max(1, Math.round(words / 220))} min di lettura</p>
+    <div class="plot clip">${body}</div>
+    ${np > SHOW ? `<button class="more" data-plot="more">Leggi tutto (${np} paragrafi)</button>` : ''}
+    <p class="small">Da Wikipedia in ${pl.lang === 'it' ? 'italiano' : 'inglese (non c’è la trama nella voce italiana)'}, licenza CC BY-SA · <a href="${esc(pl.url)}" target="_blank" rel="noopener">leggi sulla voce</a>.</p>`;
+  box.onclick = e => {
+    const sp = e.target.closest('.sp'); if (sp) { sp.classList.add('on'); return; }
+    const b = e.target.closest('[data-plot]'); if (!b) return;
+    const plot = $('.plot', box);
+    if (b.dataset.plot === 'all') { const on = !plot.classList.contains('open'); plot.classList.toggle('open', on); plot.querySelectorAll('.sp').forEach(p => p.classList.toggle('on', on)); plot.classList.remove('clip'); b.textContent = on ? 'Nascondi' : 'Mostra tutto'; const m = $('[data-plot=more]', box); if (m) m.remove(); }
+    else { plot.classList.remove('clip'); b.remove(); }
+  };
 }
 
 // ---------- Prezzi: negozi ufficiali (Italia, euro) e rivenditori di chiavi ----------
@@ -2735,6 +2803,7 @@ function renderDetail(fx = {}) {
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
     h += hltbHTML(g, p, i);
+    if (g.status === 'completed' && i) h += plotBoxHTML();
   } else {
     if (plats.length > 1) h += `<div class="line" style="margin-top:18px;background:var(--card);border-radius:12px;padding:0 14px"><span>Piattaforma</span>${platSelect('data-pplat', plats, cur.pplat || plats[0])}</div>`;
     h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
@@ -2773,6 +2842,7 @@ function renderDetail(fx = {}) {
   hydrate(el);
   bindStage();
   loadPrices(cur);
+  if ($('#plotBox', el)) loadPlot(cur);
 
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
