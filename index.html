@@ -906,7 +906,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.7 · 12 dicembre 2026';
+const APP_VERSION = '4.8 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1016,7 +1016,141 @@ const store = {
 
 let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => store.set('state', S), 250); }
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { trackChanges(); store.set('state', S); }, 250); }
+// ---------- Sincronizzazione automatica tra dispositivi (gist segreto su GitHub) ----------
+// Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
+// Ogni gioco ha l'ora dell'ultima modifica (mt): all'unione vince la versione più recente; i giochi eliminati lasciano una "lapide".
+const SYNC_FILE = 'backlog-sync.json';
+const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt']);
+const slimGame = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k)) o[k] = g[k]; o.mt = g.mt || 0; return o; };
+// solo i dati che cambia l'utente contano come modifica (stato, voto, ore, note…): quelli scaricati in automatico no
+const SYNC_AUTO = new Set(['rawgId', 'wd', 'hltbId', 'steamId', 'igdb', 'art', 'name', 'origName', 'developer', 'genres', 'released', 'medals']);
+const sigOf = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k) && !SYNC_AUTO.has(k)) o[k] = g[k]; return JSON.stringify(o); };
+const gameSigs = new Map();
+let syncT = 0, syncing = false, syncAgain = false;
+const syncOn = () => !!(S.settings.sync?.token && S.settings.sync?.gist);
+function trackChanges() {
+  const now = Date.now();
+  for (const g of S.games) {
+    const sg = sigOf(g), old = gameSigs.get(g.uid);
+    if (old !== undefined && old !== sg) { g.mt = now; delete g.sample; }
+    gameSigs.set(g.uid, sg);
+  }
+  if (syncOn()) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 4000); }
+}
+function markDeleted(g) { S.deleted ||= {}; S.deleted[g.uid] = Date.now(); }
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com' + path, { ...opts, headers: { Authorization: 'Bearer ' + S.settings.sync.token, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401) throw new Error('Il codice di accesso non è valido o è scaduto.');
+  if (r.status === 403 || r.status === 404) throw new Error('Il codice di accesso non ha il permesso "gist".');
+  if (!r.ok) throw new Error('GitHub non risponde (' + r.status + ').');
+  return r.json();
+}
+const syncPayload = () => JSON.stringify({ app: 'backlog', v: 1, updated: Date.now(), games: S.games.filter(g => !g.sample).map(slimGame), deleted: S.deleted || {} });
+async function syncFindGist() {
+  for (let page = 1; page <= 5; page++) {
+    const list = await gh(`/gists?per_page=100&page=${page}`);
+    const hit = list.find(x => x.files && x.files[SYNC_FILE]);
+    if (hit) return hit.id;
+    if (list.length < 100) break;
+  }
+  const made = await gh('/gists', { method: 'POST', body: JSON.stringify({ description: 'Backlog – sincronizzazione delle liste', public: false, files: { [SYNC_FILE]: { content: syncPayload() } } }) });
+  return made.id;
+}
+async function syncPull() {
+  const gist = await gh('/gists/' + S.settings.sync.gist);
+  const f = gist.files?.[SYNC_FILE];
+  if (!f) return null;
+  const txt = f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
+  try { return JSON.parse(txt); } catch { return null; }
+}
+const sameGameKey = g => (g.wd ? 'wd:' + g.wd : g.steamId ? 'st:' + g.steamId : 'nm:' + norm(g.name)) + '|' + g.platform;
+function syncMerge(remote) {
+  let changed = false;
+  const tomb = { ...(remote.deleted || {}) };
+  for (const [u, t] of Object.entries(S.deleted || {})) tomb[u] = Math.max(tomb[u] || 0, t);
+  // un dispositivo nuovo con solo i giochi di esempio prende le liste salvate
+  if ((remote.games || []).length && S.games.length && S.games.every(g => g.sample)) { S.games = []; changed = true; }
+  for (const r of remote.games || []) {
+    let l = S.games.find(x => x.uid === r.uid) || S.games.find(x => sameGameKey(x) === sameGameKey(r));
+    // a parità (giochi mai modificati da quando c'è la sincronizzazione) vince la copia già salvata online
+    const rmt = r.mt || 0;
+    if (!l) { if (!(tomb[r.uid] >= rmt)) { const g = newGame(r); S.games.push(g); gameSigs.set(g.uid, sigOf(g)); changed = true; } continue; }
+    if (l.uid !== r.uid) { gameSigs.delete(l.uid); l.uid = r.uid; changed = true; }
+    if (rmt >= (l.mt || 0)) { const before = sigOf(l); Object.assign(l, r); const after = sigOf(l); gameSigs.set(l.uid, after); if (before !== after) changed = true; }
+  }
+  const before = S.games.length;
+  S.games = S.games.filter(g => !(tomb[g.uid] >= (g.mt || 0)));
+  if (S.games.length !== before) changed = true;
+  const old = Date.now() - 120 * 864e5;
+  for (const u in tomb) if (tomb[u] < old) delete tomb[u];
+  S.deleted = tomb;
+  return changed;
+}
+async function syncNow(manual) {
+  if (!syncOn()) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  try {
+    const remote = await syncPull();
+    const changed = remote ? syncMerge(remote) : false;
+    if (changed) { store.set('state', S); if (!cur) render({ noExit: true }); }
+    await gh('/gists/' + S.settings.sync.gist, { method: 'PATCH', body: JSON.stringify({ files: { [SYNC_FILE]: { content: syncPayload() } } }) });
+    S.settings.sync.last = Date.now(); S.settings.sync.err = ''; store.set('state', S);
+    if (manual) toast('Liste sincronizzate');
+  } catch (e) {
+    S.settings.sync.err = e.message || 'Sincronizzazione non riuscita'; store.set('state', S);
+    if (manual) toast(S.settings.sync.err);
+  } finally {
+    syncing = false;
+    const m = $('#syncMsg'); if (m) m.innerHTML = syncStatusHTML();
+    if (syncAgain) { syncAgain = false; setTimeout(() => syncNow(), 1500); }
+  }
+}
+async function syncEnable(token) {
+  S.settings.sync = { token: token.trim(), gist: '', last: 0, err: '' };
+  try { S.settings.sync.gist = await syncFindGist(); }
+  catch (e) { const msg = e.message; S.settings.sync = null; save(); throw new Error(msg); }
+  save();
+  await syncNow();
+}
+function syncStatusHTML() {
+  const s = S.settings.sync;
+  if (!s?.gist) return '';
+  if (s.err) return `<span style="color:var(--red)">⚠︎ ${esc(s.err)}</span>`;
+  return s.last ? `✓ Sincronizzato alle ${new Date(s.last).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : 'Sincronizzazione in corso…';
+}
+function syncBoxHTML() {
+  if (syncOn()) return `<div class="box"><h3>Sincronizzazione automatica</h3>
+    <p style="margin:0 0 6px;font-size:15px">Attiva su questo dispositivo: ogni modifica arriva da sola agli altri dispositivi collegati con lo stesso codice.</p>
+    <p class="small" id="syncMsg" style="margin:0 0 10px">${syncStatusHTML()}</p>
+    <button class="btn" id="syncNow" style="color:var(--accent)">Sincronizza adesso</button>
+    <button class="btn" id="syncOff" style="color:var(--red)">Disattiva su questo dispositivo</button></div>`;
+  return `<div class="box"><h3>Sincronizzazione automatica</h3>
+    <p style="margin:0 0 8px;font-size:15px">Tieni le stesse liste su iPhone e iPad. Serve un codice di accesso di GitHub, gratuito, da creare una volta sola:</p>
+    <ol style="margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.5">
+      <li>Su GitHub apri <b>Settings → Developer settings → Personal access tokens → Tokens (classic)</b> e tocca <b>Generate new token (classic)</b>.</li>
+      <li>Nome: “Backlog sync”. Scadenza: a tua scelta (con “No expiration” non scade).</li>
+      <li>Spunta <b>solo</b> la casella <b>gist</b>, poi <b>Generate token</b> e copialo.</li>
+      <li>Incollalo qui sotto, su ogni dispositivo.</li></ol>
+    <input class="inp" id="syncTok" type="password" placeholder="Incolla qui il codice (ghp_…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="btn" id="syncOn" style="color:var(--accent);margin-top:8px">Attiva la sincronizzazione</button>
+    <p class="small" id="syncMsg" style="margin:8px 0 0">Le liste finiscono in un “gist segreto” sul tuo account: non compare nelle ricerche né sul tuo profilo, ma chi avesse il suo indirizzo esatto potrebbe leggerlo. Il codice resta solo su questo dispositivo.</p></div>`;
+}
+function bindSyncBox(sh) {
+  const on = $('#syncOn', sh), now = $('#syncNow', sh), off = $('#syncOff', sh);
+  if (on) on.onclick = async () => {
+    const t = $('#syncTok', sh).value.trim(), m = $('#syncMsg', sh);
+    if (!t) { m.textContent = 'Incolla prima il codice di accesso.'; return; }
+    on.disabled = true; m.textContent = 'Collegamento in corso…';
+    try { await syncEnable(t); toast('Sincronizzazione attiva'); closeSheet(); render({ noExit: true }); }
+    catch (e) { m.innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; on.disabled = false; }
+  };
+  if (now) now.onclick = () => syncNow(true);
+  if (off) off.onclick = () => { S.settings.sync = null; save(); toast('Sincronizzazione disattivata su questo dispositivo'); closeSheet(); };
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+
 
 function newGame(p) {
   return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
@@ -3365,7 +3499,7 @@ function openGameMenu(g, cardEl) {
       }
       const a = e.target.closest('[data-act]')?.dataset.act;
       if (a === 'open') { closeSheet(); openDetail({ uid: g.uid }); }
-      if (a === 'del') { closeSheet(); S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); render(); }
+      if (a === 'del') { closeSheet(); markDeleted(g); S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); render(); }
     };
   });
 }
@@ -3389,8 +3523,9 @@ function openSettings() {
       <li>Compila il modulo: nome app “Backlog”, sito a piacere (anche il link di questa pagina).</li>
       <li>Copia la chiave in fondo alla pagina e incollala qui sopra.</li></ol>
       <p class="small">Il piano gratuito basta per uso personale. La chiave resta solo su questo dispositivo.</p></div>
+    ${syncBoxHTML()}
     <div class="box"><h3>Backup e altri dispositivi</h3>
-      <p style="margin:0 0 6px;font-size:15px">Le liste sono salvate su questo dispositivo (${n} giochi). Per averle anche sull'altro, esporta qui e importa di là.</p>
+      <p style="margin:0 0 6px;font-size:15px">Le liste sono salvate su questo dispositivo (${n} giochi). Puoi anche farne una copia in un file, o spostarle a mano su un altro dispositivo.</p>
       <button class="btn" id="exp" style="color:var(--accent)">Esporta le liste</button>
       <label class="btn" style="cursor:pointer;color:var(--accent)">Importa da file<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
     <p class="note">Giochi da Wikidata e Wikipedia · tempi da HowLongToBeat (PlayMyData, CC BY 4.0) · artwork da Steam, Wikipedia e libretro-thumbnails${S.settings.rawgKey ? ' · extra da RAWG' : ''}.<br>Versione ${APP_VERSION}</p>`, sh => {
@@ -3408,6 +3543,7 @@ function openSettings() {
       catch (e) { m.textContent = errText(e); m.style.color = 'var(--red)'; }
     };
     $('#ggkey', sh).onchange = e => { S.settings.ggKey = e.target.value.trim(); save(); for (const k in priceCache) delete priceCache[k]; toast(S.settings.ggKey ? 'Chiave GG.deals salvata' : 'Chiave GG.deals rimossa'); };
+    bindSyncBox(sh);
     $('#exp', sh).onclick = exportData;
     $('#imp', sh).onchange = e => importData(e.target.files[0]);
   });
@@ -3602,7 +3738,7 @@ D.onclick = e => {
   if (act === 'remove' && g) {
     const b = t.closest('[data-act]');
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tocca di nuovo per confermare'; return; }
-    S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); closeDetail();
+    markDeleted(g); S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); closeDetail();
   }
 };
 function renderStatsOnly(fresh) {
@@ -3666,13 +3802,17 @@ async function enrichLibrary() {
     for (const g of S.games) { g.platform ||= 'pc'; }
   } else {
     S.games = SAMPLES.map(([id, name, status, rating, hours, platform]) => {
-      const g = newGame({ name, steamId: id, platform, store: platform === 'pc' ? 'Steam' : platform === 'switch' ? 'Nintendo eShop' : 'Copia fisica', rating, hours, addedAt: Date.now() - Math.random() * 2e9 });
+      const g = newGame({ sample: true, name, steamId: id, platform, store: platform === 'pc' ? 'Steam' : platform === 'switch' ? 'Nintendo eShop' : 'Copia fisica', rating, hours, addedAt: Date.now() - Math.random() * 2e9 });
       setStatus(g, status); g.medals = medalsFor(g, null).filter(m => m.ok).map(m => m.id); return g;
     });
     save();
   }
+  // giochi di esempio della prima apertura, mai toccati: restano su questo dispositivo e non vanno sincronizzati
+  for (const g of S.games) if (!g.mt && SAMPLES.some(([id, name, status, rating, hours]) => g.steamId === id && g.name === name && g.status === status && (g.rating || 0) === rating && (+g.hours || 0) === hours)) g.sample = true;
+  for (const g of S.games) gameSigs.set(g.uid, sigOf(g));
   applyTheme(false);
   render({ stagger: true });
+  if (syncOn()) setTimeout(() => syncNow(), 600);
   setTimeout(enrichLibrary, 1200);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
