@@ -269,8 +269,11 @@ mark{background:none;color:var(--accent);font-weight:800}
 .spine:has(.pb) .st{bottom:8px}
 .spine.p-vita,.spine.p-ps4{background:linear-gradient(90deg,#174fae,#3a78dc 45%,#123f8f)}
 .spine.synth::before{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 40%,rgba(0,0,0,.3)),linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35)),var(--art) left center/cover no-repeat,var(--pc)}
-.spine.synth.k-big{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.08) 40%,rgba(0,0,0,.35)),var(--art) left center/cover no-repeat,var(--pc)}
-.spine.synth.k-big::before{display:none}
+.spine.synth.k-big{overflow:hidden;background:var(--pc)}
+/* scatole di cartone: il bordo della copertina ha loghi e scritte, quindi il dorso prende i colori della copertina, sfumati, come un dorso stampato */
+.spine.synth.k-big::before{content:"";position:absolute;inset:-20%;background:var(--art) center/cover no-repeat;filter:blur(7px) saturate(1.25) brightness(.8);transform:scale(1.2)}
+.spine.synth.k-big::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.1) 40%,rgba(0,0,0,.4));box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.spine.synth.k-big .pb.gb{left:0;right:0;top:0;height:18px;box-shadow:none}
 .spine.synth .st,.spine.synth.p-switch .st{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
 .spine.p-psp{background:linear-gradient(90deg,#b9bdc6,#f2f3f6 45%,#aeb2bb)}
 .face.s.l.p-ps5,.face.s.l.p-switch{position:relative}
@@ -706,7 +709,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.1 · 12 dicembre 2026';
+const APP_VERSION = '3.2 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1026,7 +1029,9 @@ const PLAT_BAND = {
   ps4: ['#003791', '#fff', 'PS4'], ps3: ['#111', '#fff', 'PS3'], ps2: ['#111', '#fff', 'PlayStation 2'], psp: ['#111', '#fff', 'PSP'],
   vita: ['#0b4fb8', '#fff', 'PS VITA'], xsx: ['#107c10', '#fff', 'XBOX SERIES X', 'center'], xone: ['#107c10', '#fff', 'XBOX ONE', 'center'],
   x360: ['#e8e8ea', '#107c10', 'XBOX 360', 'center'], wiiu: ['#009ac7', '#fff', 'Wii U'], wii: ['#f4f4f6', '#8b8b93', 'Wii'],
-  n3ds: ['#fff', '#ce181e', 'NINTENDO 3DS'], nds: ['#fff', '#3a3a40', 'NINTENDO DS'], gc: ['#111', '#fff', 'GAMECUBE']
+  n3ds: ['#fff', '#ce181e', 'NINTENDO 3DS'], nds: ['#fff', '#3a3a40', 'NINTENDO DS'], gc: ['#111', '#fff', 'GAMECUBE'],
+  gba: ['#3b2a86', '#fff', 'GAME BOY ADVANCE'], gb: ['#6d6f78', '#fff', 'GAME BOY'], gbc: ['#6d6f78', '#fff', 'GAME BOY COLOR'],
+  nes: ['#111', '#fff', 'NES'], snes: ['#55565f', '#fff', 'SUPER NINTENDO'], n64: ['#111', '#fff', 'NINTENDO 64'], md: ['#111', '#fff', 'MEGA DRIVE']
 };
 function bandHTML(g) {
   const k = g.platform;
@@ -1078,7 +1083,7 @@ function spineEl(it, extra = '') {
   const g = it.g;
   const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
   if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-  if (g.real?.spine && !g.real.spineBad) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${extra}" data-room="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
 }
 function openRoom() {
@@ -1408,7 +1413,7 @@ function shelfHTML(list, width) {
     const g = it.g, isNew = !shelfSeen.has(g.uid);
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-    if (g.real?.spine && !g.real.spineBad) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
@@ -1978,8 +1983,8 @@ const CASE_SPINE = '.spine.realsp, .if.sl, .face.s.l';
 let spineRerender = 0;
 function spineBad(btn) {
   const uid = btn.dataset.room || btn.dataset.shelf, g = uid && findGame(uid);
-  if (!g?.real || g.real.spineBad) return;
-  g.real.spineBad = 1; save();
+  if (!g?.real || g.real.spineBad === 2) return;
+  g.real.spineBad = 2; save();
   clearTimeout(spineRerender);
   spineRerender = setTimeout(() => { if (room) renderRoom(); else if (tab === 'completed' && !cur) renderList({ noExit: true }); }, 300);
 }
@@ -1999,8 +2004,9 @@ function fitCaseImg(im, tries = 0) {
       ? { position: 'absolute', inset: 'auto', width: ch + 'px', height: cw + 'px', left: (cw - ch) / 2 + 'px', top: (ch - cw) / 2 + 'px', transform: 'rotate(90deg)', maxWidth: 'none' }
       : { transform: '', width: '100%', height: '100%' });
     // costa che non è una costa (es. una copertina salvata come costa): la si scarta e il gioco va esposto di fronte
-    if (box.matches('.spine.realsp') && (q < .6 || q > 1.5)) return spineBad(box);
-    im.style.objectFit = q > .6 && q < 1.6 ? 'fill' : 'cover';
+    if (box.matches('.spine.realsp') && (q < .4 || q > 2.4)) return spineBad(box);
+    // una costa vera va vista intera: si adatta alla costa (al massimo un leggero allungamento), mai ritagliata
+    im.style.objectFit = 'fill';
     return;
   }
   let q = (im.naturalWidth / im.naturalHeight) / (cw / ch);
