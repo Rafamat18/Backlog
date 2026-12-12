@@ -31,7 +31,7 @@ function writeShards(dir, map) {
 
 // ---------- ID Steam da Wikidata ----------
 async function steamIds() {
-  const q = `SELECT DISTINCT ?s WHERE { ?i wdt:P1733 ?s ; wikibase:sitelinks ?n . FILTER(?n >= 1) }`;
+  const q = `SELECT DISTINCT ?s WHERE { ?i wdt:P1733 ?s . }`;
   const d = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
   const ids = [...new Set((d?.results?.bindings || []).map(b => +b.s.value).filter(n => n > 0))];
   console.log('ID Steam da Wikidata:', ids.length);
@@ -70,7 +70,7 @@ async function gogPrices() {
   for (let page = 1; page <= 400; page++) {
     const d = await getJSON(`https://catalog.gog.com/v1/catalog?limit=48&page=${page}&order=desc:trending&productType=in:game,pack&countryCode=IT&locale=it-IT&currencyCode=EUR`);
     const list = d?.products || [];
-    if (page === 1) console.log('GOG esempio prezzo:', JSON.stringify(list[0]?.price || null));
+    if (page === 1) console.log('GOG esempio:', d?._status || '', d?._body || '', JSON.stringify(list[0] || d).slice(0, 1500));
     if (!list.length) break;
     for (const p of list) {
       const pr = p.price || {};

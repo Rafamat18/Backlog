@@ -234,6 +234,7 @@ mark{background:none;color:var(--accent);font-weight:800}
 /* fascia superiore delle custodie moderne quando manca la scansione reale */
 .cband{position:absolute;left:0;right:0;top:0;height:8.5%;z-index:2;display:flex;align-items:center;padding:0 7%;font:900 clamp(6px,7cqw,13px)/1 var(--round);letter-spacing:.02em}
 .cover,.face.f,.lf{container-type:inline-size}
+.letter{background:#0d0d10!important}
 .cband.b-ps5{background:#fff;color:#000;height:9.5%;box-shadow:0 .5px 0 rgba(0,0,0,.25)}
 .cband.b-ps5 b{font:italic 900 clamp(7px,9cqw,16px)/1 var(--round);letter-spacing:-.04em;transform:skewX(-6deg)}
 .cband.b-ps5 i{flex:1}
@@ -315,6 +316,55 @@ mark{background:none;color:var(--accent);font-weight:800}
 .ilid .lf img{width:100%;height:100%;object-fit:cover}
 .ilid .li{transform:rotateY(180deg);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 70%,#000),var(--cc));display:grid;place-items:center;color:rgba(255,255,255,.5);font:700 11px var(--round)}
 .ilid .li img{width:86%;height:86%;object-fit:contain;opacity:.95}
+/* ---- interno realistico delle custodie ---- */
+.if.tray{display:block;background:none}
+.if.tray.k-case{--pl:color-mix(in srgb,var(--cc) 80%,transparent);background:radial-gradient(130% 90% at 25% 15%,rgba(255,255,255,.22),transparent 55%),linear-gradient(var(--pl),color-mix(in srgb,var(--cc) 88%,#000)),linear-gradient(160deg,#e4e8ef,#c9ced8);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--cc) 70%,#000),inset 0 0 0 5.5px rgba(255,255,255,.22),inset 0 0 22px rgba(0,0,0,.35)}
+.if.tray.k-case.p-ps5,.if.tray.k-case.p-ps4{--pl:color-mix(in srgb,var(--cc) 62%,transparent)}
+.if.tray.k-case.p-switch{background:radial-gradient(120% 80% at 25% 15%,rgba(255,255,255,.2),transparent 55%),linear-gradient(#e60012,#b5000e);box-shadow:inset 0 0 0 4px #a3000c,inset 0 0 0 5.5px rgba(255,255,255,.18),inset 0 0 18px rgba(0,0,0,.35)}
+.if.tray .hinge{position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 60%,rgba(0,0,0,.2));z-index:1}
+.if.tray .ring{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.25)}
+.k-case .ring{background:radial-gradient(circle,rgba(0,0,0,.08) 0 60%,rgba(255,255,255,.05) 61% 100%)}
+.tm-disc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.tdisc-real{display:block;object-fit:contain;border-radius:50%}
+.tdisc{width:var(--sz);height:var(--sz);border-radius:50%;position:relative;overflow:hidden;background:conic-gradient(from 20deg,#cfd3db,#f4f5f8,#aeb4c0,#eef0f4,#c3c8d2,#f4f5f8,#cfd3db);-webkit-mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%)}
+.tdisc .lab{position:absolute;inset:1.5%;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(circle,transparent 0 18%,#000 18.5%);mask:radial-gradient(circle,transparent 0 18%,#000 18.5%)}
+.tdisc .lab img{width:100%;height:100%;object-fit:cover}
+.tdisc.bd .lab{inset:0}
+.tdisc::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 17%,rgba(255,255,255,.55) 17.5% 18.5%,transparent 19%),linear-gradient(125deg,rgba(255,255,255,.35),transparent 40%)}
+.rosette{position:absolute;left:50%;top:50%;width:var(--rz);height:var(--rz);transform:translate(-50%,-50%);z-index:3;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cc) 75%,#fff) 0 28%,transparent 30%),repeating-conic-gradient(color-mix(in srgb,var(--cc) 85%,#fff) 0 18deg,color-mix(in srgb,var(--cc) 70%,#000) 18deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 66%,transparent 68%);mask:radial-gradient(circle,#000 0 66%,transparent 68%);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.k-jewel .rosette{--cc:#2a2a2e}
+.slot{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:2;padding:5px;border-radius:5px;background:rgba(0,0,0,.18);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.25)}
+.slot::after{content:"";position:absolute;left:50%;bottom:-7px;width:22px;height:14px;transform:translateX(-50%);border-radius:0 0 12px 12px;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 3px rgba(0,0,0,.4)}
+.slot .media{filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.slot img{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.slot.s-umd,.slot.s-code{padding:6px;border-radius:14px}
+.slot.s-code::after{display:none}
+.if.tray .emb{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:900 8px/1 var(--round);letter-spacing:.14em;color:#c8000f;text-shadow:0 1px 0 rgba(255,255,255,.25),0 -1px 0 rgba(0,0,0,.25);font-style:normal}
+.if.tray.k-jewel{background:linear-gradient(160deg,#2b2b30,#121215);box-shadow:inset 0 0 0 3px #3a3a40,inset 0 0 0 4px rgba(255,255,255,.12)}
+.if.tray.k-jewel .ring{width:90%;background:radial-gradient(circle,#1a1a1e 0 55%,#222227 56%)}
+.if.tray.k-big{background:repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px),linear-gradient(#d9cfbd,#bfb29b);box-shadow:inset 0 0 0 6px #cbbfa9,inset 0 0 0 7px rgba(0,0,0,.18),inset 0 0 26px rgba(80,60,30,.35)}
+.if.tray.k-big .slot{padding:8px;border-radius:3px;background:#8f8270;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}
+.if.tray.k-big .slot::after{display:none}
+.if.tray .sleeve{position:absolute;left:50%;top:50%;width:calc(var(--w) * .7);height:calc(var(--h) * .62);transform:translate(-50%,-50%);z-index:3;border-radius:2px;background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,.06) 40%,rgba(255,255,255,.14));box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);pointer-events:none}
+.ilid .li{display:block}
+.ilid .li.k-case{background:linear-gradient(160deg,#e4e8ef,#c9ced8)}
+.ilid .li .ins{position:absolute;inset:0;opacity:.85}
+.ilid .li .ins img{width:100%;height:100%;object-fit:cover;object-position:center;opacity:1}
+.ilid .li.k-case::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 90% at 75% 15%,rgba(255,255,255,.25),transparent 55%),linear-gradient(color-mix(in srgb,var(--cc) 55%,transparent),color-mix(in srgb,var(--cc) 75%,transparent));box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--cc) 70%,#000),inset 0 0 0 5.5px rgba(255,255,255,.2)}
+.ilid .li.k-case.p-switch{background:#e60012}
+.ilid .li.k-case.p-switch .ins{display:none}
+.ilid .li.k-case.p-switch::after{background:radial-gradient(120% 80% at 75% 15%,rgba(255,255,255,.2),transparent 55%),linear-gradient(#e60012,#b5000e);box-shadow:inset 0 0 0 4px #a3000c}
+.ilid .li .clip{position:absolute;right:11px;width:9px;height:22px;z-index:2;border-radius:2px 0 0 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 70%,#fff),color-mix(in srgb,var(--cc) 60%,#000));box-shadow:-1px 1px 2px rgba(0,0,0,.35)}
+.ilid .li.p-switch .clip{background:linear-gradient(90deg,#ff4a55,#a3000c)}
+.ilid .li .clip.a{top:14%}.ilid .li .clip.b{bottom:14%}
+.ilid .li .hinge{position:absolute;right:0;top:0;bottom:0;width:7px;z-index:2;background:linear-gradient(270deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 60%,rgba(0,0,0,.2))}
+.ilid .li.k-jewel{background:linear-gradient(160deg,rgba(235,238,245,.55),rgba(200,205,215,.35));box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.ilid .li .booklet{position:absolute;inset:4% 4% 4% 4%;background:#f2f0ea;overflow:hidden}
+.ilid .li .booklet img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.ilid .li .tabs{position:absolute;right:3px;top:30%;bottom:30%;width:4px;background:repeating-linear-gradient(transparent 0 10px,rgba(255,255,255,.7) 10px 22px)}
+.ilid .li.k-big{background:repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 2px,transparent 2px 5px),linear-gradient(#cdbfa6,#b3a488)}
+.ilid .li .manual{position:absolute;left:12%;top:10%;width:76%;height:80%;transform:rotate(-2deg);box-shadow:0 4px 10px rgba(0,0,0,.35);overflow:hidden;background:#eee}
+.ilid .li .manual img{width:100%;height:100%;object-fit:cover}
 .ictl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ictl button{height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 15px var(--round);transition:transform .2s var(--spring)}
 .ictl button:active{transform:scale(.92)}
@@ -638,8 +688,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.2 · 12 dicembre 2026';
-const INFO_V = 3;
+const APP_VERSION = '2.3 · 12 dicembre 2026';
+const INFO_V = 4;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -929,7 +979,7 @@ const halfH = x => Math.round(x * 2) / 2;
 async function estimateTimes(i) {
   if (i.wd) {
     try {
-      const rows = await sparql(`SELECT DISTINCT ?en WHERE { wd:${i.wd} wdt:P179 ?s . ?g wdt:P179 ?s ; wdt:P31 wd:Q7889 . FILTER(?g != wd:${i.wd}) ?g rdfs:label ?en FILTER(LANG(?en) = "en") } LIMIT 40`);
+      const rows = await sparql(`SELECT DISTINCT ?en WHERE { wd:${i.wd} wdt:P179 ?s . ?g wdt:P179 ?s ; wdt:P31 wd:Q7889 . FILTER(?g != wd:${i.wd}) ?g rdfs:label ?en FILTER(LANG(?en) IN ("en", "mul")) } LIMIT 40`);
       const all = (await Promise.all(rows.map(b => timesFor([bv(b, 'en')], 0)))).filter(t => t && !t.est && t.main);
       let ts = all.filter(t => t.count >= 100).sort((a, b) => b.count - a.count).slice(0, 6);
       if (ts.length < 2) ts = all.filter(t => t.count >= 20).sort((a, b) => b.count - a.count).slice(0, 6);
@@ -954,7 +1004,7 @@ function bandHTML(g) {
   const k = g.platform;
   if (!BAND[k] || g.customCover || g.real?.box3d) return '';
   const y = yearOf(g, g.info), recent = y >= new Date().getFullYear() - 1;
-  if (g.real?.front && !recent) return '';
+  if (g.real?.front) return '';
   if (k === 'ps5') return `<div class="cband b-ps5"><b>PS5</b><i></i></div>`;
   if (k === 'switch') return `<div class="cband b-switch"><span class="swi"><i></i><i></i></span><b>NINTENDO SWITCH</b></div>`;
   return `<div class="cband b-${k}">${BAND[k]}</div>`;
@@ -1112,6 +1162,35 @@ function endDrag() {
 }
 
 // ---------- Ispettore: scatola reale da girare e aprire ----------
+// ---------- Interno delle custodie (vassoio e lato interno del coperchio) ----------
+const NAT_W = { swcard: 80, dscard: 110, card3ds: 110, vita: 82, umd: 118, code: 172, nes: 118, snes: 142, n64: 134, gb: 100, gbc: 100, gba: 134, md: 114, gg: 108 };
+// larghezza del supporto rispetto alla custodia, come nella realtà (es. scheda Switch 21 mm in una custodia da 105 mm)
+const REL_W = { swcard: .24, dscard: .3, card3ds: .3, vita: .24, umd: .62, code: .74, nes: .62, snes: .64, n64: .6, gb: .5, gbc: .5, gba: .56, md: .6, gg: .5 };
+const SLOT_TOP = { swcard: '30%', dscard: '34%', card3ds: '34%', vita: '32%', umd: '50%', code: '50%' };
+function insideHTML(g, pk, cs, type, real, front, art, W) {
+  const isDisc = DISCS.includes(type);
+  const realM = isDisc || type === 'umd' ? real.disc : real.cart || (type === 'code' ? real.disc : '');
+  const lidArt = art.length ? art : [];
+  let media;
+  if (isDisc) {
+    const sz = Math.round(W * (cs.kind === 'jewel' ? .82 : type === 'mini' ? .62 : .89));
+    media = realM ? `<img class="tdisc-real" alt="" src="${esc(realM)}" style="width:${sz}px;height:${sz}px">`
+      : `<div class="tdisc ${type}" style="--sz:${sz}px"><div class="lab">${imgChainHTML(art.length ? art : front)}</div></div>`;
+    media = `<div class="tm-disc">${media}</div><i class="rosette" style="--rz:${Math.round(sz * .16)}px"></i>`;
+  } else {
+    const tw = Math.round(W * (REL_W[type] || .5));
+    const inner = realM ? `<img alt="" src="${esc(realM)}" style="width:${tw}px;height:auto;display:block">`
+      : `<div style="zoom:${(tw / (NAT_W[type] || 120)).toFixed(3)}">${mediaHTML(type, front, art)}</div>`;
+    media = `<div class="slot s-${type}" style="top:${SLOT_TOP[type] || '50%'}">${inner}</div>`;
+  }
+  const kind = cs.kind === 'big' ? 'big' : cs.kind === 'jewel' ? 'jewel' : 'case';
+  const tray = `<div class="if tray k-${kind} p-${pk} ${isDisc ? 'm-disc' : 'm-slot'}">${kind === 'case' ? '<i class="hinge"></i>' : ''}${isDisc && kind !== 'big' ? '<i class="ring"></i>' : ''}${media}${kind === 'big' ? '<i class="sleeve"></i>' : ''}${pk === 'switch' ? '<i class="emb">NINTENDO SWITCH</i>' : ''}</div>`;
+  let lid;
+  if (kind === 'big') lid = `<div class="li k-big"><div class="manual">${imgChainHTML(front)}</div></div>`;
+  else if (kind === 'jewel') lid = `<div class="li k-jewel"><div class="booklet">${lidArt.length ? imgChainHTML(lidArt) : ''}</div><i class="tabs"></i></div>`;
+  else lid = `<div class="li k-case p-${pk}"><div class="ins">${lidArt.length ? imgChainHTML(lidArt) : ''}</div><i class="clip a"></i><i class="clip b"></i><i class="hinge"></i></div>`;
+  return { tray, lid };
+}
 function openInspector(g, fromEl) {
   const pk = g.platform || 'pc', y = yearOf(g, g.info), cs = caseFor(pk, y), real = g.real || {};
   const maxH = Math.min(innerHeight * .5, 340), k = Math.min(maxH / cs.h, (innerWidth - 120) / cs.w);
@@ -1120,16 +1199,15 @@ function openInspector(g, fromEl) {
   const front = coverSrcs(g).map(x => x[0]);
   const type = mediaFor(pk, y);
   const art = g.art ? [rawgImg(g.art, 640)] : [];
-  const inside = real.disc && (DISCS.includes(type) || type === 'umd' || type === 'code' || type === 'floppy') ? `<img class="tm" alt="" src="${esc(real.disc)}">`
-    : real.cart ? `<img class="tm" alt="" src="${esc(real.cart)}">` : mediaHTML(type, front, art);
+  const ins = insideHTML(g, pk, cs, type, real, front, art, W);
   const shot = g.shotsRetro?.[0] || (g.info?.shots?.[0] ? rawgImg(g.info.shots[0], 640) : '');
   const ov = document.createElement('div'); ov.className = 'insp'; ov.id = 'insp';
   ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc}">
       <div class="if back">${real.back ? `<img alt="" src="${esc(real.back)}">` : shot ? `<img alt="" src="${esc(shot)}" style="height:45%">` : ''}</div>
       <div class="if sl">${real.spine ? `<img alt="" src="${esc(real.spine)}" style="object-fit:fill">` : ''}</div>
       <div class="if sr"></div><div class="if tp"></div><div class="if bt"></div>
-      <div class="if tray">${inside}</div>
-      <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div><div class="li">${real.back && cs.kind !== 'big' ? '' : ''}</div></div>
+      ${ins.tray}
+      <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div>${ins.lid}</div>
     </div></div>
     <div class="icap"><b>${esc(g.name)}</b><span>${esc(platName(pk))}${g.finishedAt ? ' · finito il ' + itDate(g.finishedAt) : ''}${g.hours ? ` · ${Math.round(g.hours)} ore` : ''}${g.rating ? ' · ' + '★'.repeat(g.rating) : ''}</span></div>
     <div class="ictl"><button data-i="turn">Gira</button><button data-i="open">${cs.kind === 'big' ? 'Apri la scatola' : 'Apri la custodia'}</button><button data-i="card">Scheda</button><button class="pri" data-i="back">Rimetti a posto</button></div>`;
@@ -1166,45 +1244,29 @@ function openInspector(g, fromEl) {
   });
 }
 
-// ---------- Prezzi: confronto tra negozi ufficiali e rivenditori di chiavi ----------
-const priceCache = {};
-let usdEur = null;
-async function eurRate() {
-  if (usdEur) return usdEur;
-  try { const d = await (await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR')).json(); usdEur = d.rates?.EUR || 0.92; } catch { usdEur = 0.92; }
-  return usdEur;
+// ---------- Prezzi: negozi ufficiali (Italia, euro) e rivenditori di chiavi ----------
+// I prezzi Steam e GOG vengono scaricati ogni giorno dal repository (tools/prices.mjs): sono quelli italiani, in euro.
+const priceCache = {}, priceShards = {};
+const eurC = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
+function priceShard(path) {
+  return priceShards[path] ||= fetch(path).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 }
-const eur = x => '€ ' + (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');
-let csStores = null;
-async function cheapSharkStores() {
-  if (csStores) return csStores;
-  const list = await (await fetch('https://www.cheapshark.com/api/1.0/stores')).json();
-  csStores = Object.fromEntries(list.map(s => [s.storeID, s]));
-  return csStores;
+const idShard = id => String(id % 100).padStart(2, '0');
+async function gogFor(names) {
+  for (const n of names.filter(Boolean)) {
+    const k = tkey(n), sh = await priceShard(`prices/gog/${tshard(k)}.json`);
+    if (Object.hasOwn(sh, k)) return sh[k];
+  }
+  return null;
 }
-// Negozi PC ufficiali (CheapShark: Steam, GOG, Humble, Fanatical, GreenManGaming…)
-async function cheapSharkDeals(name, steamId) {
-  let gid = null;
-  const hits = await (await fetch('https://www.cheapshark.com/api/1.0/games?' + (steamId ? 'steamAppID=' + steamId : 'title=' + encodeURIComponent(name)) + '&limit=8')).json();
-  const pick = (steamId && hits.find(h => +h.steamAppID === +steamId)) || hits.find(h => norm(h.external) === norm(name)) || (steamId ? hits[0] : null);
-  if (!pick) return null;
-  gid = pick.gameID;
-  const [g, stores, rate] = await Promise.all([(await fetch('https://www.cheapshark.com/api/1.0/games?id=' + gid)).json(), cheapSharkStores(), eurRate()]);
-  const deals = (g.deals || []).map(d => ({
-    store: stores[d.storeID]?.storeName || 'Negozio', icon: stores[d.storeID]?.images?.icon ? 'https://www.cheapshark.com' + stores[d.storeID].images.icon : '',
-    price: +d.price * rate, retail: +d.retailPrice * rate, savings: Math.round(+d.savings), url: 'https://www.cheapshark.com/redirect?dealID=' + d.dealID
-  })).sort((a, b) => a.price - b.price);
-  return { deals, low: g.cheapestPriceEver ? { price: +g.cheapestPriceEver.price * rate, date: new Date(g.cheapestPriceEver.date * 1000) } : null };
-}
-// GG.deals (facoltativo, con chiave gratuita): prezzo minimo nei negozi ufficiali e nei keyshop, in euro
-async function ggDeals(steamId) {
+async function ggLive(steamId) {
   const key = (S.settings.ggKey || '').trim();
   if (!key || !steamId) return null;
   const d = await (await fetch(`https://api.gg.deals/v1/prices/by-steam-app-id/?ids=${steamId}&key=${encodeURIComponent(key)}&region=it`)).json();
-  const r = d?.data?.[steamId];
-  if (!r) return null;
-  const p = r.prices || {};
-  return { url: r.url, retail: +p.currentRetail || 0, keyshop: +p.currentKeyshops || 0, histRetail: +p.historicalRetail || 0, histKeyshop: +p.historicalKeyshops || 0, currency: p.currency || 'EUR' };
+  const r = d?.data?.[steamId], p = r?.prices;
+  if (!p || (p.currency && p.currency !== 'EUR')) return null;
+  const c = v => v ? Math.round(parseFloat(v) * 100) : null;
+  return [c(p.currentRetail), c(p.currentKeyshops), c(p.historicalRetail), c(p.historicalKeyshops), r.url || ''];
 }
 const KEYSHOPS = [
   ['Instant Gaming', q => `https://www.instant-gaming.com/it/ricerca/?q=${q}`],
@@ -1219,7 +1281,7 @@ function consoleStores(pk, q) {
   if (['ps5', 'ps4', 'ps3', 'vita', 'psp'].includes(pk)) s.push(['PlayStation Store', `https://store.playstation.com/it-it/search/${q}`]);
   if (['switch', 'switch2', 'wiiu', 'n3ds'].includes(pk)) s.push(['Nintendo eShop', `https://www.nintendo.com/it-it/Cerca/Cerca-299117.html?q=${q}`]);
   if (['xsx', 'xone', 'x360'].includes(pk)) s.push(['Microsoft Store', `https://www.xbox.com/it-IT/search/results/games?q=${q}`]);
-  s.push(['Amazon.it', `https://www.amazon.it/s?k=${q}`], ['idealo (copia fisica)', `https://www.idealo.it/prezzi/MainSearchProductCategory.html?q=${q}`], ['eBay (usato)', `https://www.ebay.it/sch/i.html?_nkw=${q}`]);
+  s.push(['Amazon.it', `https://www.amazon.it/s?k=${q}`], ['idealo (copia fisica)', `https://www.idealo.it/prezzi/MainSearchProductCategory.html?q=${q}`], ['Trovaprezzi', `https://www.trovaprezzi.it/prezzo_videogiochi.aspx?libera=${q}`], ['eBay (usato)', `https://www.ebay.it/sch/i.html?_nkw=${q}`]);
   return s;
 }
 function pricesBoxHTML() {
@@ -1227,40 +1289,52 @@ function pricesBoxHTML() {
 }
 async function loadPrices(me) {
   const g = me.uid && findGame(me.uid), p = g || me.preview || {}, i = me.info || {};
-  const pk = p.platform || 'pc', name = i.enName || p.name, steamId = p.steamId || i.steamId || 0;
+  const pk = p.platform || 'pc', name = i.enName || p.name, steamId = +(p.steamId || i.steamId || 0);
   const isPC = ['pc', 'mac', 'linux'].includes(pk);
-  const ck = pk + ':' + (steamId || norm(name));
+  const ck = pk + ':' + (steamId || '') + ':' + norm(name);
   let data = priceCache[ck];
   if (!data) {
-    const [cs, gg] = await Promise.allSettled([isPC ? cheapSharkDeals(name, steamId) : null, isPC ? ggDeals(steamId) : null]);
-    data = priceCache[ck] = { cs: cs.status === 'fulfilled' ? cs.value : null, gg: gg.status === 'fulfilled' ? gg.value : null, csErr: cs.status === 'rejected', ggErr: gg.status === 'rejected' };
+    data = { meta: await priceShard('prices/meta.json') };
+    if (isPC) {
+      const [st, gog, gg] = await Promise.all([
+        steamId ? priceShard(`prices/steam/${idShard(steamId)}.json`).then(sh => sh[steamId] || null) : null,
+        gogFor([i.enName, i.name, p.name]),
+        steamId ? priceShard(`prices/gg/${idShard(steamId)}.json`).then(sh => sh[steamId] || null) : null
+      ]);
+      Object.assign(data, { st, gog, gg });
+      if (S.settings.ggKey && steamId) { try { data.gg = (await ggLive(steamId)) || data.gg; data.ggLive = true; } catch {} }
+    }
+    priceCache[ck] = data;
   }
   if (cur !== me) return;
   const box = $('#priceBox'); if (!box) return;
   const q = encodeURIComponent(isPC ? name : `${name} ${platName(pk)}`);
   const offers = [];
-  for (const d of data.cs?.deals || []) offers.push({ ...d, kind: 'official' });
-  if (data.gg?.keyshop) offers.push({ store: 'Keyshop più economico', price: data.gg.keyshop, url: data.gg.url, kind: 'key' });
-  if (data.gg?.retail && !offers.some(o => o.kind === 'official')) offers.push({ store: 'Negozio ufficiale più economico', price: data.gg.retail, url: data.gg.url, kind: 'official' });
+  if (data.st) offers.push({ store: 'Steam', price: data.st[0], base: data.st[1], disc: data.st[2], url: `https://store.steampowered.com/app/${steamId}/`, kind: 'official' });
+  if (data.gog) offers.push({ store: 'GOG', price: data.gog[0], base: data.gog[1], disc: data.gog[2], url: data.gog[3] ? `https://www.gog.com/it/game/${data.gog[3]}` : `https://www.gog.com/it/games?query=${q}`, kind: 'official' });
+  if (data.gg?.[1]) offers.push({ store: 'Keyshop più economico (GG.deals)', price: data.gg[1], url: data.gg[4] || `https://gg.deals/search/?title=${q}`, kind: 'key' });
+  if (data.gg?.[0] && !offers.some(o => o.kind === 'official' && o.price <= data.gg[0])) offers.push({ store: 'Negozio ufficiale più economico (GG.deals)', price: data.gg[0], url: data.gg[4], kind: 'official' });
   offers.sort((a, b) => a.price - b.price);
   const best = offers[0];
+  const when = s => s ? new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '';
   let h = '<h3>Miglior prezzo</h3>';
   if (best) {
-    h += `<a class="pbest" href="${esc(best.url)}" target="_blank" rel="noopener"><span><small>${best.kind === 'key' ? 'Chiave da rivenditore' : 'Negozio ufficiale'}</small><b>${eur(best.price)}</b><em>${esc(best.store)}${best.savings ? ` · −${best.savings}%` : ''}</em></span><span class="pgo">Vai ›</span></a>`;
-    const lowEver = Math.min(...[data.cs?.low?.price, data.gg?.histRetail, data.gg?.histKeyshop].filter(x => x > 0));
-    if (isFinite(lowEver)) h += `<p class="small">Minimo storico: ${eur(lowEver)}${data.cs?.low?.date && Math.abs(data.cs.low.price - lowEver) < .01 ? ' (' + data.cs.low.date.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) + ')' : ''}.</p>`;
-    const rest = offers.slice(1, 8);
-    if (rest.length) h += `<div class="plist">${rest.map(o => `<a class="prow" href="${esc(o.url)}" target="_blank" rel="noopener">${o.icon ? `<img alt="" src="${esc(o.icon)}">` : `<i class="pic ${o.kind}"></i>`}<span>${esc(o.store)}${o.kind === 'key' ? ' <small class="kbadge">key</small>' : ''}</span>${o.savings ? `<small class="psave">−${o.savings}%</small>` : ''}<b>${eur(o.price)}</b></a>`).join('')}</div>`;
+    h += `<a class="pbest" href="${esc(best.url)}" target="_blank" rel="noopener"><span><small>${best.kind === 'key' ? 'Chiave da rivenditore' : 'Negozio ufficiale'}</small><b>${best.price === 0 ? 'Gratis' : eurC(best.price)}</b><em>${esc(best.store)}${best.disc ? ` · −${best.disc}% (era ${eurC(best.base)})` : ''}</em></span><span class="pgo">Vai ›</span></a>`;
+    const lows = [data.gg?.[2], data.gg?.[3]].filter(x => x > 0);
+    if (lows.length) h += `<p class="small">Minimo storico: ${eurC(Math.min(...lows))}.</p>`;
+    const rest = offers.slice(1);
+    if (rest.length) h += `<div class="plist">${rest.map(o => `<a class="prow" href="${esc(o.url)}" target="_blank" rel="noopener"><i class="pic ${o.kind}"></i><span>${esc(o.store)}${o.kind === 'key' ? ' <small class="kbadge">key</small>' : ''}</span>${o.disc ? `<small class="psave">−${o.disc}%</small>` : ''}<b>${eurC(o.price)}</b></a>`).join('')}</div>`;
   } else if (isPC) {
-    h += `<p class="small" style="margin-top:0">${data.csErr ? 'Il servizio dei prezzi non risponde in questo momento.' : 'Nessuna offerta trovata nei negozi ufficiali tracciati.'} Puoi confrontare i prezzi con i link qui sotto.</p>`;
+    h += `<p class="small" style="margin-top:0">${steamId ? 'Il gioco non risulta in vendita su Steam o GOG in Italia (o è gratuito).' : 'Non ho l\'ID Steam di questo gioco, quindi non posso leggerne il prezzo.'} Confronta con i link qui sotto.</p>`;
   } else {
-    h += `<p class="small" style="margin-top:0">Per le console non esiste un listino pubblico consultabile dall'app: apri i negozi qui sotto per vedere il prezzo di oggi.</p>`;
+    h += `<p class="small" style="margin-top:0">PlayStation Store, eShop e Microsoft Store non pubblicano i listini in un formato leggibile dall'app: apri i negozi qui sotto per il prezzo di oggi.</p>`;
   }
-  h += `<p class="psec">Rivenditori di chiavi</p><div class="pchips">${KEYSHOPS.map(([n, f]) => `<a href="${esc(f(q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}${data.gg?.url ? `<a href="${esc(data.gg.url)}" target="_blank" rel="noopener">GG.deals</a>` : ''}</div>`;
-  h += `<p class="psec">${isPC ? 'Negozi ufficiali' : 'Negozi e copie fisiche'}</p><div class="pchips">${(isPC ? [['Steam', steamId ? `https://store.steampowered.com/app/${steamId}` : `https://store.steampowered.com/search/?term=${q}`], ['GOG', `https://www.gog.com/it/games?query=${q}`], ['Epic Games Store', `https://store.epicgames.com/it/browse?q=${q}`], ['Amazon.it', `https://www.amazon.it/s?k=${q}`]] : consoleStores(pk, q)).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
-  h += `<p class="small">I rivenditori di chiavi non sono negozi ufficiali: controlla regione di attivazione, piattaforma e affidabilità del venditore prima di comprare.${isPC ? ` Prezzi dei negozi ufficiali da <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a>, convertiti da dollari a euro${data.gg ? '; keyshop da <a href="https://gg.deals" target="_blank" rel="noopener">GG.deals</a>' : S.settings.ggKey ? '' : '. Con una chiave gratuita di GG.deals (Impostazioni) vedi anche il prezzo minimo dei keyshop in euro'}.` : ''}</p>`;
+  h += `<p class="psec">Rivenditori di chiavi</p><div class="pchips">${KEYSHOPS.map(([n, f]) => `<a href="${esc(f(q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}<a href="${esc(data.gg?.[4] || `https://gg.deals/search/?title=${q}`)}" target="_blank" rel="noopener">GG.deals</a></div>`;
+  h += `<p class="psec">${isPC ? 'Negozi ufficiali' : 'Negozi e copie fisiche'}</p><div class="pchips">${(isPC ? [['Steam', steamId ? `https://store.steampowered.com/app/${steamId}/` : `https://store.steampowered.com/search/?term=${q}`], ['GOG', `https://www.gog.com/it/games?query=${q}`], ['Epic Games Store', `https://store.epicgames.com/it/browse?q=${q}`], ['Amazon.it', `https://www.amazon.it/s?k=${q}`]] : consoleStores(pk, q)).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
+  const m = data.meta || {};
+  const src = [m.steamAt && data.st !== undefined ? `Steam Italia (${when(m.steamAt)})` : '', m.gogAt ? `GOG Italia (${when(m.gogAt)})` : '', data.gg ? (data.ggLive ? 'GG.deals (adesso)' : `GG.deals (${when(m.ggAt)})`) : ''].filter(Boolean);
+  h += `<p class="small">${isPC && src.length ? `Prezzi in euro per l'Italia: ${src.join(', ')}. ` : ''}I rivenditori di chiavi non sono negozi ufficiali: controlla regione di attivazione e affidabilità del venditore prima di comprare.${isPC && !data.gg ? ' Per vedere qui anche il prezzo dei keyshop serve una chiave gratuita di GG.deals (Impostazioni).' : ''}</p>`;
   box.innerHTML = h;
-  hydrate(box);
 }
 
 // ---------- Scaffale dei completati ----------
@@ -1326,7 +1400,7 @@ const timesShards = {};
 const tkey = s => fold(s).replace(/^the /, '');
 const tshard = k => (k.slice(0, 2) + '__').slice(0, 2).replace(/[^a-z0-9]/g, '_');
 async function timesFor(names, year) {
-  const keys = [...new Set(names.filter(Boolean).flatMap(n => { const k = tkey(n); return [k, k.replace(/ version$/, ''), k + ' version', k.split(' and ')[0], k.split(' and ')[0] + ' version']; }))].filter(k => k.length > 1);
+  const keys = [...new Set(names.filter(Boolean).flatMap(n => { const k = tkey(n); const a = k.split(' and ')[0]; const ok = a !== k && a.split(' ').length >= 2; return [k, k.replace(/ version$/, ''), k + ' version', ...(ok ? [a, a + ' version'] : [])]; }))].filter(k => k.length > 1);
   for (const k of keys) {
     const sk = tshard(k);
     timesShards[sk] ||= fetch(`times/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -1351,7 +1425,8 @@ const LB = 'https://images.launchbox-app.com/';
 function nameKeys(names) {
   return [...new Set(names.filter(Boolean).flatMap(n => {
     const k = tkey(n);
-    return [k, k.replace(/ version$/, ''), k + ' version', k.split(' and ')[0], k.replace(/ (remastered|hd|deluxe|definitive edition)$/, '')];
+    const a = k.split(' and ')[0];
+    return [k, k.replace(/ version$/, ''), k + ' version', ...(a !== k && a.split(' ').length >= 2 ? [a] : []), k.replace(/ (remastered|hd|deluxe|definitive edition)$/, '')];
   }))].filter(k => k.length > 1);
 }
 async function realMedia(platform, names) {
@@ -1393,7 +1468,8 @@ async function retroArt(platform, names) {
   if (!idx) return null;
   const keys = [...new Set(names.filter(Boolean).flatMap(n => {
     const k = tkey(n).replace(/ version$/, '');
-    return [k, k.split(' and ')[0], k.replace(/ (remastered|hd|deluxe|definitive edition|edition)$/, '')];
+    const a = k.split(' and ')[0];
+    return [k, ...(a !== k && a.split(' ').length >= 2 ? [a] : []), k.replace(/ (remastered|hd|deluxe|definitive edition|edition)$/, '')];
   }))];
   for (const k of keys) {
     const row = Object.hasOwn(idx.items, k) ? idx.items[k] : null;
@@ -1405,7 +1481,7 @@ async function retroArt(platform, names) {
 }
 // Completa artwork e tempi di un gioco in libreria (o di un'anteprima)
 async function finishGame(p, i) {
-  const names = [i?.enName, i?.name, p.name, ...(i?.aliases || [])];
+  const names = lookupNames(i, p);
   const [a, m] = await Promise.all([retroArt(p.platform, names), realMedia(p.platform, names)]);
   if (a) { p.boxart = a.box || p.boxart || ''; p.shotsRetro = [a.title, a.snap].filter(Boolean); }
   p.real = m || null; p.realChecked = 1;
@@ -1558,17 +1634,17 @@ async function wdCandidates(variants) {
 function kvQuery(ids, full) {
   const lab = full ? `{ { ?item wdt:P400 ?o . BIND("pl" AS ?k) } UNION { ?item wdt:P178 ?o . BIND("dev" AS ?k) } UNION { ?item wdt:P123 ?o . BIND("pub" AS ?k) }
       UNION { ?item wdt:P136 ?o . BIND("gen" AS ?k) } UNION { ?item wdt:P404 ?o . BIND("mod" AS ?k) } UNION { ?item wdt:P179 ?o . BIND("ser" AS ?k) }
-      OPTIONAL { ?o rdfs:label ?oIt FILTER(LANG(?oIt) = "it") } OPTIONAL { ?o rdfs:label ?oEn FILTER(LANG(?oEn) = "en") }
-      BIND(IF(?k = "pl", ?oEn, COALESCE(?oIt, ?oEn)) AS ?v) }
+      OPTIONAL { ?o rdfs:label ?oIt FILTER(LANG(?oIt) = "it") } OPTIONAL { ?o rdfs:label ?oEn FILTER(LANG(?oEn) = "en") } OPTIONAL { ?o rdfs:label ?oMul FILTER(LANG(?oMul) = "mul") }
+      BIND(IF(?k = "pl", COALESCE(?oEn, ?oMul), COALESCE(?oIt, ?oEn, ?oMul)) AS ?v) }
     UNION { ?item p:P444 ?rs . ?rs ps:P444 ?v ; pq:P447 wd:Q150248 . BIND("meta" AS ?k) }`
-    : `{ ?item wdt:P400 ?o . ?o rdfs:label ?v FILTER(LANG(?v) = "en") BIND("pl" AS ?k) }
-    UNION { ?item skos:altLabel ?v FILTER(LANG(?v) IN ("it", "en")) BIND("alias" AS ?k) }
+    : `{ ?item wdt:P400 ?o . ?o rdfs:label ?v FILTER(LANG(?v) IN ("en", "mul")) BIND("pl" AS ?k) }
+    UNION { ?item skos:altLabel ?v FILTER(LANG(?v) IN ("it", "en", "mul")) BIND("alias" AS ?k) }
     UNION { ?item wdt:P136 ?o . ?o rdfs:label ?v FILTER(LANG(?v) = "it") BIND("gen" AS ?k) }`;
   return `SELECT ?item ?k ?v WHERE {
     VALUES ?item { ${ids.map(i => 'wd:' + i).join(' ')} }
     ?item wdt:P31 wd:Q7889 .
     { ${lab} }
-    UNION { ?item rdfs:label ?v FILTER(LANG(?v) IN ("it", "en")) BIND(CONCAT("lab_", LANG(?v)) AS ?k) }
+    UNION { ?item rdfs:label ?v FILTER(LANG(?v) IN ("it", "en", "mul")) BIND(CONCAT("lab_", LANG(?v)) AS ?k) }
     UNION { ?item wdt:P577 ?d0 . BIND(STR(?d0) AS ?v) BIND("date" AS ?k) }
     UNION { ?item wdt:P1733 ?v . BIND("steam" AS ?k) }
     UNION { ?item wdt:P2816 ?v . BIND("hltb" AS ?k) }
@@ -1590,7 +1666,8 @@ function kvParse(rows) {
   return [...by].map(([id, o]) => {
     const one = k => o[k] ? [...o[k]][0] : '';
     const many = k => o[k] ? [...o[k]] : [];
-    const it = one('lab_it'), en = one('lab_en');
+    // molte voci recenti hanno solo l'etichetta "mul" (valida per tutte le lingue), es. Elden Ring Nightreign
+    const mul = one('lab_mul'), it = one('lab_it') || mul, en = one('lab_en') || mul;
     const d = many('date').sort()[0] || '';
     return {
       key: 'wd:' + id, wd: id, rawgId: 0, name: it || en, enName: en || it, aliases: many('alias'),
@@ -1725,7 +1802,30 @@ async function rawgInfo(id) {
 async function rawgFind(name) {
   const r = await rawgCached({ search: name, page_size: '10' });
   const n = norm(name);
-  return r.find(x => norm(x.name) === n) || r.find(x => norm(x.name).startsWith(n) && (x.added || 0) >= 15) || null;
+  return r.find(x => norm(x.name) === n) || r.find(x => sameTitle(x.name, name) && (x.added || 0) >= 15) || null;
+}
+// Stesso gioco? Confronta le parole significative dei titoli (ordine e punteggiatura non contano):
+// "Elden Ring Nightreign" non è "Elden Ring", "GTA V" sì è "Grand Theft Auto V" se è tra gli alias.
+const ID_STOP = new Set(['the', 'a', 'an', 'of', 'il', 'lo', 'la', 'le', 'i', 'gli', 'di', 'e', 'and', 'edition', 'deluxe', 'remastered', 'definitive', 'complete', 'goty', 'game', 'year', 'ultimate', 'standard', 'digital']);
+const sig = s => new Set(fold(s).split(' ').filter(t => t && !ID_STOP.has(t)).map(t => ROMAN[t] || t));
+function sameTitle(a, b) {
+  const A = sig(a), B = sig(b);
+  if (!A.size || !B.size) return fold(a) === fold(b);
+  for (const x of A) if (!B.has(x)) return false;
+  for (const x of B) if (!A.has(x)) return false;
+  return true;
+}
+function infoNames(i) { return [i.name, i.enName, ...(i.aliases || [])].filter(Boolean); }
+function sameGame(name, i, steamId) {
+  if (steamId && i.steamId && +steamId === +i.steamId) return true;
+  return infoNames(i).some(n => sameTitle(name, n));
+}
+// Nomi da usare per cercare tempi e immagini: niente alias che sono solo una parte del titolo (es. "Elden Ring" per Nightreign)
+function lookupNames(i, p) {
+  const main = [i?.enName, i?.name, p?.name].filter(Boolean);
+  const ms = main.map(sig);
+  const al = (i?.aliases || []).filter(a => { const A = sig(a); return A.size >= 1 && !ms.some(M => A.size < M.size && [...A].every(x => M.has(x))); });
+  return [...main, ...al];
 }
 async function loadInfo(ref) {
   const ck = ref.wd || (ref.rawgId ? 'rawg:' + ref.rawgId : 'name:' + norm(ref.name));
@@ -1734,7 +1834,7 @@ async function loadInfo(ref) {
   if (!wdId && !ref.rawgId) {
     try {
       const r = await fullSearch(ref.name), n = norm(ref.name);
-      const hit = (ref.steamId && r.list.find(x => x.steamId === ref.steamId)) || r.list.find(x => norm(x.name) === n || norm(x.enName) === n || x.aliases.some(a => norm(a) === n)) || r.list[0];
+      const hit = (ref.steamId && r.list.find(x => x.steamId === +ref.steamId)) || r.list.find(x => norm(x.name) === n || norm(x.enName) === n || x.aliases.some(a => norm(a) === n)) || r.list.find(x => sameGame(ref.name, x));
       if (hit) wdId = hit.wd;
     } catch {}
   }
@@ -1752,7 +1852,7 @@ async function loadInfo(ref) {
   }
   if (S.settings.rawgKey.trim()) {
     try {
-      const rid = ref.rawgId || (await rawgFind(i?.enName || ref.name))?.id;
+      const rid = ref.rawgId || (await rawgFind(i?.enName || ref.name, i ? null : ref.name))?.id;
       if (rid) {
         const r = await rawgInfo(rid);
         if (!i) i = r;
@@ -1770,7 +1870,8 @@ async function loadInfo(ref) {
     } catch (e) { if (!i) throw e; }
   }
   if (!i) throw new Error('notfound');
-  const ht = await timesFor([i.enName, i.name, ref.name, ...(i.aliases || [])], +String(i.released).slice(0, 4) || 0);
+  if (ref.name && !ref.wd && !ref.rawgId && !sameGame(ref.name, i, ref.steamId)) throw new Error('notfound');
+  const ht = await timesFor(lookupNames(i, ref), +String(i.released).slice(0, 4) || 0);
   if (ht) i.ttb = ht;
   if (!i.ttb) { try { i.ttb = await estimateTimes(i); } catch {} }
   i.fetched = Date.now(); i.v = INFO_V;
@@ -1778,11 +1879,15 @@ async function loadInfo(ref) {
   return i;
 }
 function applyInfo(g, i) {
+  // mai sostituire un gioco con un altro: se la scheda trovata non corrisponde, la si ignora
+  if (g.wd && i.wd && g.wd !== i.wd) return false;
+  if (!g.wd && g.source !== 'custom' && !sameGame(g.origName || g.name, i, g.steamId)) return false;
+  g.origName ||= g.name;
   g.info = i;
   if (i.rawgId) g.rawgId = i.rawgId;
   if (i.wd) g.wd = i.wd;
   if (i.hltbId) g.hltbId = i.hltbId;
-  if (!g.steamId && i.steamId) g.steamId = i.steamId;
+  if (i.steamId) g.steamId = i.steamId;
   if (i.wpCover) g.wpCover = i.wpCover;
   if (i.igdb) g.igdb = i.igdb;
   if (i.igdbCover) g.igdbCover = i.igdbCover;
@@ -1817,6 +1922,23 @@ function coverHTML(g, extra = '') {
 function imgChainHTML(list, cls = '') {
   return `<img alt="" class="${cls}" data-chain="${esc(JSON.stringify(list))}">`;
 }
+// Adatta le immagini alle facce delle custodie senza tagliarle male:
+// scansioni con le stesse proporzioni → riempiono tutta la faccia; scansioni "aperte" (retro + costa + fronte) → si prende la parte giusta;
+// immagini con proporzioni diverse (es. copertine Steam) → intere, senza tagli.
+const CASE_FACE = '.casef .cover, .faceout .cover, .face.f, .face.b, .if.back, .ilid .lf';
+function fitCaseImg(im, tries = 0) {
+  const box = im.parentElement;
+  if (!box || !box.matches(CASE_FACE) || !im.naturalWidth) return;
+  const cw = box.offsetWidth, ch = box.offsetHeight;
+  if (!cw || !ch) { if (tries < 8) setTimeout(() => fitCaseImg(im, tries + 1), 250); return; }
+  const q = (im.naturalWidth / im.naturalHeight) / (cw / ch);
+  const back = box.matches('.face.b, .if.back');
+  im.classList.add('fitted'); box.classList.remove('letter');
+  if (q > 1.55) { im.style.objectFit = 'cover'; im.style.objectPosition = back ? 'left center' : 'right center'; }
+  else if (q > .86 && q < 1.16) { im.style.objectFit = 'fill'; im.style.objectPosition = 'center'; }
+  else { im.style.objectFit = 'contain'; im.style.objectPosition = 'center'; box.classList.add('letter'); }
+}
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitCaseImg(e.target); }, true);
 function hydrate(root) {
   for (const c of root.querySelectorAll('.cover[data-srcs]')) {
     const list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
@@ -2154,7 +2276,7 @@ function gameFromResult(r, status, platform) {
     art: r.art || '', released: r.released || '', platform });
   setStatus(g, status);
   S.games.push(g); save();
-  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(async i => { applyInfo(g, i); await finishGame(g, i); save(); if (tab !== 'search' && !cur) render(); }).catch(() => {});
+  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(async i => { if (applyInfo(g, i) === false) return; await finishGame(g, i); save(); if (tab !== 'search' && !cur) render(); }).catch(() => {});
   return g;
 }
 
@@ -2193,7 +2315,8 @@ async function fetchDetail() {
     const i = await loadInfo(ref);
     if (cur !== me) return;
     me.info = i; me.err = '';
-    if (g) { applyInfo(g, i); if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); await finishGame(g, i); save(); }
+    if (g && applyInfo(g, i) === false) throw new Error('notfound');
+    if (g) { if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); await finishGame(g, i); save(); }
     else if (me.preview) { const pv = me.preview; pv.steamId = pv.steamId || i.steamId; pv.art = i.art || pv.art; pv.rawgId = i.rawgId || pv.rawgId; pv.wd = i.wd || pv.wd; pv.hltbId = i.hltbId || pv.hltbId; pv.wpCover = i.wpCover || pv.wpCover; pv.igdb = i.igdb || pv.igdb; pv.igdbCover = i.igdbCover || pv.igdbCover; if (i.platforms.length) pv.platforms = i.platforms; pv.platform = cur?.pplat || pv.platform || pv.platforms?.[0]; await finishGame(pv, i); }
     if (!me.tint) tintFor(me);
   } catch (e) { if (cur !== me) return; me.err = errText(e); }
@@ -2877,7 +3000,7 @@ async function enrichLibrary() {
   const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || !g.realChecked || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; });
   for (const g of todo) {
-    try { const i = await loadInfo({ name: g.name, steamId: g.steamId, rawgId: g.rawgId }); applyInfo(g, i); await finishGame(g, i); save(); } catch {}
+    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId }); if (applyInfo(g, i) !== false) await finishGame(g, g.info); save(); } catch {}
     if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
   }
