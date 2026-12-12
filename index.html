@@ -875,7 +875,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.1 · 12 dicembre 2026';
+const APP_VERSION = '4.2 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1334,7 +1334,6 @@ function cantinaHTML() {
 
       ${discs.length ? `<section class="cg-zone cg-wall"><h3>Il muro dei dischi</h3><div class="cg-peg">${discs.slice(0, 15).map(discHTML).join('')}</div></section>` : ''}
 
-      ${pile.length ? `<section class="cg-zone"><h3>Le pile sul pavimento</h3><div class="cg-piles">${piles.filter(p => p.length).map(p => `<div class="cg-stack">${p.slice(0, 12).map(lying).join('')}</div>`).join('')}</div><div class="cg-floor"></div></section>` : ''}
 
       <section class="cg-zone cg-wall"><h3>La mensola dei cimeli</h3>
         <div class="cg-gadgets">
