@@ -1,0 +1,15 @@
+name: Controllo servizi prezzi (CORS)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://store.steampowered.com/api/appdetails?appids=2622380,1245620&cc=it&filters=price_overview" "https://catalog.gog.com/v1/catalog?query=like:witcher&countryCode=IT&currencyCode=EUR&limit=2" "https://api.gg.deals/v1/prices/by-steam-app-id/?ids=2622380&key=x&region=it" "https://api.isthereanydeal.com/games/lookup/v1?title=elden%20ring" "https://api.ec.nintendo.com/v1/price?country=IT&lang=it&ids=70010000000025"; do
+            echo "== $u"
+            curl -s -D /tmp/h -o /tmp/b -H "Origin: https://rafamat18.github.io" "$u"; grep -i -E "^HTTP|access-control-allow-origin" /tmp/h
+            head -c 400 /tmp/b; echo
+          done
