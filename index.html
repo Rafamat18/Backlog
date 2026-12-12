@@ -911,7 +911,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.9 · 12 dicembre 2026';
+const APP_VERSION = '5.0 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1077,11 +1077,13 @@ function syncMerge(remote) {
   // un dispositivo nuovo con solo i giochi di esempio prende le liste salvate
   if ((remote.games || []).length && S.games.length && S.games.every(g => g.sample)) { S.games = []; changed = true; }
   for (const r of remote.games || []) {
-    let l = S.games.find(x => x.uid === r.uid) || S.games.find(x => sameGameKey(x) === sameGameKey(r));
     // a parità (giochi mai modificati da quando c'è la sincronizzazione) vince la copia già salvata online
     const rmt = r.mt || 0;
+    // un gioco eliminato (o unito a un doppione) non deve mai "agganciare" un altro gioco con lo stesso titolo
+    if (tomb[r.uid] >= rmt) continue;
+    let l = S.games.find(x => x.uid === r.uid) || S.games.find(x => sameGameKey(x) === sameGameKey(r) && !(remote.games || []).some(o => o.uid === x.uid));
     if (!l) { if (!(tomb[r.uid] >= rmt)) { const g = newGame(r); S.games.push(g); gameSigs.set(g.uid, sigOf(g)); changed = true; } continue; }
-    if (l.uid !== r.uid) { gameSigs.delete(l.uid); l.uid = r.uid; changed = true; }
+    if (l.uid !== r.uid) { if (tomb[r.uid]) continue; gameSigs.delete(l.uid); l.uid = r.uid; changed = true; }
     if (rmt >= (l.mt || 0)) { const before = sigOf(l); Object.assign(l, r); const after = sigOf(l); gameSigs.set(l.uid, after); if (before !== after) changed = true; }
   }
   const before = S.games.length;
@@ -1092,13 +1094,43 @@ function syncMerge(remote) {
   S.deleted = tomb;
   return changed;
 }
+// Recupero una tantum: la versione 4.9 poteva eliminare per errore un gioco unito a un suo doppione.
+// Si riprendono dalla cronologia del gist i giochi eliminati nelle ultime ore che non hanno più nessuna copia.
+async function syncRecover() {
+  const sy = S.settings.sync;
+  if (!sy || sy.fix1) return 0;
+  const since = Date.parse('2026-12-12T19:00:00Z');
+  const tomb = S.deleted || {};
+  const cand = new Map();
+  try {
+    const commits = await gh(`/gists/${sy.gist}/commits?per_page=40`);
+    for (const c of commits) {
+      if (Date.parse(c.committed_at) < since - 6 * 3600e3) break;
+      const v = await gh(`/gists/${sy.gist}/${c.version}`);
+      const f = v.files?.[SYNC_FILE]; if (!f) continue;
+      let d; try { d = JSON.parse(f.truncated ? await (await fetch(f.raw_url)).text() : f.content); } catch { continue; }
+      for (const g of d.games || []) {
+        if (!(tomb[g.uid] >= since)) continue;
+        const k = dupKey(g);
+        if (S.games.some(x => dupKey(x) === k)) continue;
+        const prev = cand.get(k);
+        if (!prev || (STATUS_RANK[g.status] || 0) > (STATUS_RANK[prev.status] || 0) || ((STATUS_RANK[g.status] || 0) === (STATUS_RANK[prev.status] || 0) && (g.mt || 0) > (prev.mt || 0))) cand.set(k, g);
+      }
+    }
+  } catch { return 0; }
+  for (const g of cand.values()) { delete tomb[g.uid]; const n = newGame({ ...g, mt: Date.now() }); S.games.push(n); gameSigs.set(n.uid, sigOf(n)); }
+  sy.fix1 = true;
+  return cand.size;
+}
 async function syncNow(manual) {
   if (!syncOn()) return;
   if (syncing) { syncAgain = true; return; }
   syncing = true;
   try {
     const remote = await syncPull();
-    const changed = remote ? syncMerge(remote) : false;
+    let changed = remote ? syncMerge(remote) : false;
+    const rec = await syncRecover();
+    if (rec) { changed = true; toast(rec === 1 ? 'Ho recuperato un gioco sparito per errore' : `Ho recuperato ${rec} giochi spariti per errore`); }
     if (changed) { store.set('state', S); if (!cur) render({ noExit: true }); }
     await gh('/gists/' + S.settings.sync.gist, { method: 'PATCH', body: JSON.stringify({ files: { [SYNC_FILE]: { content: syncPayload() } } }) });
     S.settings.sync.last = Date.now(); S.settings.sync.err = ''; store.set('state', S);
