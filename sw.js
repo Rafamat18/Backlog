@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline e le copertine restano in cache.
-const SHELL = 'backlog-shell-v17';
+const SHELL = 'backlog-shell-v18';
 const IMAGES = 'backlog-img-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -32,7 +32,8 @@ self.addEventListener('fetch', e => {
 
   // File dell'app: prima la rete (per gli aggiornamenti), poi la cache
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: chiede sempre al server se c'è una versione nuova (GitHub Pages altrimenti tiene la vecchia per 10 minuti)
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(SHELL).then(c => c.put(req, copy));
       return res;
