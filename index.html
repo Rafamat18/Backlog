@@ -714,7 +714,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.3 · 12 dicembre 2026';
+const APP_VERSION = '3.4 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1307,7 +1307,9 @@ async function wikiPlot(lang, title) {
   const api = `https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
   const sec = await (await fetch(api + '&action=parse&prop=sections')).json();
   const list = sec?.parse?.sections || [];
-  const hit = list.find(x => x.toclevel === 1 && PLOT_RE.test(x.line.replace(/<[^>]+>/g, '').trim())) || list.find(x => /trama|plot|synopsis/i.test(x.line));
+  const clean = x => x.line.replace(/<[^>]+>/g, '').trim();
+  const hit = list.find(x => x.toclevel === 1 && PLOT_RE.test(clean(x))) || list.find(x => PLOT_RE.test(clean(x)))
+    || list.find(x => /trama|plot|synops|storyline|^story\b|^storia$|premise|narrativ/i.test(clean(x)));
   if (!hit) return null;
   const d = await (await fetch(api + `&action=parse&prop=text&section=${hit.index}&disableeditsection=1`)).json();
   const doc = new DOMParser().parseFromString(d?.parse?.text?.['*'] || '', 'text/html');
@@ -1323,12 +1325,25 @@ async function wikiPlot(lang, title) {
   if (!parts.some(x => x.p)) return null;
   return { lang, parts, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}#${encodeURIComponent(hit.anchor || '')}` };
 }
+const plotWords = r => r ? r.parts.reduce((n, x) => n + (x.p || '').split(' ').length, 0) : 0;
+// voce di Wikipedia trovata per titolo, quando la scheda non ha il collegamento (es. giochi presi da RAWG)
+async function wikiFind(lang, name) {
+  const q = `${name} ${lang === 'it' ? 'videogioco' : 'video game'}`;
+  const d = await (await fetch(`https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&action=query&list=search&srlimit=5&srsearch=${encodeURIComponent(q)}`)).json();
+  const hit = (d?.query?.search || []).find(x => sameTitle(x.title.replace(/\s*\([^)]*\)\s*$/, ''), name));
+  return hit?.title || '';
+}
 async function plotFor(i) {
   const k = i.wd || i.enw || i.itw || i.name;
   return plotCache[k] ||= (async () => {
-    if (i.itw) { try { const r = await wikiPlot('it', i.itw); if (r) return r; } catch {} }
-    if (i.enw) { try { const r = await wikiPlot('en', i.enw); if (r) return r; } catch {} }
-    return null;
+    const name = i.enName || i.name;
+    const itw = i.itw || (i.enw ? '' : await wikiFind('it', i.name || name).catch(() => ''));
+    const enw = i.enw || await wikiFind('en', name).catch(() => '');
+    const it = itw ? await wikiPlot('it', itw).catch(() => null) : null;
+    // la trama italiana va bene se è sostanziosa; se è solo un accenno si usa quella inglese, se è più completa
+    if (plotWords(it) >= 120) return it;
+    const en = enw ? await wikiPlot('en', enw).catch(() => null) : null;
+    return plotWords(en) > plotWords(it) * 2 ? en : it || en;
   })();
 }
 function plotBoxHTML() {
@@ -1336,7 +1351,7 @@ function plotBoxHTML() {
 }
 async function loadPlot(me) {
   const i = me.info;
-  if (!i || !(i.itw || i.enw)) { const b = $('#plotBox'); if (b) b.remove(); return; }
+  if (!i || !(i.itw || i.enw || i.name)) { const b = $('#plotBox'); if (b) b.remove(); return; }
   const pl = await plotFor(i).catch(() => null);
   if (cur !== me) return;
   const box = $('#plotBox'); if (!box) return;
