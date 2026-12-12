@@ -372,6 +372,20 @@ mark{background:none;color:var(--accent);font-weight:800}
 .ibox.e-jewel .if.tp,.ibox.e-jewel .if.bt{background:linear-gradient(rgba(210,214,222,.55) 0 45%,rgba(40,40,46,.92) 45%)}
 .ibox.e-jewel .if.sr .seam{position:absolute;top:2px;bottom:2px;right:30%;width:2px;background:#f1efe9}
 .ibox.e-jewel .notch,.ibox.e-jewel .if.tp .seam,.ibox.e-jewel .if.bt .seam{display:none}
+/* dorso della scatola 3D, uguale a quello dello scaffale */
+.sface{background:var(--sc)!important;color:#fff!important;display:block!important}
+.sface::before{content:"";position:absolute;inset:3px 2px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 40%,rgba(0,0,0,.3)),linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.35)),var(--art,none) left center/cover no-repeat,var(--pc)}
+.sface.k-big::before{inset:-30%;background:var(--art,none) center/cover no-repeat,var(--pc);filter:blur(9px) saturate(1.3) brightness(.7)}
+.sface.k-big::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.1) 40%,rgba(0,0,0,.4))}
+.sface.k-jewel::before{inset:2px 2px 2px 4px}
+.sface .sft{position:absolute;left:0;right:0;top:16%;bottom:4%;z-index:1;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);max-height:none;font:800 clamp(6px,calc(var(--d) * .42),12px)/1 var(--round);white-space:nowrap;overflow:hidden;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
+.sface .pb{position:absolute!important;left:0;right:0;top:0;height:11%;z-index:2;writing-mode:horizontal-tb;max-height:none;display:grid;place-items:center}
+.sface .pb.gb{background:var(--bb)}
+.sface .pb.gb svg{width:100%;height:100%;display:block}
+.sface .pb.gb text{fill:var(--bc);font:900 9px var(--round)}
+.sface.p-switch .pb{background:#e60012}
+.sface.p-switch .pb i{width:9px;height:8px;border:1.2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 50%,#fff 50%)}
+.sface .sfimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:3}
 .ibox.big .if.tray{background:linear-gradient(#e9e2d6,#cfc4b2)}
 .ilid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transform:translateZ(calc(var(--d)/2));transition:transform 1s var(--spring)}
 .ibox.opened .ilid{transform:translateZ(calc(var(--d)/2)) rotateY(-158deg)}
@@ -754,7 +768,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.7 · 12 dicembre 2026';
+const APP_VERSION = '3.8 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1115,6 +1129,14 @@ function spineArt(g) {
   const src = g.real?.front || coverSrcs(g)[0];
   return src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : '';
 }
+// Dorso della scatola 3D (scheda e ispezione): la foto vera della costa se c'è, altrimenti lo stesso dorso dello scaffale
+function spineFace(p, cs, cls) {
+  const okReal = p.real?.spine && p.real.spineBad !== 2;
+  const src = p.real?.front || coverSrcs(p)[0] || '';
+  const col = p.tint ? `hsl(${p.tint.h} ${Math.max(p.tint.s, 30)}% 36%)` : '#555';
+  const st = `--sc:${cs.c || col};--pc:${col}${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}`;
+  return `<div class="${cls} sface k-${cs.kind} p-${p.platform}" style="${st}">${spineBand(p.platform)}<span class="sft">${esc(p.name)}</span>${okReal ? `<img alt="" class="sfimg" src="${esc(p.real.spine)}" onerror="this.remove()">` : ''}</div>`;
+}
 function spineBand(k) {
   if (k === 'ps5') return '<span class="pb gb" style="--bb:#fff;--bc:#000"><svg viewBox="0 0 40 13"><text x="20" y="9.6" text-anchor="middle" font-style="italic" style="font-size:11px">PS5</text></svg></span>';
   if (k === 'switch') return '<span class="pb"><i></i></span>';
@@ -1301,7 +1323,7 @@ function openInspector(g, fromEl) {
   const artSrc = real.front || front[0] || '';
   ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''} e-${cs.kind} p-${pk}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc};--pc:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555'}${artSrc ? `;--art:url('${String(artSrc).replace(/'/g, '%27')}')` : ''}">
       <div class="if back">${real.back ? `<img alt="" src="${esc(real.back)}">` : shot ? `<img alt="" src="${esc(shot)}" style="height:45%">` : ''}</div>
-      <div class="if sl">${real.spine ? `<img alt="" src="${esc(real.spine)}" style="object-fit:fill">` : ''}</div>
+      ${spineFace(g, cs, 'if sl')}
       <div class="if sr"><i class="seam"></i><i class="notch"></i>${cs.kind === 'big' ? `<span class="et v">${esc(g.name)}</span>` : ''}</div><div class="if tp"><i class="seam"></i>${cs.kind === 'big' ? `${PLAT_BAND[pk] ? `<span class="eb" style="background:${PLAT_BAND[pk][0]};color:${PLAT_BAND[pk][1]}">${PLAT_BAND[pk][2]}</span>` : ''}<span class="et">${esc(g.name)}</span>` : ''}</div><div class="if bt"><i class="seam"></i></div>
       ${ins.tray}
       <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div>${ins.lid}</div>
@@ -2131,7 +2153,7 @@ function fitCaseImg(im, tries = 0) {
       ? { position: 'absolute', inset: 'auto', width: ch + 'px', height: cw + 'px', left: (cw - ch) / 2 + 'px', top: (ch - cw) / 2 + 'px', transform: 'rotate(90deg)', maxWidth: 'none' }
       : { transform: '', width: '100%', height: '100%' });
     // costa che non è una costa (es. una copertina salvata come costa): la si scarta e il gioco va esposto di fronte
-    if (box.matches('.spine.realsp') && (q < .4 || q > 2.4)) return spineBad(box);
+    if (q < .4 || q > 2.4) { if (box.matches('.spine.realsp')) return spineBad(box); if (box.matches('.sface')) return im.remove(); }
     // una costa vera va vista intera: si adatta alla costa (al massimo un leggero allungamento), mai ritagliata
     im.style.objectFit = 'fill';
     return;
@@ -2754,7 +2776,7 @@ function showcaseHTML(p, i) {
         <div class="float"><div class="box3d ${boxCls}" id="box3d" style="--w:${cs.w}px;--h:${cs.h}px;--d:${cs.d}px;--c:${cs.c || 'var(--tint)'};--ry:${cur.flipped}deg">
           <div class="face f">${imgChainHTML(front)}${bandHTML(p)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
           ${p.real?.back ? `<div class="face b">${imgChainHTML([p.real.back])}</div>` : `<div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>`}
-          <div class="face s l p-${p.platform}">${p.real?.spine ? `<img alt="" class="spimg" src="${esc(p.real.spine)}">` : `${spineBand(p.platform)}<span>${esc(p.name)}</span>`}</div><div class="face s r"></div>
+          ${spineFace(p, cs, 'face s l')}<div class="face s r"></div>
           <div class="face t u"></div><div class="face t d"></div>
         </div></div>
         <div class="shadow3d"></div>
