@@ -528,7 +528,7 @@ mark{background:none;color:var(--accent);font-weight:800}
 .ibox.snap .ilid{animation:lidsnap .3s ease-out}
 @keyframes lidsnap{0%,100%{transform:translateZ(calc(var(--d)/2)) rotateY(0)}40%{transform:translateZ(calc(var(--d)/2)) rotateY(-4deg)}}
 .ilid .lf,.ilid .li{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.ilid .lf{box-shadow:inset 0 0 0 3px var(--cc)}
+.ilid .lf{box-shadow:inset 0 0 0 3px var(--cc);background:linear-gradient(160deg,var(--pc,#444),color-mix(in srgb,var(--pc,#444) 60%,#000))}
 .ibox.big .ilid .lf{box-shadow:none}
 .ilid .lf::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.3),transparent 35%,transparent 70%,rgba(255,255,255,.08));pointer-events:none}
 .ilid .lf img{width:100%;height:100%;object-fit:cover}
@@ -906,7 +906,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.6 · 12 dicembre 2026';
+const APP_VERSION = '4.7 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1546,7 +1546,7 @@ function insideHTML(g, pk, cs, type, real, front, art, W) {
   else lid = `<div class="li k-case p-${pk}"><div class="ins">${lidArt.length ? imgChainHTML(lidArt) : ''}</div><i class="clip a"></i><i class="clip b"></i><i class="hinge"></i></div>`;
   return { tray, lid };
 }
-function openInspector(g, fromEl) {
+function openInspector(g, fromEl, opts = {}) {
   const pk = g.platform || 'pc', y = yearOf(g, g.info), cs = caseFor(pk, y), real = g.real || {};
   const maxH = Math.min(innerHeight * .5, 340), k = Math.min(maxH / cs.h, (innerWidth - 120) / cs.w);
   const W = Math.round(cs.w * k), H = Math.round(cs.h * k), D = Math.max(14, Math.round(cs.d * k));
@@ -1567,7 +1567,7 @@ function openInspector(g, fromEl) {
     </div></div>
     <div class="icap"><b>${esc(g.name)}</b><span>${esc(platName(pk))}${g.finishedAt ? ' · finito il ' + itDate(g.finishedAt) : ''}${g.hours ? ` · ${Math.round(g.hours)} ore` : ''}${g.rating ? ' · ' + '★'.repeat(g.rating) : ''}</span></div>
     <div class="izoom" aria-label="Zoom"><button data-i="zin" aria-label="Ingrandisci">+</button><button data-i="zout" aria-label="Rimpicciolisci">−</button><button data-i="z1" aria-label="Dimensione normale" style="font-size:13px">1×</button></div>
-    <div class="ictl"><button data-i="turn">Gira</button><button data-i="open">${cs.kind === 'big' ? 'Apri la scatola' : 'Apri la custodia'}</button><button data-i="card">Scheda</button><button class="pri" data-i="back">Rimetti a posto</button></div>`;
+    <div class="ictl"><button data-i="turn">Gira</button><button data-i="open">${cs.kind === 'big' ? 'Apri la scatola' : 'Apri la custodia'}</button>${opts.noCard ? '' : '<button data-i="card">Scheda</button>'}<button class="pri" data-i="back">Rimetti a posto</button></div>`;
   document.body.append(ov);
   hydrate(ov);
   requestAnimationFrame(() => ov.classList.add('open'));
@@ -3113,7 +3113,7 @@ function showcaseHTML(p, i) {
   const boxCls = `k-${cs.kind}${cs.c && isLight(cs.c) ? ' lc' : ''}`;
   return `<div class="box" style="padding:0 0 10px;overflow:hidden"><h3 style="padding:16px 16px 0;margin:0">Da collezione</h3>
     <div class="show">
-      ${digitalOnly ? '' : `<div class="stage" id="stage" aria-label="Confezione 3D: trascina per ruotarla, tocca per girarla">
+      ${digitalOnly ? '' : `<div class="stage" id="stage" aria-label="Confezione 3D: trascina per ruotarla, tocca per prenderla in mano">
         <div class="float"><div class="box3d ${boxCls}" id="box3d" style="--w:${cs.w}px;--h:${cs.h}px;--d:${cs.d}px;--c:${cs.c || 'var(--tint)'};--ry:${cur.flipped}deg">
           <div class="face f">${imgChainHTML(front)}${bandHTML(p)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
           ${p.real?.back ? `<div class="face b">${imgChainHTML([p.real.back])}</div>` : `<div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>`}
@@ -3276,7 +3276,16 @@ function renderDetail(fx = {}) {
 }
 
 // Confezione 3D: trascina per ruotare, tocca per girarla
+// dalla scheda: toccando la custodia la si prende in mano come dallo scaffale
+function inspectCur(el) {
+  if (!cur) return;
+  const g = cur.uid && findGame(cur.uid);
+  const obj = g || Object.assign({}, cur.preview || {}, { info: cur.info || null });
+  if (!obj.platform) obj.platform = 'pc';
+  openInspector(obj, el, { noCard: true });
+}
 function bindStage() {
+  const hc = $('.hcase'); if (hc) { hc.style.cursor = 'pointer'; hc.onclick = () => inspectCur(hc); }
   const st = $('#stage'), box = $('#box3d'); if (!st || !box) return;
   let x0 = null, base = 0, moved = false;
   st.onpointerdown = e => { x0 = e.clientX; base = cur.flipped; moved = false; st.setPointerCapture(e.pointerId); };
@@ -3289,7 +3298,8 @@ function bindStage() {
   const end = e => {
     if (x0 === null) return;
     const dx = e.clientX - x0; x0 = null; st.classList.remove('drag');
-    cur.flipped = moved ? Math.round((base + dx * .9) / 180) * 180 : base + 180;
+    if (!moved) { cur.flipped = base; return inspectCur(box); }
+    cur.flipped = Math.round((base + dx * .9) / 180) * 180;
     box.style.setProperty('--ry', cur.flipped + 'deg');
   };
   st.onpointerup = end; st.onpointercancel = end;
