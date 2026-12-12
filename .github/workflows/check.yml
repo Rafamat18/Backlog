@@ -1,0 +1,15 @@
+name: Controllo Wikidata
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="backlog-app-check/1.0 (+https://github.com/Rafamat18/Backlog)"
+          curl -s -A "$UA" "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=elden%20ring%20nightreign&language=it&format=json&limit=5" | head -c 1500; echo
+          curl -s -A "$UA" "https://www.wikidata.org/w/api.php?action=query&list=search&srsearch=elden%20ring%20nightreign*%20haswbstatement:P31=Q7889&format=json&srprop=" | head -c 800; echo
+          Q='SELECT ?i ?l ?p31 ?steam ?n WHERE { ?i rdfs:label "Elden Ring Nightreign"@en . OPTIONAL{?i wdt:P31 ?p31} OPTIONAL{?i wdt:P1733 ?steam} OPTIONAL{?i wikibase:sitelinks ?n} OPTIONAL{?i rdfs:label ?l FILTER(LANG(?l)="it")} }'
+          curl -s -A "$UA" -H "Accept: application/sparql-results+json" --data-urlencode "query=$Q" https://query.wikidata.org/sparql | head -c 1500
