@@ -55,13 +55,15 @@ async function steamPrices(ids) {
       n++;
     }
   };
+  const done = [];
   for (let i = 0; i < ids.length; i += 100) {
-    await run(ids.slice(i, i + 100));
+    if (typeof DEADLINE !== 'undefined' && Date.now() > DEADLINE) { console.log('Steam: tempo finito, mi fermo a', i); break; }
+    await run(ids.slice(i, i + 100)); done.push(...ids.slice(i, i + 100));
     await sleep(1600);
     if (i % 5000 === 0) console.log('Steam', i, '/', ids.length, '→', n);
   }
   console.log('Steam: prezzi', n, 'chiamate', calls);
-  return { map: out, n };
+  return { map: out, n, done };
 }
 
 // ---------- GOG (Italia, euro) ----------
@@ -93,6 +95,7 @@ async function gogPrices() {
 async function ggPrices(ids, key) {
   const out = {}; let n = 0;
   for (let i = 0; i < ids.length; i += 100) {
+    if (Date.now() > T0 + 70 * 60e3) { console.log('GG.deals: tempo finito, mi fermo a', i); break; }
     const d = await getJSON(`https://api.gg.deals/v1/prices/by-steam-app-id/?ids=${ids.slice(i, i + 100).join(',')}&key=${encodeURIComponent(key)}&region=it`);
     if (d?._status) { console.log('GG.deals errore', d._status, d._body); if (d._status === 400 || d._status === 401 || d._status === 403) break; }
     for (const [id, r] of Object.entries(d?.data || {})) {
@@ -108,19 +111,35 @@ async function ggPrices(ids, key) {
   return { map: out, n };
 }
 
+// Ordine pensato per finire sempre in tempo: prima GG.deals (keyshop), poi GOG, poi Steam a rotazione
+// (ogni notte un terzo dei giochi; gli altri tengono il prezzo della notte prima), con un tetto di tempo.
+const T0 = Date.now(), DEADLINE = T0 + 150 * 60e3;
 const ids = await steamIds();
 const meta = { updated: new Date().toISOString(), region: 'IT', currency: 'EUR' };
-if (ids.length) {
-  const s = await steamPrices(ids);
-  if (s.n > 1000) { writeShards('prices/steam', s.map); meta.steam = s.n; meta.steamAt = meta.updated; }
+const readShards = dir => { const o = {}; if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) o[f.slice(0, -5)] = JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')); return o; };
+const oldSteam = readShards('prices/steam');
+const priced = new Set(Object.values(oldSteam).flatMap(o => Object.keys(o).map(Number)));
+if (process.env.GGDEALS_KEY && ids.length) {
+  // prima i giochi che hanno un prezzo su Steam, poi gli altri finché c'è tempo
+  const order = [...ids.filter(i => priced.has(i)), ...ids.filter(i => !priced.has(i))].slice(0, 60000);
+  const gg = await ggPrices(order, process.env.GGDEALS_KEY);
+  if (gg.n > 100) { writeShards('prices/gg', gg.map); meta.gg = gg.n; meta.ggAt = meta.updated; }
 }
 const g = await gogPrices();
 if (g.n > 500) { writeShards('prices/gog', g.map); meta.gog = g.n; meta.gogAt = meta.updated; }
-if (process.env.GGDEALS_KEY && ids.length) {
-  const gg = await ggPrices(ids, process.env.GGDEALS_KEY);
-  if (gg.n > 100) { writeShards('prices/gg', gg.map); meta.gg = gg.n; meta.ggAt = meta.updated; }
+if (ids.length) {
+  const slice = Math.floor(Date.now() / 864e5) % 3;
+  const todo = Object.keys(oldSteam).length ? ids.filter(i => i % 3 === slice) : ids;
+  const s = await steamPrices(todo);
+  const merged = oldSteam;
+  const done = new Set(s.done || todo);
+  for (const id of done) { const sh = merged[idShard(id)]; if (sh) delete sh[id]; }
+  for (const [sk, obj] of Object.entries(s.map)) Object.assign(merged[sk] ||= {}, obj);
+  const n = Object.values(merged).reduce((a, o) => a + Object.keys(o).length, 0);
+  if (n > 1000) { writeShards('prices/steam', merged); meta.steam = n; meta.steamAt = meta.updated; }
+  console.log('Steam: aggiornati', s.n, 'di', todo.length, '· totale', n);
 }
 fs.mkdirSync('prices', { recursive: true });
 const old = fs.existsSync('prices/meta.json') ? JSON.parse(fs.readFileSync('prices/meta.json', 'utf8')) : {};
 fs.writeFileSync('prices/meta.json', JSON.stringify({ ...old, ...meta }));
-console.log(meta);
+console.log(meta, 'minuti:', Math.round((Date.now() - T0) / 60000));
