@@ -494,8 +494,10 @@ mark{background:none;color:var(--accent);font-weight:800}
 .spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb svg,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb svg{height:auto}
 .spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .st,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .sft{color:#1c1c22!important;text-shadow:none!important;top:22px;bottom:16px}
 .ibox.big .if.tray{background:linear-gradient(#e9e2d6,#cfc4b2)}
-.ilid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transform:translateZ(calc(var(--d)/2));transition:transform 1s var(--spring)}
-.ibox.opened .ilid{transform:translateZ(calc(var(--d)/2)) rotateY(-158deg)}
+.ilid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transform:translateZ(calc(var(--d)/2));transition:transform .62s cubic-bezier(.45,0,.2,1)}
+.ibox.opened .ilid{transform:translateZ(calc(var(--d)/2)) rotateY(-158deg);transition:transform .9s cubic-bezier(.3,1.25,.5,1)}
+.ibox.snap .ilid{animation:lidsnap .3s ease-out}
+@keyframes lidsnap{0%,100%{transform:translateZ(calc(var(--d)/2)) rotateY(0)}40%{transform:translateZ(calc(var(--d)/2)) rotateY(-4deg)}}
 .ilid .lf,.ilid .li{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .ilid .lf{box-shadow:inset 0 0 0 3px var(--cc)}
 .ibox.big .ilid .lf{box-shadow:none}
@@ -875,7 +877,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.2 · 12 dicembre 2026';
+const APP_VERSION = '4.3 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1547,10 +1549,19 @@ function openInspector(g, fromEl) {
     box.animate([{ transform: `translate(${a.left + a.width / 2 - (bR.left + bR.width / 2)}px,${a.top + a.height / 2 - (bR.top + bR.height / 2)}px) scale(${a.height / bR.height}) rotateY(-90deg)` }, { transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }], { duration: 750, easing: 'cubic-bezier(.34,1.2,.64,1)' });
   }
   const set = () => { box.style.setProperty('--ry', ry + 'deg'); box.style.setProperty('--rx', rx + 'deg'); };
+  // apertura con un po' di slancio; chiusura precisa, senza che il coperchio passi dentro la scatola, con il "clic" finale
+  let snapT = 0;
+  const lid = () => {
+    const opening = !box.classList.contains('opened');
+    clearTimeout(snapT); box.classList.remove('snap');
+    box.classList.toggle('opened', opening);
+    if (!opening && motionOK()) snapT = setTimeout(() => { box.classList.add('snap'); snapT = setTimeout(() => box.classList.remove('snap'), 320); }, 640);
+    return opening;
+  };
   let x0 = null, y0 = 0, r0 = 0, q0 = 0;
   st.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; r0 = ry; q0 = rx; st.classList.add('drag'); st.setPointerCapture(e.pointerId); };
   st.onpointermove = e => { if (x0 === null) return; ry = r0 + (e.clientX - x0) * .7; rx = Math.max(-35, Math.min(35, q0 - (e.clientY - y0) * .3)); set(); };
-  st.onpointerup = st.onpointercancel = e => { if (x0 === null) return; const moved = Math.abs(e.clientX - x0) > 6; x0 = null; st.classList.remove('drag'); if (!moved) box.classList.toggle('opened'); };
+  st.onpointerup = st.onpointercancel = e => { if (x0 === null) return; const moved = Math.abs(e.clientX - x0) > 6; x0 = null; st.classList.remove('drag'); if (!moved) lid(); };
   const close = () => {
     if (fromEl && motionOK()) {
       const a = fromEl.getBoundingClientRect(), bR = box.getBoundingClientRect();
@@ -1562,7 +1573,7 @@ function openInspector(g, fromEl) {
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-i]')?.dataset.i;
     if (a === 'turn') { ry += 180; set(); }
-    if (a === 'open') { box.classList.toggle('opened'); if (box.classList.contains('opened')) { ry = Math.round(ry / 360) * 360 - 12; set(); } }
+    if (a === 'open') { if (lid()) { ry = Math.round(ry / 360) * 360 - 12; set(); } }
     if (a === 'card') { ov.remove(); closeRoom(); openDetail({ uid: g.uid }); }
     if (a === 'back') close();
     if (e.target === ov) close();
