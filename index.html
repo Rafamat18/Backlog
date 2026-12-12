@@ -73,6 +73,29 @@ img{display:block}
 </header>
 
 <style>
+/* filtri avanzati e dimensione delle copertine */
+.lfbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.lfbtn{height:34px;padding:0 14px;border-radius:17px;background:var(--card2);color:var(--ink);font:700 14px var(--round);display:inline-flex;align-items:center;gap:6px}
+.lfbtn b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.lfbtn i{font-style:normal;transition:transform .25s var(--spring)}.lfbtn.open i{transform:rotate(90deg)}
+.gsize{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card2)}
+.gsize button{width:34px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--sub)}
+.gsize button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lfpanel{margin:0 0 14px;padding:4px 14px 12px;border-radius:16px;background:var(--card);box-shadow:var(--shadow-sm,0 1px 3px rgba(0,0,0,.08));animation:pfade .25s ease}
+.lfh{margin:12px 0 8px;font:800 13px var(--round);color:var(--sub)}
+.pf.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.lfreset{margin-top:12px;color:var(--accent);font:700 14px var(--round);background:none;padding:0}
+.grid.gs-s{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px 10px}
+.grid.gs-s .card .name{font-size:12px;min-height:2.4em}.grid.gs-s .card .sub{display:none}
+.grid.gs-s .cover .star,.grid.gs-s .cover .plat{transform:scale(.8);transform-origin:top left}
+.grid.gs-l{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 18px}
+.grid.gs-l .card .name{font-size:17px}
+.grid.gs-list{grid-template-columns:1fr;gap:10px}
+.grid.gs-list .card{display:grid;grid-template-columns:58px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:6px;border-radius:14px;background:var(--card)}
+.grid.gs-list .card .cover{grid-row:1/3;width:58px}
+.grid.gs-list .card .name{min-height:0;align-self:end;-webkit-line-clamp:1}
+.grid.gs-list .card .sub{align-self:start;margin-top:0}
+.grid.gs-list .cover .star,.grid.gs-list .cover .plat{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px}
 .card{text-align:left;display:flex;flex-direction:column;gap:6px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .25s var(--spring)}
 .card:active{transform:scale(.96)}
@@ -883,7 +906,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.5 · 12 dicembre 2026';
+const APP_VERSION = '4.6 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2666,6 +2689,47 @@ async function ensureTimes(list) {
   timesRunning = false; save();
   if (got && !cur && (tab === 'backlog' || tab === 'playing')) renderList({ noExit: true });
 }
+// ---------- Filtri avanzati e dimensione della griglia ----------
+const lfGet = () => Object.assign({ genres: [], decades: [], rating: 'all', open: false }, (S.settings.lf || {})[tab] || {});
+function lfSet(v) { S.settings.lf ||= {}; S.settings.lf[tab] = Object.assign(lfGet(), v); save(); }
+const GRID_SIZES = [['s', 'Piccole'], ['m', 'Medie'], ['l', 'Grandi'], ['list', 'Elenco']];
+const gridSize = () => S.settings.gridSize || 'm';
+const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+function genresOf(g) {
+  const raw = [...String(g.genres || '').split(','), ...(g.info?.genres || [])].map(x => String(x).trim().toLowerCase()).filter(Boolean);
+  return [...new Set(raw.map(x => x.replace(/^videogioco (di|d') ?/, '').replace(/ video game$/, '')))];
+}
+const decadeOf = g => { const y = yearOf(g, g.info); return !y ? 'nd' : y < 1990 ? '80' : String(Math.floor(y / 10) * 10).slice(2); };
+const DECADE_NAME = { '80': 'Anni ’80 e prima', '90': 'Anni ’90', '00': '2000–2009', '10': '2010–2019', '20': '2020 in poi', nd: 'Anno sconosciuto' };
+const RATING_F = [['all', 'Tutti'], ['5', '★ 5'], ['4', '★ 4+'], ['3', '★ 3+'], ['0', 'Senza voto']];
+function lfApply(list, lf) {
+  if (lf.genres.length) list = list.filter(g => { const gs = genresOf(g); return lf.genres.some(x => gs.includes(x)); });
+  if (lf.decades.length) list = list.filter(g => lf.decades.includes(decadeOf(g)));
+  if (lf.rating !== 'all') list = list.filter(g => lf.rating === '0' ? !g.rating : (g.rating || 0) >= +lf.rating);
+  return list;
+}
+function lfPanelHTML(all, lf) {
+  const cnt = new Map();
+  all.forEach(g => genresOf(g).forEach(x => cnt.set(x, (cnt.get(x) || 0) + 1)));
+  const genres = [...cnt].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it')).slice(0, 24);
+  const dcnt = new Map(); all.forEach(g => { const d = decadeOf(g); dcnt.set(d, (dcnt.get(d) || 0) + 1); });
+  const decs = ['80', '90', '00', '10', '20', 'nd'].filter(d => dcnt.get(d));
+  const n = lf.genres.length + lf.decades.length + (lf.rating !== 'all' ? 1 : 0);
+  const chip = (attr, val, on, label, c) => `<button ${attr}="${esc(val)}" class="${on ? 'on' : ''}">${esc(label)}${c ? ` <small>${c}</small>` : ''}</button>`;
+  return `<div class="lfbar"><button class="lfbtn ${lf.open ? 'open' : ''}" data-lf="toggle">Filtri${n ? ` <b>${n}</b>` : ''} <i>›</i></button>
+      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.map(([k, t]) => `<button data-gsize="${k}" class="${gridSize() === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
+    ${lf.open ? `<div class="lfpanel">
+      ${genres.length ? `<p class="lfh">Genere</p><div class="pf wrap">${genres.map(([x, c]) => chip('data-lfg', x, lf.genres.includes(x), cap(x), c)).join('')}</div>` : '<p class="small">I generi compaiono quando le schede dei giochi sono state caricate.</p>'}
+      ${decs.length > 1 ? `<p class="lfh">Anno di uscita</p><div class="pf wrap">${decs.map(d => chip('data-lfd', d, lf.decades.includes(d), DECADE_NAME[d], dcnt.get(d))).join('')}</div>` : ''}
+      <p class="lfh">Voto</p><div class="pf wrap">${RATING_F.map(([k, t]) => chip('data-lfr', k, lf.rating === k, t)).join('')}</div>
+      ${n ? '<button class="lfreset" data-lf="reset">Azzera i filtri</button>' : ''}</div>` : ''}`;
+}
+const GS_ICON = {
+  s: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="7.5" y="1" width="5" height="5" rx="1"/><rect x="14" y="1" width="5" height="5" rx="1"/><rect x="1" y="7.5" width="5" height="5" rx="1"/><rect x="7.5" y="7.5" width="5" height="5" rx="1"/><rect x="14" y="7.5" width="5" height="5" rx="1"/><rect x="1" y="14" width="5" height="5" rx="1"/><rect x="7.5" y="14" width="5" height="5" rx="1"/><rect x="14" y="14" width="5" height="5" rx="1"/></g></svg>',
+  m: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="1.5"/><rect x="11" y="1" width="8" height="8" rx="1.5"/><rect x="1" y="11" width="8" height="8" rx="1.5"/><rect x="11" y="11" width="8" height="8" rx="1.5"/></g></svg>',
+  l: '<svg viewBox="0 0 20 20" width="18" height="18"><rect x="2" y="1" width="16" height="18" rx="2" fill="currentColor"/></svg>',
+  list: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="2" width="5" height="5" rx="1"/><rect x="8" y="3.5" width="11" height="2" rx="1"/><rect x="1" y="12" width="5" height="5" rx="1"/><rect x="8" y="13.5" width="11" height="2" rx="1"/></g></svg>'
+};
 function renderList(opts = {}) {
   const main = $('#main');
   const all = S.games.filter(g => g.status === tab);
@@ -2673,6 +2737,8 @@ function renderList(opts = {}) {
   const f = norm(filter);
   let list = all.filter(g => pf === 'all' || g.platform === pf);
   if (f) list = list.filter(g => norm(g.name + g.genres + g.store + g.developer + platName(g.platform)).includes(f));
+  const lf = lfGet();
+  list = lfApply(list, lf);
   const timed = tab === 'backlog' || tab === 'playing';
   const dur = durGet();
   if (timed && dur.range !== 'all') {
@@ -2726,8 +2792,9 @@ function renderList(opts = {}) {
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
     <select id="sort" aria-label="Ordina">${LIST_SORTS.filter(([k]) => k !== 'finished' || tab === 'completed').map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
     ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
+    ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
-    <div class="grid">${list.map(cardHTML).join('')}</div>
+    <div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   flip(main, before);
@@ -3431,6 +3498,11 @@ $('#main').onclick = e => {
   if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openInspector(g, sb); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const dub = t.closest('[data-dur]'); if (dub) { durSet({ range: dub.dataset.dur }); return renderList(); }
+  const gsb = t.closest('[data-gsize]'); if (gsb) { S.settings.gridSize = gsb.dataset.gsize; save(); return renderList({ noExit: true }); }
+  const lfb = t.closest('[data-lf]'); if (lfb) { if (lfb.dataset.lf === 'toggle') lfSet({ open: !lfGet().open }); else lfSet({ genres: [], decades: [], rating: 'all' }); return renderList({ noExit: true }); }
+  const lfg = t.closest('[data-lfg]'); if (lfg) { const v = lfg.dataset.lfg, a = lfGet().genres; lfSet({ genres: a.includes(v) ? a.filter(x => x !== v) : [...a, v] }); return renderList(); }
+  const lfd = t.closest('[data-lfd]'); if (lfd) { const v = lfd.dataset.lfd, a = lfGet().decades; lfSet({ decades: a.includes(v) ? a.filter(x => x !== v) : [...a, v] }); return renderList(); }
+  const lfr = t.closest('[data-lfr]'); if (lfr) { lfSet({ rating: lfr.dataset.lfr }); return renderList(); }
   const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
   const rcb = t.closest('[data-rec]'); if (rcb) { const r = recRes[+rcb.dataset.rec]; if (r) return openDetail({ name: r.name, wd: r.wd, steamId: r.steamId, hltbId: r.hltbId, igdb: r.igdb, igdbCover: r.igdbCover, wpCover: r.cover ? bigWiki(r.cover, 600) : '', released: r.released, platforms: r.plats, platform: r.plats?.[0] || 'pc' }); }
