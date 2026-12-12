@@ -424,7 +424,13 @@ mark{background:none;color:var(--accent);font-weight:800}
 .insp{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(10,8,6,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s;padding:calc(var(--st) + 20px) 16px calc(var(--sb) + 20px)}
 .insp.open{opacity:1}
 .istage{perspective:1100px;touch-action:none;cursor:grab;padding:20px}
-.ibox{--ry:-24deg;--rx:-6deg;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .8s var(--spring)}
+.ibox{--ry:-24deg;--rx:-6deg;--z:1;--px:0px;--py:0px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:translate(var(--px),var(--py)) scale(var(--z)) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .8s var(--spring)}
+.istage.pinch .ibox{transition:none}
+.izoom{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 14px);display:flex;flex-direction:column;gap:8px;z-index:10}
+.insp .istage{position:relative;z-index:1}.insp .icap,.insp .ictl{position:relative;z-index:5}
+.izoom button,.insp .ictl button{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.izoom button{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:800 20px/1 var(--round)}
+.izoom button:active{transform:scale(.9)}
 .istage.drag .ibox{transition:none}
 .if{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .if img{width:100%;height:100%;object-fit:cover;display:block}
@@ -877,7 +883,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '4.4 · 12 dicembre 2026';
+const APP_VERSION = '4.5 · 12 dicembre 2026';
 const INFO_V = 6;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1537,6 +1543,7 @@ function openInspector(g, fromEl) {
       <div class="ilid"><div class="lf">${imgChainHTML(front)}${bandHTML(g)}</div>${ins.lid}</div>
     </div></div>
     <div class="icap"><b>${esc(g.name)}</b><span>${esc(platName(pk))}${g.finishedAt ? ' · finito il ' + itDate(g.finishedAt) : ''}${g.hours ? ` · ${Math.round(g.hours)} ore` : ''}${g.rating ? ' · ' + '★'.repeat(g.rating) : ''}</span></div>
+    <div class="izoom" aria-label="Zoom"><button data-i="zin" aria-label="Ingrandisci">+</button><button data-i="zout" aria-label="Rimpicciolisci">−</button><button data-i="z1" aria-label="Dimensione normale" style="font-size:13px">1×</button></div>
     <div class="ictl"><button data-i="turn">Gira</button><button data-i="open">${cs.kind === 'big' ? 'Apri la scatola' : 'Apri la custodia'}</button><button data-i="card">Scheda</button><button class="pri" data-i="back">Rimetti a posto</button></div>`;
   document.body.append(ov);
   hydrate(ov);
@@ -1548,7 +1555,10 @@ function openInspector(g, fromEl) {
     const a = fromEl.getBoundingClientRect(); const bR = box.getBoundingClientRect();
     box.animate([{ transform: `translate(${a.left + a.width / 2 - (bR.left + bR.width / 2)}px,${a.top + a.height / 2 - (bR.top + bR.height / 2)}px) scale(${a.height / bR.height}) rotateY(-90deg)` }, { transform: `rotateX(${rx}deg) rotateY(${ry}deg)` }], { duration: 750, easing: 'cubic-bezier(.34,1.2,.64,1)' });
   }
-  const set = () => { box.style.setProperty('--ry', ry + 'deg'); box.style.setProperty('--rx', rx + 'deg'); };
+  // zoom: pizzico con due dita (e spostamento), doppio tocco, rotella o pulsanti + / −
+  let z = 1, px = 0, py = 0;
+  const set = () => { box.style.setProperty('--ry', ry + 'deg'); box.style.setProperty('--rx', rx + 'deg'); box.style.setProperty('--z', z.toFixed(3)); box.style.setProperty('--px', px + 'px'); box.style.setProperty('--py', py + 'px'); };
+  const zoomTo = v => { z = Math.max(.7, Math.min(3.5, v)); if (z <= 1.02) { px = 0; py = 0; } set(); };
   // apertura con un po' di slancio; chiusura precisa, senza che il coperchio passi dentro la scatola, con il "clic" finale
   let snapT = 0;
   const lid = () => {
@@ -1558,10 +1568,33 @@ function openInspector(g, fromEl) {
     if (!opening && motionOK()) snapT = setTimeout(() => { box.classList.add('snap'); snapT = setTimeout(() => box.classList.remove('snap'), 320); }, 640);
     return opening;
   };
-  let x0 = null, y0 = 0, r0 = 0, q0 = 0;
-  st.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; r0 = ry; q0 = rx; st.classList.add('drag'); st.setPointerCapture(e.pointerId); };
-  st.onpointermove = e => { if (x0 === null) return; ry = r0 + (e.clientX - x0) * .7; rx = Math.max(-35, Math.min(35, q0 - (e.clientY - y0) * .3)); set(); };
-  st.onpointerup = st.onpointercancel = e => { if (x0 === null) return; const moved = Math.abs(e.clientX - x0) > 6; x0 = null; st.classList.remove('drag'); if (!moved) lid(); };
+  let x0 = null, y0 = 0, r0 = 0, q0 = 0, pinch = null, wasPinch = false, lastTap = 0, tapT = 0;
+  const pts = new Map();
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+  st.onpointerdown = e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); st.setPointerCapture(e.pointerId);
+    if (pts.size === 2) { const t = two(); pinch = { d: t.d, z, mx: t.mx, my: t.my, px, py }; wasPinch = true; x0 = null; st.classList.add('pinch'); st.classList.remove('drag'); return; }
+    if (pts.size === 1) { wasPinch = false; x0 = e.clientX; y0 = e.clientY; r0 = ry; q0 = rx; st.classList.add('drag'); }
+  };
+  st.onpointermove = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) { const t = two(); zoomTo(pinch.z * t.d / Math.max(20, pinch.d)); if (z > 1.02) { px = pinch.px + (t.mx - pinch.mx); py = pinch.py + (t.my - pinch.my); set(); } return; }
+    if (x0 === null) return;
+    ry = r0 + (e.clientX - x0) * .7 / Math.sqrt(z); rx = Math.max(-35, Math.min(35, q0 - (e.clientY - y0) * .3)); set();
+  };
+  st.onpointerup = st.onpointercancel = e => {
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size < 2) { pinch = null; st.classList.remove('pinch'); } if (!pts.size) x0 = null; return; }
+    if (x0 === null) return;
+    const moved = Math.abs(e.clientX - x0) > 6 || Math.abs(e.clientY - y0) > 6; x0 = null; st.classList.remove('drag');
+    if (moved || wasPinch || e.type === 'pointercancel') return;
+    // doppio tocco: ingrandisce o torna come prima; tocco singolo: apre o chiude
+    const now = Date.now();
+    if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; px = 0; py = 0; zoomTo(z > 1.2 ? 1 : 2.2); return; }
+    lastTap = now; tapT = setTimeout(() => lid(), 300);
+  };
+  st.addEventListener('wheel', e => { e.preventDefault(); zoomTo(z * Math.exp(-e.deltaY * .002)); }, { passive: false });
   const close = () => {
     if (fromEl && motionOK()) {
       const a = fromEl.getBoundingClientRect(), bR = box.getBoundingClientRect();
@@ -1573,6 +1606,9 @@ function openInspector(g, fromEl) {
   ov.addEventListener('click', e => {
     const a = e.target.closest('[data-i]')?.dataset.i;
     if (a === 'turn') { ry += 180; set(); }
+    if (a === 'zin') zoomTo(z * 1.4);
+    if (a === 'zout') zoomTo(z / 1.4);
+    if (a === 'z1') { px = 0; py = 0; zoomTo(1); }
     if (a === 'open') { if (lid()) { ry = Math.round(ry / 360) * 360 - 12; set(); } }
     if (a === 'card') { ov.remove(); closeRoom(); openDetail({ uid: g.uid }); }
     if (a === 'back') close();

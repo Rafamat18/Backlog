@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline e le copertine restano in cache.
-const SHELL = 'backlog-shell-v32';
+const SHELL = 'backlog-shell-v33';
 const IMAGES = 'backlog-img-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
