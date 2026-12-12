@@ -386,6 +386,16 @@ mark{background:none;color:var(--accent);font-weight:800}
 .sface.p-switch .pb{background:#e60012}
 .sface.p-switch .pb i{width:9px;height:8px;border:1.2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 50%,#fff 50%)}
 .sface .sfimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:3}
+/* dorsi stampati delle scatole Game Boy / Color / Advance: cartone argentato, logo della console, titolo scuro e ovale Nintendo, come quelli veri */
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba),.sface.k-big:is(.p-gb,.p-gbc,.p-gba){background:linear-gradient(90deg,#b9bcc4,#f3f4f6 42%,#d9dbe0 70%,#aeb1b9)!important}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba)::before,.sface.k-big:is(.p-gb,.p-gbc,.p-gba)::before{display:none}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba)::after,.sface.k-big:is(.p-gb,.p-gbc,.p-gba)::after{content:"Nintendo";position:absolute;inset:auto auto 5px 50%;width:auto;height:auto;transform:translateX(-50%);padding:1.5px 3px;border:.8px solid #e60012;border-radius:99px;color:#e60012;font:800 4px/1 var(--round);letter-spacing:-.01em;background:#fff;box-shadow:none;white-space:nowrap}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb{--bb:transparent!important;background:transparent!important;box-shadow:none;height:auto;top:6px;bottom:auto}
+.spine.synth.k-big.p-gba .pb.gb,.sface.k-big.p-gba .pb.gb{--bc:#3b2a86!important}
+.spine.synth.k-big.p-gbc .pb.gb,.sface.k-big.p-gbc .pb.gb{--bc:#7b2d8f!important}
+.spine.synth.k-big.p-gb .pb.gb,.sface.k-big.p-gb .pb.gb{--bc:#2c3e91!important}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb svg,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .pb.gb svg{height:auto}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .st,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .sft{color:#1c1c22!important;text-shadow:none!important;top:22px;bottom:16px}
 .ibox.big .if.tray{background:linear-gradient(#e9e2d6,#cfc4b2)}
 .ilid{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;transform:translateZ(calc(var(--d)/2));transition:transform 1s var(--spring)}
 .ibox.opened .ilid{transform:translateZ(calc(var(--d)/2)) rotateY(-158deg)}
@@ -768,7 +778,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '3.9 · 12 dicembre 2026';
+const APP_VERSION = '4.0 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
