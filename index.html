@@ -694,7 +694,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.5 · 12 dicembre 2026';
+const APP_VERSION = '2.6 · 12 dicembre 2026';
 const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1883,7 +1883,8 @@ async function loadInfo(ref) {
   if (!i) throw new Error('notfound');
   if (ref.name && !ref.wd && !ref.rawgId && !sameGame(ref.name, i, ref.steamId)) throw new Error('notfound');
   const ht = await timesFor(lookupNames(i, ref), +String(i.released).slice(0, 4) || 0);
-  if (ht) i.ttb = ht;
+  // i tempi inseriti a mano (count 0) lasciano il posto a quelli dei giocatori di IGDB, se ce ne sono abbastanza
+  if (ht && !(ht.count === 0 && i.ttb?.src === 'igdb' && (i.ttb.count || 0) >= 5)) i.ttb = ht;
   if (!i.ttb) { try { i.ttb = await estimateTimes(i); } catch {} }
   i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
