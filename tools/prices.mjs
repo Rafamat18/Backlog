@@ -1,0 +1,126 @@
+// Prezzi in euro (Italia) per l'app, salvati come file statici in prices/.
+// - Steam: API pubblica appdetails con cc=it (prezzi italiani in euro), per tutti i giochi con ID Steam su Wikidata
+// - GOG: catalogo pubblico con countryCode=IT e currencyCode=EUR
+// - GG.deals (facoltativo): prezzo minimo ufficiale e dei keyshop, se il segreto GGDEALS_KEY è impostato
+import fs from 'node:fs';
+
+const UA = 'backlog-app-prices/1.0 (+https://github.com/Rafamat18/Backlog)';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const tkey = s => fold(s).replace(/^the /, '');
+const tshard = k => (k.slice(0, 2) + '__').slice(0, 2).replace(/[^a-z0-9]/g, '_');
+const idShard = id => String(id % 100).padStart(2, '0');
+const cents = v => v == null || v === '' ? null : Math.round(parseFloat(String(v).replace(',', '.')) * 100);
+
+async function getJSON(url, opts = {}, tries = 5) {
+  for (let t = 0; t < tries; t++) {
+    try {
+      const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, Accept: 'application/json', ...(opts.headers || {}) } });
+      if (r.status === 429 || r.status >= 500) { await sleep(20000 * (t + 1)); continue; }
+      if (!r.ok) return { _status: r.status, _body: (await r.text()).slice(0, 200) };
+      return await r.json();
+    } catch (e) { await sleep(5000 * (t + 1)); }
+  }
+  return null;
+}
+function writeShards(dir, map) {
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [sk, obj] of Object.entries(map)) fs.writeFileSync(`${dir}/${sk}.json`, JSON.stringify(obj));
+}
+
+// ---------- ID Steam da Wikidata ----------
+async function steamIds() {
+  const q = `SELECT DISTINCT ?s WHERE { ?i wdt:P1733 ?s ; wikibase:sitelinks ?n . FILTER(?n >= 1) }`;
+  const d = await getJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+  const ids = [...new Set((d?.results?.bindings || []).map(b => +b.s.value).filter(n => n > 0))];
+  console.log('ID Steam da Wikidata:', ids.length);
+  return ids;
+}
+
+// ---------- Steam (Italia, euro) ----------
+async function steamPrices(ids) {
+  const out = {}; let n = 0, calls = 0;
+  const run = async batch => {
+    const url = `https://store.steampowered.com/api/appdetails?appids=${batch.join(',')}&cc=it&l=italian&filters=price_overview`;
+    const d = await getJSON(url); calls++;
+    if (!d || d._status) {
+      if (batch.length > 10) { const h = batch.length >> 1; await run(batch.slice(0, h)); await sleep(1500); await run(batch.slice(h)); }
+      return;
+    }
+    for (const [id, v] of Object.entries(d)) {
+      const p = v?.success && v.data && !Array.isArray(v.data) ? v.data.price_overview : null;
+      if (!p || p.currency !== 'EUR') continue;
+      (out[idShard(+id)] ||= {})[id] = [p.final, p.initial, p.discount_percent || 0];
+      n++;
+    }
+  };
+  for (let i = 0; i < ids.length; i += 100) {
+    await run(ids.slice(i, i + 100));
+    await sleep(1600);
+    if (i % 5000 === 0) console.log('Steam', i, '/', ids.length, '→', n);
+  }
+  console.log('Steam: prezzi', n, 'chiamate', calls);
+  return { map: out, n };
+}
+
+// ---------- GOG (Italia, euro) ----------
+async function gogPrices() {
+  const out = {}; let n = 0;
+  for (let page = 1; page <= 400; page++) {
+    const d = await getJSON(`https://catalog.gog.com/v1/catalog?limit=48&page=${page}&order=desc:trending&productType=in:game,pack&countryCode=IT&locale=it-IT&currencyCode=EUR`);
+    const list = d?.products || [];
+    if (page === 1) console.log('GOG esempio prezzo:', JSON.stringify(list[0]?.price || null));
+    if (!list.length) break;
+    for (const p of list) {
+      const pr = p.price || {};
+      const fin = cents(pr.finalMoney?.amount ?? pr.final?.replace(/[^\d.,]/g, ''));
+      const base = cents(pr.baseMoney?.amount ?? pr.base?.replace(/[^\d.,]/g, ''));
+      if (fin == null || (pr.finalMoney?.currency && pr.finalMoney.currency !== 'EUR')) continue;
+      const k = tkey(p.title); if (!k) continue;
+      const disc = Math.abs(parseInt(String(pr.discount || '').replace(/[^\d-]/g, '')) || 0);
+      (out[tshard(k)] ||= {})[k] = [fin, base ?? fin, disc, p.slug || ''];
+      n++;
+    }
+    if (page >= (d.pages || 0)) break;
+    await sleep(400);
+  }
+  console.log('GOG: prezzi', n);
+  return { map: out, n };
+}
+
+// ---------- GG.deals (facoltativo: negozi ufficiali + keyshop, Italia) ----------
+async function ggPrices(ids, key) {
+  const out = {}; let n = 0;
+  for (let i = 0; i < ids.length; i += 100) {
+    const d = await getJSON(`https://api.gg.deals/v1/prices/by-steam-app-id/?ids=${ids.slice(i, i + 100).join(',')}&key=${encodeURIComponent(key)}&region=it`);
+    if (d?._status) { console.log('GG.deals errore', d._status, d._body); if (d._status === 400 || d._status === 401 || d._status === 403) break; }
+    for (const [id, r] of Object.entries(d?.data || {})) {
+      if (!r?.prices) continue;
+      const p = r.prices;
+      if (p.currency && p.currency !== 'EUR') continue;
+      (out[idShard(+id)] ||= {})[id] = [cents(p.currentRetail), cents(p.currentKeyshops), cents(p.historicalRetail), cents(p.historicalKeyshops), r.url || ''];
+      n++;
+    }
+    await sleep(1100);
+  }
+  console.log('GG.deals: prezzi', n);
+  return { map: out, n };
+}
+
+const ids = await steamIds();
+const meta = { updated: new Date().toISOString(), region: 'IT', currency: 'EUR' };
+if (ids.length) {
+  const s = await steamPrices(ids);
+  if (s.n > 1000) { writeShards('prices/steam', s.map); meta.steam = s.n; meta.steamAt = meta.updated; }
+}
+const g = await gogPrices();
+if (g.n > 500) { writeShards('prices/gog', g.map); meta.gog = g.n; meta.gogAt = meta.updated; }
+if (process.env.GGDEALS_KEY && ids.length) {
+  const gg = await ggPrices(ids, process.env.GGDEALS_KEY);
+  if (gg.n > 100) { writeShards('prices/gg', gg.map); meta.gg = gg.n; meta.ggAt = meta.updated; }
+}
+fs.mkdirSync('prices', { recursive: true });
+const old = fs.existsSync('prices/meta.json') ? JSON.parse(fs.readFileSync('prices/meta.json', 'utf8')) : {};
+fs.writeFileSync('prices/meta.json', JSON.stringify({ ...old, ...meta }));
+console.log(meta);
