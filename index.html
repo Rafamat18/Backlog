@@ -95,6 +95,22 @@ img{display:block}
 .fchip.on{background:var(--ink);color:var(--bg)}
 .fchip select{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
 .fchip.clear{color:var(--accent);padding:0 14px}
+.pbest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tint-soft);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);color:var(--ink)}
+.pbest small{display:block;font:700 12px var(--round);color:var(--sub)}
+.pbest b{display:block;font:800 30px/1.1 var(--round);color:var(--tint-ink)}
+.pbest em{font-style:normal;font-size:14px;color:var(--sub)}
+.pgo{flex:none;height:40px;padding:0 16px;border-radius:20px;display:grid;place-items:center;background:var(--tint-btn);color:#fff;font:700 15px var(--round)}
+.plist{margin-top:10px;display:flex;flex-direction:column}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:.5px solid var(--line);color:var(--ink)}
+.prow img,.prow .pic{width:22px;height:22px;border-radius:5px;flex:none;object-fit:contain}
+.prow .pic{background:var(--card2)}.prow .pic.key{background:#ffb02e}
+.prow span{flex:1;font-size:15px}
+.prow b{font:800 16px var(--round)}
+.psave{color:var(--green);font-weight:700}
+.kbadge{display:inline-block;font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;background:#ffb02e;color:#3a2400;vertical-align:1px}
+.psec{font:800 13px var(--round);color:var(--sub);margin:16px 0 8px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchips a{height:34px;padding:0 13px;border-radius:17px;display:inline-flex;align-items:center;background:var(--card2);color:var(--tint-ink);font:700 13px var(--round)}
 .hrow{margin:12px 0}
 .hl{display:flex;align-items:center;gap:6px}
 .hl span{flex:1;color:var(--sub);font-size:15px}
@@ -218,10 +234,31 @@ mark{background:none;color:var(--accent);font-weight:800}
 /* fascia superiore delle custodie moderne quando manca la scansione reale */
 .cband{position:absolute;left:0;right:0;top:0;height:8.5%;z-index:2;display:flex;align-items:center;padding:0 7%;font:900 clamp(6px,7cqw,13px)/1 var(--round);letter-spacing:.02em}
 .cover,.face.f,.lf{container-type:inline-size}
-.cband.b-ps5{background:#fff;color:#111}
+.cband.b-ps5{background:#fff;color:#000;height:9.5%;box-shadow:0 .5px 0 rgba(0,0,0,.25)}
+.cband.b-ps5 b{font:italic 900 clamp(7px,9cqw,16px)/1 var(--round);letter-spacing:-.04em;transform:skewX(-6deg)}
+.cband.b-ps5 i{flex:1}
 .cband.b-ps4{background:#0b57c9;color:#fff}
 .cband.b-xsx,.cband.b-xone{background:#0e7a0d;color:#fff;justify-content:center}
-.cband.b-switch{background:#e60012;color:#fff}
+.cband.b-switch{background:#e60012;color:#fff;height:9%;gap:5%;padding:0 6%;font-size:clamp(5px,5.6cqw,10px);letter-spacing:.06em}
+.cband.b-switch .swi{display:flex;gap:1.5px;height:58%;aspect-ratio:1.15}
+.cband.b-switch .swi i{flex:1;border:1.4px solid #fff;border-radius:40% 12% 12% 40%}
+.cband.b-switch .swi i+i{background:#fff;border-radius:12% 40% 40% 12%}
+/* dorsi PS5 e Switch nello stile ufficiale */
+.spine.p-ps5{background:linear-gradient(90deg,#123d86,#2c63c4 45%,#0f3478);box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(0,0,0,.4)}
+.spine.p-ps5::before{inset:4px 2px 4px 2px}
+.spine.p-ps5 .pb{position:absolute;left:2px;right:2px;top:4px;height:18px;z-index:2;background:#fff;color:#000;display:grid;place-items:center;font:italic 900 7px/1 var(--round);letter-spacing:-.03em}
+.spine.p-ps5 .st{top:26px}
+.spine.p-switch{background:linear-gradient(90deg,#c9000f,#ff1a2a 45%,#b8000d)}
+.spine.p-switch::before{inset:3px 1.5px;background:#f6f6f7}
+.spine.p-switch .pb{position:absolute;left:1.5px;right:1.5px;top:3px;height:20px;z-index:2;background:#e60012;display:grid;place-items:center}
+.spine.p-switch .pb i{width:9px;height:8px;border:1.2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 50%,#fff 50%)}
+.spine.p-switch .st{top:28px;color:#1b1b1f;text-shadow:none}
+.spine.p-switch .sl{color:#e60012}
+.face.s.l.p-ps5,.face.s.l.p-switch{position:relative}
+.face.s.l.p-ps5 .pb{position:absolute;left:0;right:0;top:0;height:14%;background:#fff;color:#000;display:grid;place-items:center;font:italic 900 8px/1 var(--round)}
+.face.s.l.p-switch{background:#f6f6f7!important;color:#1b1b1f!important}
+.face.s.l.p-switch .pb{position:absolute;left:0;right:0;top:0;height:13%;background:#e60012;display:grid;place-items:center}
+.face.s.l.p-switch .pb i{width:9px;height:8px;border:1.2px solid #fff;border-radius:3px;background:linear-gradient(90deg,transparent 50%,#fff 50%)}
 
 /* ---- Stanza della collezione (schermo intero) ---- */
 .room{position:fixed;inset:0;z-index:28;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,light-dark(#f6efe6,#2b2118),light-dark(#e3d6c4,#0e0a07));color:var(--ink);transform:translateY(100%);transition:transform .5s var(--ease);overscroll-behavior:contain}
@@ -601,7 +638,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.1 · 12 dicembre 2026';
+const APP_VERSION = '2.2 · 12 dicembre 2026';
 const INFO_V = 3;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -918,6 +955,8 @@ function bandHTML(g) {
   if (!BAND[k] || g.customCover || g.real?.box3d) return '';
   const y = yearOf(g, g.info), recent = y >= new Date().getFullYear() - 1;
   if (g.real?.front && !recent) return '';
+  if (k === 'ps5') return `<div class="cband b-ps5"><b>PS5</b><i></i></div>`;
+  if (k === 'switch') return `<div class="cband b-switch"><span class="swi"><i></i><i></i></span><b>NINTENDO SWITCH</b></div>`;
   return `<div class="cband b-${k}">${BAND[k]}</div>`;
 }
 
@@ -936,12 +975,15 @@ function roomGames() {
   };
   return done.sort(by[room.sort] || by.date);
 }
+function spineBand(k) {
+  return k === 'ps5' ? '<span class="pb">PS5</span>' : k === 'switch' ? '<span class="pb"><i></i></span>' : '';
+}
 function spineEl(it, extra = '') {
   const g = it.g;
   const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
   if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
   if (g.real?.spine) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-  return `<button class="spine k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  return `<button class="spine k-${it.cs.kind} p-${g.platform} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
 }
 function openRoom() {
   room = Object.assign({ sort: 'date', group: false, lights: true }, S.settings.room || {});
@@ -1124,6 +1166,103 @@ function openInspector(g, fromEl) {
   });
 }
 
+// ---------- Prezzi: confronto tra negozi ufficiali e rivenditori di chiavi ----------
+const priceCache = {};
+let usdEur = null;
+async function eurRate() {
+  if (usdEur) return usdEur;
+  try { const d = await (await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR')).json(); usdEur = d.rates?.EUR || 0.92; } catch { usdEur = 0.92; }
+  return usdEur;
+}
+const eur = x => '€ ' + (Math.round(x * 100) / 100).toFixed(2).replace('.', ',');
+let csStores = null;
+async function cheapSharkStores() {
+  if (csStores) return csStores;
+  const list = await (await fetch('https://www.cheapshark.com/api/1.0/stores')).json();
+  csStores = Object.fromEntries(list.map(s => [s.storeID, s]));
+  return csStores;
+}
+// Negozi PC ufficiali (CheapShark: Steam, GOG, Humble, Fanatical, GreenManGaming…)
+async function cheapSharkDeals(name, steamId) {
+  let gid = null;
+  const hits = await (await fetch('https://www.cheapshark.com/api/1.0/games?' + (steamId ? 'steamAppID=' + steamId : 'title=' + encodeURIComponent(name)) + '&limit=8')).json();
+  const pick = (steamId && hits.find(h => +h.steamAppID === +steamId)) || hits.find(h => norm(h.external) === norm(name)) || (steamId ? hits[0] : null);
+  if (!pick) return null;
+  gid = pick.gameID;
+  const [g, stores, rate] = await Promise.all([(await fetch('https://www.cheapshark.com/api/1.0/games?id=' + gid)).json(), cheapSharkStores(), eurRate()]);
+  const deals = (g.deals || []).map(d => ({
+    store: stores[d.storeID]?.storeName || 'Negozio', icon: stores[d.storeID]?.images?.icon ? 'https://www.cheapshark.com' + stores[d.storeID].images.icon : '',
+    price: +d.price * rate, retail: +d.retailPrice * rate, savings: Math.round(+d.savings), url: 'https://www.cheapshark.com/redirect?dealID=' + d.dealID
+  })).sort((a, b) => a.price - b.price);
+  return { deals, low: g.cheapestPriceEver ? { price: +g.cheapestPriceEver.price * rate, date: new Date(g.cheapestPriceEver.date * 1000) } : null };
+}
+// GG.deals (facoltativo, con chiave gratuita): prezzo minimo nei negozi ufficiali e nei keyshop, in euro
+async function ggDeals(steamId) {
+  const key = (S.settings.ggKey || '').trim();
+  if (!key || !steamId) return null;
+  const d = await (await fetch(`https://api.gg.deals/v1/prices/by-steam-app-id/?ids=${steamId}&key=${encodeURIComponent(key)}&region=it`)).json();
+  const r = d?.data?.[steamId];
+  if (!r) return null;
+  const p = r.prices || {};
+  return { url: r.url, retail: +p.currentRetail || 0, keyshop: +p.currentKeyshops || 0, histRetail: +p.historicalRetail || 0, histKeyshop: +p.historicalKeyshops || 0, currency: p.currency || 'EUR' };
+}
+const KEYSHOPS = [
+  ['Instant Gaming', q => `https://www.instant-gaming.com/it/ricerca/?q=${q}`],
+  ['Eneba', q => `https://www.eneba.com/it/store/all?text=${q}`],
+  ['Kinguin', q => `https://www.kinguin.net/listing?phrase=${q}`],
+  ['G2A', q => `https://www.g2a.com/it/search?query=${q}`],
+  ['Gamivo', q => `https://www.gamivo.com/search/${q}`],
+  ['AllKeyShop (confronto)', q => `https://www.allkeyshop.com/blog/catalogue/search-${q}/`]
+];
+function consoleStores(pk, q) {
+  const s = [];
+  if (['ps5', 'ps4', 'ps3', 'vita', 'psp'].includes(pk)) s.push(['PlayStation Store', `https://store.playstation.com/it-it/search/${q}`]);
+  if (['switch', 'switch2', 'wiiu', 'n3ds'].includes(pk)) s.push(['Nintendo eShop', `https://www.nintendo.com/it-it/Cerca/Cerca-299117.html?q=${q}`]);
+  if (['xsx', 'xone', 'x360'].includes(pk)) s.push(['Microsoft Store', `https://www.xbox.com/it-IT/search/results/games?q=${q}`]);
+  s.push(['Amazon.it', `https://www.amazon.it/s?k=${q}`], ['idealo (copia fisica)', `https://www.idealo.it/prezzi/MainSearchProductCategory.html?q=${q}`], ['eBay (usato)', `https://www.ebay.it/sch/i.html?_nkw=${q}`]);
+  return s;
+}
+function pricesBoxHTML() {
+  return `<div class="box" id="priceBox"><h3>Miglior prezzo</h3><div class="spin" style="margin:20px auto"></div></div>`;
+}
+async function loadPrices(me) {
+  const g = me.uid && findGame(me.uid), p = g || me.preview || {}, i = me.info || {};
+  const pk = p.platform || 'pc', name = i.enName || p.name, steamId = p.steamId || i.steamId || 0;
+  const isPC = ['pc', 'mac', 'linux'].includes(pk);
+  const ck = pk + ':' + (steamId || norm(name));
+  let data = priceCache[ck];
+  if (!data) {
+    const [cs, gg] = await Promise.allSettled([isPC ? cheapSharkDeals(name, steamId) : null, isPC ? ggDeals(steamId) : null]);
+    data = priceCache[ck] = { cs: cs.status === 'fulfilled' ? cs.value : null, gg: gg.status === 'fulfilled' ? gg.value : null, csErr: cs.status === 'rejected', ggErr: gg.status === 'rejected' };
+  }
+  if (cur !== me) return;
+  const box = $('#priceBox'); if (!box) return;
+  const q = encodeURIComponent(isPC ? name : `${name} ${platName(pk)}`);
+  const offers = [];
+  for (const d of data.cs?.deals || []) offers.push({ ...d, kind: 'official' });
+  if (data.gg?.keyshop) offers.push({ store: 'Keyshop più economico', price: data.gg.keyshop, url: data.gg.url, kind: 'key' });
+  if (data.gg?.retail && !offers.some(o => o.kind === 'official')) offers.push({ store: 'Negozio ufficiale più economico', price: data.gg.retail, url: data.gg.url, kind: 'official' });
+  offers.sort((a, b) => a.price - b.price);
+  const best = offers[0];
+  let h = '<h3>Miglior prezzo</h3>';
+  if (best) {
+    h += `<a class="pbest" href="${esc(best.url)}" target="_blank" rel="noopener"><span><small>${best.kind === 'key' ? 'Chiave da rivenditore' : 'Negozio ufficiale'}</small><b>${eur(best.price)}</b><em>${esc(best.store)}${best.savings ? ` · −${best.savings}%` : ''}</em></span><span class="pgo">Vai ›</span></a>`;
+    const lowEver = Math.min(...[data.cs?.low?.price, data.gg?.histRetail, data.gg?.histKeyshop].filter(x => x > 0));
+    if (isFinite(lowEver)) h += `<p class="small">Minimo storico: ${eur(lowEver)}${data.cs?.low?.date && Math.abs(data.cs.low.price - lowEver) < .01 ? ' (' + data.cs.low.date.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) + ')' : ''}.</p>`;
+    const rest = offers.slice(1, 8);
+    if (rest.length) h += `<div class="plist">${rest.map(o => `<a class="prow" href="${esc(o.url)}" target="_blank" rel="noopener">${o.icon ? `<img alt="" src="${esc(o.icon)}">` : `<i class="pic ${o.kind}"></i>`}<span>${esc(o.store)}${o.kind === 'key' ? ' <small class="kbadge">key</small>' : ''}</span>${o.savings ? `<small class="psave">−${o.savings}%</small>` : ''}<b>${eur(o.price)}</b></a>`).join('')}</div>`;
+  } else if (isPC) {
+    h += `<p class="small" style="margin-top:0">${data.csErr ? 'Il servizio dei prezzi non risponde in questo momento.' : 'Nessuna offerta trovata nei negozi ufficiali tracciati.'} Puoi confrontare i prezzi con i link qui sotto.</p>`;
+  } else {
+    h += `<p class="small" style="margin-top:0">Per le console non esiste un listino pubblico consultabile dall'app: apri i negozi qui sotto per vedere il prezzo di oggi.</p>`;
+  }
+  h += `<p class="psec">Rivenditori di chiavi</p><div class="pchips">${KEYSHOPS.map(([n, f]) => `<a href="${esc(f(q))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}${data.gg?.url ? `<a href="${esc(data.gg.url)}" target="_blank" rel="noopener">GG.deals</a>` : ''}</div>`;
+  h += `<p class="psec">${isPC ? 'Negozi ufficiali' : 'Negozi e copie fisiche'}</p><div class="pchips">${(isPC ? [['Steam', steamId ? `https://store.steampowered.com/app/${steamId}` : `https://store.steampowered.com/search/?term=${q}`], ['GOG', `https://www.gog.com/it/games?query=${q}`], ['Epic Games Store', `https://store.epicgames.com/it/browse?q=${q}`], ['Amazon.it', `https://www.amazon.it/s?k=${q}`]] : consoleStores(pk, q)).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div>`;
+  h += `<p class="small">I rivenditori di chiavi non sono negozi ufficiali: controlla regione di attivazione, piattaforma e affidabilità del venditore prima di comprare.${isPC ? ` Prezzi dei negozi ufficiali da <a href="https://www.cheapshark.com" target="_blank" rel="noopener">CheapShark</a>, convertiti da dollari a euro${data.gg ? '; keyshop da <a href="https://gg.deals" target="_blank" rel="noopener">GG.deals</a>' : S.settings.ggKey ? '' : '. Con una chiave gratuita di GG.deals (Impostazioni) vedi anche il prezzo minimo dei keyshop in euro'}.` : ''}</p>`;
+  box.innerHTML = h;
+  hydrate(box);
+}
+
 // ---------- Scaffale dei completati ----------
 const SHELF_K = 0.72;
 let shelfSeen = new Set();
@@ -1149,7 +1288,7 @@ function shelfHTML(list, width) {
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
     if (g.real?.spine) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-    return `<button class="spine k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    return `<button class="spine k-${it.cs.kind} p-${g.platform} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st">${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} in collezione · ${consoles} console</span><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
@@ -2067,6 +2206,7 @@ function closeDetail() {
 }
 function medalsFor(g, i) { return MEDALS.map(([id, sym, name, test]) => ({ id, sym, name, ok: !!test(g, i) })); }
 function checkMedals(g) {
+  return [];
   const list = medalsFor(g, cur?.info || g.info);
   if (!g.medals) { g.medals = list.filter(m => m.ok).map(m => m.id); return []; }
   const fresh = list.filter(m => m.ok && !g.medals.includes(m.id));
@@ -2113,13 +2253,13 @@ function caseFor(k, y) {
     case 'ps2': case 'xbox': case 'gc': case 'md': case 'sms': return C(130, 184, 14, '#121212', 'case');
     case 'ps3': return C(132, 166, 13, '#161616', 'case');
     case 'ps4': return C(132, 166, 13, '#1d5fc4', 'case');
-    case 'ps5': return C(132, 166, 13, '#f1f1f3', 'case');
+    case 'ps5': return C(132, 166, 13, '#1b4c9e', 'case');
     case 'x360': case 'xone': case 'xsx': return C(132, 184, 14, '#118a11', 'case');
     case 'wii': return C(130, 184, 14, '#f3f3f5', 'case');
     case 'wiiu': return C(130, 184, 14, '#1192d4', 'case');
     case 'psp': return C(104, 178, 14, '#d7d8dc', 'case');
     case 'vita': return C(108, 132, 11, '#d7d8dc', 'case');
-    case 'switch': return C(106, 172, 11, '#d0121b', 'case');
+    case 'switch': return C(106, 172, 11, '#e60012', 'case');
     case 'ds': return C(124, 136, 14, '#1d1d20', 'case');
     case 'n3ds': return C(124, 136, 14, '#f3f3f5', 'case');
     case 'nes': return C(128, 180, 30, '', 'big');
@@ -2223,7 +2363,7 @@ function showcaseHTML(p, i) {
         <div class="float"><div class="box3d ${boxCls}" id="box3d" style="--w:${cs.w}px;--h:${cs.h}px;--d:${cs.d}px;--c:${cs.c || 'var(--tint)'};--ry:${cur.flipped}deg">
           <div class="face f">${imgChainHTML(front)}${bandHTML(p)}${front.length && (p.customCover || p.steamId || cs.w > cs.h) ? '' : `<span class="ftitle">${esc(p.name)}</span>`}</div>
           ${p.real?.back ? `<div class="face b">${imgChainHTML([p.real.back])}</div>` : `<div class="face b"><div class="bimg">${imgChainHTML(shot)}</div><div class="btx"><b>${esc(p.name)}</b>${esc(blurb)}${blurb.length >= 260 ? '…' : ''}</div><div class="bbar"></div></div>`}
-          <div class="face s l">${p.real?.spine ? `<img alt="" class="spimg" src="${esc(p.real.spine)}">` : `<span>${esc(p.name)}</span>`}</div><div class="face s r"></div>
+          <div class="face s l p-${p.platform}">${p.real?.spine ? `<img alt="" class="spimg" src="${esc(p.real.spine)}">` : `${spineBand(p.platform)}<span>${esc(p.name)}</span>`}</div><div class="face s r"></div>
           <div class="face t u"></div><div class="face t d"></div>
         </div></div>
         <div class="shadow3d"></div>
@@ -2330,7 +2470,6 @@ function renderDetail(fx = {}) {
       ${g.finishedAt ? `<div class="line"><span>Finito il</span><input type="date" data-field="finishedAt" value="${esc(g.finishedAt)}"></div>` : ''}
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
-    h += statsHTML(g, i);
     h += hltbHTML(g, p, i);
   } else {
     if (plats.length > 1) h += `<div class="line" style="margin-top:18px;background:var(--card);border-radius:12px;padding:0 14px"><span>Piattaforma</span>${platSelect('data-pplat', plats, cur.pplat || plats[0])}</div>`;
@@ -2339,6 +2478,7 @@ function renderDetail(fx = {}) {
 
   const isCustom = g && g.source === 'custom' && !g.rawgId && !g.wd;
   if (!g) h += hltbHTML(null, p, i);
+  h += pricesBoxHTML();
   h += showcaseHTML(p, i);
   if (i) {
     h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
@@ -2368,6 +2508,7 @@ function renderDetail(fx = {}) {
   chainImg($('#heroImg', el), heroSrcs(p, i));
   hydrate(el);
   bindStage();
+  loadPrices(cur);
 
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
@@ -2473,7 +2614,10 @@ function openSettings() {
     <input class="inp" id="key" value="${esc(S.settings.rawgKey)}" placeholder="Incolla qui la chiave" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="btn main" id="testKey" style="background:var(--accent)">Salva e verifica</button>
     <p class="small" id="keyMsg"></p>
-    <div class="box"><h3>Come avere la chiave (gratis)</h3><ol>
+    <label class="l" for="ggkey">Chiave API di GG.deals (facoltativa, per i prezzi dei keyshop)</label>
+    <input class="inp" id="ggkey" value="${esc(S.settings.ggKey || '')}" placeholder="Incolla qui la chiave di GG.deals" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="small" style="margin:6px 4px 0">Gratuita per uso personale: crea un account su gg.deals e generala in Impostazioni → API.</p>
+    <div class="box"><h3>Come avere la chiave RAWG (gratis)</h3><ol>
       <li>Vai su <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a> e tocca <b>Get API Key</b>.</li>
       <li>Crea un account (anche con Google) e conferma l'email.</li>
       <li>Compila il modulo: nome app “Backlog”, sito a piacere (anche il link di questa pagina).</li>
@@ -2497,6 +2641,7 @@ function openSettings() {
       try { await rawg('games', { page_size: '1' }); m.textContent = '✓ Funziona! Ora le schede hanno anche screenshot e voti.'; m.style.color = 'var(--green)'; render(); }
       catch (e) { m.textContent = errText(e); m.style.color = 'var(--red)'; }
     };
+    $('#ggkey', sh).onchange = e => { S.settings.ggKey = e.target.value.trim(); save(); for (const k in priceCache) delete priceCache[k]; toast(S.settings.ggKey ? 'Chiave GG.deals salvata' : 'Chiave GG.deals rimossa'); };
     $('#exp', sh).onclick = exportData;
     $('#imp', sh).onchange = e => importData(e.target.files[0]);
   });
@@ -2686,6 +2831,7 @@ D.onclick = e => {
   }
 };
 function renderStatsOnly(fresh) {
+  return;
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
   const boxes = [...D.querySelectorAll('.box')].filter(b => b.querySelector('.medals'));
   if (!boxes.length) return;
