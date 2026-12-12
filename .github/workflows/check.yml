@@ -1,0 +1,15 @@
+name: Controllo servizi prezzi
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://www.cheapshark.com/api/1.0/games?title=witcher%203&limit=3" "https://www.cheapshark.com/api/1.0/stores" "https://api.gg.deals/v1/prices/by-steam-app-id/?ids=292030&region=it" "https://api.frankfurter.app/latest?from=USD&to=EUR" "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"; do
+            echo "== $u"
+            curl -s -D - -o /tmp/b -H "Origin: https://rafamat18.github.io" "$u" | grep -i -E "^HTTP|access-control-allow-origin|content-type"
+            head -c 300 /tmp/b; echo
+          done
