@@ -1,46 +1,261 @@
 {
-  "_nota": "Tempi aggiunti a mano per giochi assenti dalla raccolta PlayMyData. Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori, fonte]. 0 = dato non disponibile. Se la fonte manca, i valori sono di HowLongToBeat riportati da altri siti.",
-  "Pokémon Emerald": [
-    2004,
-    30.5,
-    65.5,
-    205,
-    0
-  ],
-  "Hades II": [
-    2025,
-    31,
-    52.5,
-    104,
-    0
-  ],
-  "Death Stranding 2: On the Beach": [
-    2025,
-    35.5,
-    64,
-    0,
-    0
-  ],
-  "Clair Obscur: Expedition 33": [
-    2025,
-    25,
-    37,
-    57,
-    0
-  ],
-  "Donkey Kong Bananza": [
-    2025,
-    20,
-    0,
-    0,
-    0
-  ],
-  "Grand Theft Auto VI": [
-    2026,
-    60,
-    110,
-    200,
-    0,
-    "recensioni (VGC, Kotaku) in attesa dei dati di HowLongToBeat"
-  ]
+ "_nota": "Tempi aggiunti a mano per giochi assenti dalla raccolta PlayMyData (che si ferma a inizio 2024). Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori, fonte]. 0 = dato non disponibile. Se la fonte manca, i valori sono medie dei giocatori di HowLongToBeat riportate da altri siti.",
+ "Pokémon Emerald": [
+  2004,
+  30.5,
+  65.5,
+  205,
+  0
+ ],
+ "Hades II": [
+  2025,
+  31,
+  52.5,
+  104,
+  0
+ ],
+ "Death Stranding 2: On the Beach": [
+  2025,
+  35.5,
+  64,
+  0,
+  0
+ ],
+ "Clair Obscur: Expedition 33": [
+  2025,
+  25,
+  37,
+  57,
+  0
+ ],
+ "Donkey Kong Bananza": [
+  2025,
+  20,
+  0,
+  0,
+  0
+ ],
+ "Grand Theft Auto VI": [
+  2026,
+  60,
+  110,
+  200,
+  0,
+  "recensioni (VGC, Kotaku) in attesa dei dati di HowLongToBeat"
+ ],
+ "Silent Hill f": [
+  2025,
+  11,
+  17,
+  35.5,
+  0
+ ],
+ "Silent Hill 2": [
+  2024,
+  16,
+  19,
+  31,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Silent Hill: Townfall": [
+  2026,
+  13,
+  18,
+  28,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Final Fantasy VII Rebirth": [
+  2024,
+  40,
+  70,
+  105,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Black Myth: Wukong": [
+  2024,
+  28,
+  40,
+  55,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Kingdom Come: Deliverance II": [
+  2025,
+  55,
+  90,
+  135,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Elden Ring Nightreign": [
+  2025,
+  20,
+  35,
+  55,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Hollow Knight: Silksong": [
+  2025,
+  30,
+  43,
+  60,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Ghost of Yōtei": [
+  2025,
+  25,
+  40,
+  62,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Ghost of Yotei": [
+  2025,
+  25,
+  40,
+  62,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Metaphor: ReFantazio": [
+  2024,
+  66,
+  88,
+  120,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Astro Bot": [
+  2024,
+  11,
+  15,
+  20,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "The Legend of Zelda: Echoes of Wisdom": [
+  2024,
+  18,
+  25,
+  32,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Indiana Jones and the Great Circle": [
+  2024,
+  16,
+  26,
+  40,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Stellar Blade": [
+  2024,
+  25,
+  35,
+  48,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Dragon's Dogma 2": [
+  2024,
+  31,
+  55,
+  90,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Like a Dragon: Infinite Wealth": [
+  2024,
+  46,
+  72,
+  125,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Star Wars Outlaws": [
+  2024,
+  22,
+  40,
+  60,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Prince of Persia: The Lost Crown": [
+  2024,
+  20,
+  27,
+  37,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Monster Hunter Wilds": [
+  2025,
+  20,
+  45,
+  100,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Split Fiction": [
+  2025,
+  13,
+  15,
+  18,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Assassin's Creed Shadows": [
+  2025,
+  33,
+  60,
+  95,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Doom: The Dark Ages": [
+  2025,
+  13,
+  17,
+  26,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Metroid Prime 4: Beyond": [
+  2025,
+  15,
+  19,
+  25,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Pokémon Legends: Z-A": [
+  2025,
+  28,
+  38,
+  60,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "The Outer Worlds 2": [
+  2025,
+  28,
+  45,
+  70,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ],
+ "Avowed": [
+  2025,
+  25,
+  40,
+  60,
+  0,
+  "media di HowLongToBeat e delle recensioni"
+ ]
 }

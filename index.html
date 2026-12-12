@@ -694,8 +694,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '2.4 · 12 dicembre 2026';
-const INFO_V = 4;
+const APP_VERSION = '2.5 · 12 dicembre 2026';
+const INFO_V = 5;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -985,8 +985,11 @@ const halfH = x => Math.round(x * 2) / 2;
 async function estimateTimes(i) {
   if (i.wd) {
     try {
-      const rows = await sparql(`SELECT DISTINCT ?en WHERE { wd:${i.wd} wdt:P179 ?s . ?g wdt:P179 ?s ; wdt:P31 wd:Q7889 . FILTER(?g != wd:${i.wd}) ?g rdfs:label ?en FILTER(LANG(?en) IN ("en", "mul")) } LIMIT 40`);
-      const all = (await Promise.all(rows.map(b => timesFor([bv(b, 'en')], 0)))).filter(t => t && !t.est && t.main);
+      // solo capitoli della serie usciti in anni vicini: i giochi di oggi durano più di quelli di vent'anni fa
+      const y0 = +String(i.released || '').slice(0, 4) || new Date().getFullYear();
+      const rows = await sparql(`SELECT ?en (MIN(?d) AS ?dd) WHERE { wd:${i.wd} wdt:P179 ?s . ?g wdt:P179 ?s ; wdt:P31 wd:Q7889 . FILTER(?g != wd:${i.wd}) ?g rdfs:label ?en FILTER(LANG(?en) IN ("en", "mul")) OPTIONAL { ?g wdt:P577 ?d } } GROUP BY ?en LIMIT 60`);
+      const near = rows.filter(b => { const y = +String(bv(b, 'dd') || '').slice(0, 4); return y && Math.abs(y - y0) <= 10; });
+      const all = (await Promise.all(near.map(b => timesFor([bv(b, 'en')], 0)))).filter(t => t && !t.est && t.main);
       let ts = all.filter(t => t.count >= 100).sort((a, b) => b.count - a.count).slice(0, 6);
       if (ts.length < 2) ts = all.filter(t => t.count >= 20).sort((a, b) => b.count - a.count).slice(0, 6);
       if (ts.length >= 2) return { main: halfH(median(ts.map(t => t.main))), extra: halfH(median(ts.map(t => t.extra))), comp: halfH(median(ts.map(t => t.comp))), count: 0, est: 'series', basis: ts.length, label: i.series || 'la serie' };
@@ -3078,7 +3081,7 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
-  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || !g.realChecked || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || !g.realChecked || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; });
   for (const g of todo) {
     try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId }); if (applyInfo(g, i) !== false) await finishGame(g, g.info); save(); } catch {}
