@@ -36,18 +36,18 @@ console.log('Tipi di popolarità:', types.map(t => `${t.id}:${t.name}(${t.popula
 const pick = re => types.find(t => re.test(t.name));
 const charts = [
   ['playing', 'Più giocati adesso', pick(/24hr peak|peak players/i) || pick(/^playing$/i), true],
-  ['hot', 'Di cui si parla di più', pick(/^visits$/i), true],
+  ['hot', 'Di cui si parla di più', pick(/^visits$/i), true, 15],
   ['wanted', 'I più attesi', pick(/most wishlisted upcoming|want to play/i), false]
 ];
 const trending = [];
-for (const [key, title, type, released] of charts) {
+for (const [key, title, type, released, minRev = 0] of charts) {
   if (!type) continue;
-  const prim = await q('popularity_primitives', `fields game_id,value; where popularity_type = ${type.id}; sort value desc; limit 150;`);
+  const prim = await q('popularity_primitives', `fields game_id,value; where popularity_type = ${type.id}; sort value desc; limit 300;`);
   const ids = prim.map(p => p.game_id);
   if (!ids.length) continue;
-  const gs = await q('games', `fields ${GF}; where id = (${ids.join(',')}); limit 150;`);
+  const gs = await q('games', `fields ${GF}; where id = (${ids.join(',')}); limit 300;`);
   const byId = new Map(gs.map(g => [g.id, g]));
-  const list = ids.map(i => byId.get(i)).filter(g => g && isMain(g) && g.cover && (released ? g.first_release_date && g.first_release_date < now : !g.first_release_date || g.first_release_date > now - 30 * 86400)).slice(0, 30).map(row);
+  const list = ids.map(i => byId.get(i)).filter(g => g && isMain(g) && g.cover && (g.total_rating_count || 0) >= minRev && (released ? g.first_release_date && g.first_release_date < now : !g.first_release_date || g.first_release_date > now - 30 * 86400)).slice(0, 30).map(row);
   trending.push({ key, title, games: list });
   console.log(title, list.length);
 }

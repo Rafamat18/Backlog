@@ -96,6 +96,25 @@ img{display:block}
 .grid.gs-list .card .name{min-height:0;align-self:end;-webkit-line-clamp:1}
 .grid.gs-list .card .sub{align-self:start;margin-top:0}
 .grid.gs-list .cover .star,.grid.gs-list .cover .plat{display:none}
+/* esplora */
+.exrow{display:flex;gap:12px;overflow-x:auto;padding:2px 16px 8px;margin:0 -16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.exrow::-webkit-scrollbar{display:none}
+.exitem{position:relative;flex:none;width:112px;scroll-snap-align:start;text-align:left;color:var(--ink);background:none;padding:0}
+.exitem img{width:112px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.18);display:block;background:var(--card2)}
+.exitem span{display:block;margin-top:6px;font:700 12px/1.25 var(--round);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.exrank{position:absolute;left:6px;top:6px;z-index:1;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ink);color:var(--bg);font:900 13px/26px var(--round);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.exchips{padding:0 0 4px}
+.exsagas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.exsaga{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.exsaga b{font:800 14px/1.2 var(--round)}.exsaga small{color:var(--sub);font-size:12px}
+.exstack{position:relative;display:block;width:100%;height:92px;margin-bottom:6px}
+.exstack img{position:absolute;top:0;width:58%;height:100%;object-fit:cover;border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.exstack img:nth-child(1){left:0;z-index:3}.exstack img:nth-child(2){left:21%;z-index:2;transform:scale(.93);filter:brightness(.85)}.exstack img:nth-child(3){left:42%;z-index:1;transform:scale(.86);filter:brightness(.7)}
+.exsagabar{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 16px;padding:10px 14px;border-radius:16px;background:var(--tint-soft,var(--card));color:var(--ink);text-align:left}
+.exsagabar .exstack{width:86px;height:64px;margin:0;flex:none}
+.exsagabar span:nth-child(2){flex:1;display:flex;flex-direction:column}.exsagabar b{font:800 15px var(--round)}.exsagabar small{color:var(--sub)}
+.exsagabar i{font-style:normal;font-size:24px;color:var(--sub)}
+.exhead{display:flex;align-items:flex-start;gap:12px;margin:4px 0 16px}.exhead .pill{white-space:nowrap;flex:none}.exhead h2{margin:0;font:800 22px var(--round)}.exhead p{margin:2px 0 0;color:var(--sub);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 16px}
 .card{text-align:left;display:flex;flex-direction:column;gap:6px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .25s var(--spring)}
 .card:active{transform:scale(.96)}
@@ -911,7 +930,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.1 · 13 dicembre 2026';
+const APP_VERSION = '5.2 · 13 dicembre 2026';
 const INFO_V = 7;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3059,22 +3078,79 @@ function bestCard(r, n) {
 }let recRes = [];
 function ownedOf(r) { return S.games.find(g => (r.wd && g.wd === r.wd) || (r.rawgId && g.rawgId === r.rawgId)); }
 function resCover(r) { return r.steamId ? `${STEAM_HOSTS[0]}/${r.steamId}/library_600x900.jpg` : r.cover || (r.art ? rawgThumb(r.art) : ''); }
+// ---------- Esplora: tendenze, generi e saghe (dati IGDB scaricati ogni notte in explore/) ----------
+const exploreCache = {};
+const exploreGet = path => exploreCache[path] ||= fetch(path).then(r => r.ok ? r.json() : null).catch(() => null);
+let browse = null; // { title, sub, games }
+const igCover = c => c ? `https://images.igdb.com/igdb/image/upload/t_cover_big/${c}.jpg` : '';
+function exRow(x, n, src) {
+  const tags = (x.p || []).slice(0, 3).map(k => platTag(k)).join('') + ((x.p || []).length > 3 ? `<span class="ptag">+${x.p.length - 3}</span>` : '');
+  const owned = S.games.find(g => (g.igdb && g.igdb === x.s) || sameTitle(g.origName || g.name, x.n));
+  return `<div class="sc"><div class="scw"><button class="scv" data-ex="${src}:${n}" aria-label="${esc(x.n)}">${imgChainHTML([igCover(x.c)])}<span class="scph">${esc(x.n)}</span></button>${owned ? ownedChip(owned) : ''}</div>
+    <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}</span></div>`;
+}
+const exLists = {};
+function exOpen(x) {
+  return openDetail({ name: x.n, igdb: x.s, igdbCover: x.c, released: x.y ? String(x.y) : '', platform: x.p?.[0] || 'pc', platforms: x.p || [] });
+}
+async function showExplore() {
+  const box = $('#explore'); if (!box) return;
+  const [tr, ge, sa] = await Promise.all([exploreGet('explore/trending.json'), exploreGet('explore/genres.json'), exploreGet('explore/sagas-top.json')]);
+  if (!$('#explore') || searchQ.trim().length >= 2 || browse) return;
+  let h = '';
+  for (const c of tr?.charts || []) {
+    if (!c.games.length) continue;
+    exLists[c.key] = c.games;
+    h += `<p class="sect">${esc(c.title)}</p><div class="exrow">${c.games.slice(0, 20).map((x, n) => `<button class="exitem" data-ex="${c.key}:${n}" aria-label="${esc(x.n)}"><i class="exrank">${n + 1}</i>${imgChainHTML([igCover(x.c)])}<span>${esc(x.n)}</span></button>`).join('')}</div>`;
+  }
+  if (ge?.length) h += `<p class="sect">Esplora per genere</p><div class="pf wrap exchips">${ge.map((g, n) => `<button data-exg="${n}">${esc(g.name)}</button>`).join('')}</div>`;
+  if (sa?.length) h += `<p class="sect">Saghe famose</p><div class="exsagas">${sa.slice(0, 24).map((s, n) => `<button class="exsaga" data-exs="${esc(s.name)}"><span class="exstack">${s.games.slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><b>${esc(s.name)}</b><small>${s.n} giochi</small></button>`).join('')}</div>`;
+  if (h) { box.innerHTML = h + (tr?.updated ? `<p class="note">Classifiche e saghe da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornate ogni notte.</p>` : ''); hydrate(box); }
+}
+async function sagaFor(name) {
+  const k = tkey(name); if (k.length < 3) return null;
+  const sh = await exploreGet(`explore/sagas/${tshard(k)}.json`) || {};
+  if (sh[k]) return sh[k];
+  return null;
+}
+// durante la ricerca: se il testo è il nome di una saga, si propone l'intera saga
+async function showSagaHint(q) {
+  const s = await sagaFor(q) || await sagaFor(q.replace(/\s+(saga|serie|series)$/i, ''));
+  const box = $('#sagahint'); if (!box || searchQ.trim() !== q) return;
+  if (!s) { box.innerHTML = ''; return; }
+  exLists.saga = s.games;
+  box.innerHTML = `<button class="exsagabar" data-exs="${esc(s.name)}"><span class="exstack">${s.games.slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><span><b>Tutta la saga: ${esc(s.name)}</b><small>${s.games.length} giochi in ordine di uscita</small></span><i>›</i></button>`;
+  hydrate(box);
+}
+async function openBrowse(kind, val) {
+  if (kind === 'genre') { const ge = await exploreGet('explore/genres.json'); const g = ge?.[+val]; if (!g) return; browse = { title: g.name, sub: 'I più giocati di sempre in questo genere', games: g.games }; }
+  if (kind === 'saga') { const s = await sagaFor(val); if (!s) return toast('Saga non trovata'); browse = { title: s.name, sub: `${s.games.length} giochi, in ordine di uscita`, games: s.games }; }
+  exLists.browse = browse.games;
+  renderSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function browseHTML() {
+  return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>${esc(browse.title)}</h2><p>${esc(browse.sub)}</p></div></div>
+    <div class="sgrid">${browse.games.map((x, n) => exRow(x, n, 'browse')).join('')}</div>`;
+}
 function renderSearch() {
   const main = $('#main');
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
+  if (browse && searchQ.trim().length < 2) { main.innerHTML = browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
     const rec = S.settings.recent || [];
     main.innerHTML = `${rec.length ? `<p class="sect">Ricerche recenti</p><div class="recent">${rec.map(r => `<button data-recent="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+      <div id="explore"></div>
       <div id="recs"></div>
       <div class="empty" style="padding-top:${rec.length ? 30 : 60}px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
       <p>Anche solo l'inizio del nome, in italiano o in inglese. Aggiungi la console per filtrare (“zelda switch”).</p>
       <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
-    showRecs();
+    showRecs(); showExplore();
     return;
   }
   if (searchBusy && !searchRes) { main.innerHTML = '<div class="spin"></div>'; return; }
   let html = '';
   if (searchErr) html += `<p class="empty">${esc(searchErr)}</p>`;
+  html += '<div id="sagahint"></div>';
   if (searchRes && searchRes.length) {
     const idx = r => searchRes.indexOf(r);
     const off = applyFilters(searchRes.slice(0, searchExtra)), ext = applyFilters(searchRes.slice(searchExtra));
@@ -3095,9 +3171,11 @@ function renderSearch() {
     <p class="note">Dati da <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> e Wikipedia, immagini da Steam, Wikipedia e libretro${S.settings.rawgKey ? ', extra da <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a>' : ''}.</p>`;
   main.innerHTML = html;
   hydrate(main);
+  showSagaHint(searchQ.trim());
 }
 function runSearch() {
   clearTimeout(searchT);
+  if (searchQ.trim()) browse = null;
   const q = searchQ.trim();
   if (q.length < 2) { searchRes = null; searchErr = ''; renderSearch(); return; }
   searchT = setTimeout(async () => {
@@ -3763,6 +3841,10 @@ $('#main').onclick = e => {
   const lfg = t.closest('[data-lfg]'); if (lfg) { const v = lfg.dataset.lfg, a = lfGet().genres; lfSet({ genres: a.includes(v) ? a.filter(x => x !== v) : [...a, v] }); return renderList(); }
   const lfd = t.closest('[data-lfd]'); if (lfd) { const v = lfd.dataset.lfd, a = lfGet().decades; lfSet({ decades: a.includes(v) ? a.filter(x => x !== v) : [...a, v] }); return renderList(); }
   const lfr = t.closest('[data-lfr]'); if (lfr) { lfSet({ rating: lfr.dataset.lfr }); return renderList(); }
+  const exb = t.closest('[data-ex]'); if (exb) { const [k, n] = exb.dataset.ex.split(':'); const x = exLists[k]?.[+n]; if (x) return exOpen(x); }
+  const exg = t.closest('[data-exg]'); if (exg) return openBrowse('genre', exg.dataset.exg);
+  const exs = t.closest('[data-exs]'); if (exs) { if (searchQ.trim()) { searchQ = ''; const qi = $('#q'); if (qi) qi.value = ''; } return openBrowse('saga', exs.dataset.exs); }
+  if (t.closest('[data-exback]')) { browse = null; return renderSearch(); }
   const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
   const rcb = t.closest('[data-rec]'); if (rcb) { const r = recRes[+rcb.dataset.rec]; if (r) return openDetail({ name: r.name, wd: r.wd, steamId: r.steamId, hltbId: r.hltbId, igdb: r.igdb, igdbCover: r.igdbCover, wpCover: r.cover ? bigWiki(r.cover, 600) : '', released: r.released, platforms: r.plats, platform: r.plats?.[0] || 'pc' }); }
