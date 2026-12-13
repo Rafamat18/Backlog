@@ -1022,7 +1022,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.8 · 13 dicembre 2026';
+const APP_VERSION = '5.9 · 13 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2001,16 +2001,20 @@ const FACT_SECS = [
 const FACT_SKIP = /trama|plot|story|storia(?! dello sviluppo)|synops|personagg|character|finale|ending|ambientazion|setting|modalità di gioco|gameplay|note|riferimenti|references|collegamenti|external|bibliograf|voci correlate|see also|further/i;
 const SPOIL_RE = /\b(finale|ending|muore|morte di|uccide|ucciso|tradisce|rivela(?:to)? che|colpo di scena|si scopre|dies|death of|killed|kills|betray|twist|turns out|revealed to be|final boss|boss finale)\b/i;
 const FACT_HOOK = /originariamente|inizialmente|in origine|ispirat|ispirazion|scartat|rimoss|tagliat|segret|nascost|easter egg|soprannom|chiamat[oa] così|nome deriva|record|guinness|vendut|copie|milion|primo|prima volta|unico|curios|scherzo|omaggio|riferimento a|inizialmente|prototip|rinviat|ritard|cancellat|censurat|vietat|doppiat|compost|originally|initially|inspired|inspiration|scrapped|cut |removed|secret|hidden|nickname|named after|record|sold|copies|million|first|only|joke|homage|tribute|reference to|prototype|delayed|cancelled|canceled|banned|censored|voiced|composed|took \d|anni|years|months|mesi|team of|squadra di|budget/i;
+const FANDOM_SEC = /^(trivia|curiosit|behind the scenes|retroscena|development|sviluppo|production( notes)?|design notes|cut content|contenuti (tagliati|rimossi)|unused content|easter eggs?|references|riferimenti( culturali)?|notes)$/i;
+const SPOIL_X = /(villain|traitor|true ending|secret ending|final chapter|last chapter|last level|post-?game|after defeating|upon defeating|sacrific|resurrect|is revealed|reveals that|identity|cattivo|traditore|ultimo capitolo|dopo aver sconfitto|si sacrifica|resuscit|identità|vero finale)\b/i;
 const PRONOUN_START = /^(esso|essa|essi|questo|questa|questi|queste|ciò|egli|lui|lei|loro|inoltre|tuttavia|però|it|this|these|those|he|she|they|however|also|additionally|furthermore|in addition|its|his|her|their)\b/i;
-async function wikiFacts(lang, title) {
-  const api = `https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
+async function wikiFacts(lang, title, base = `https://${lang}.wikipedia.org/w/api.php`, src = 'wp') {
+  const api = `${base}?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
   const list = (await (await fetch(api + '&action=parse&prop=sections')).json())?.parse?.sections || [];
   const clean = x => x.line.replace(/<[^>]+>/g, '').trim();
   const picked = [];
   for (const sec of list) {
     const t = clean(sec);
     if (FACT_SKIP.test(t) && !/curiosit|trivia/i.test(t)) continue;
-    const m = FACT_SECS.find(([re]) => re.test(t));
+    // sulle wiki dei fan solo curiosità e retroscena: il resto sono guide piene di spoiler
+    if (src === 'fandom' && !FANDOM_SEC.test(t)) continue;
+    const m = FACT_SECS.find(([re]) => re.test(t)) || (src === 'fandom' ? [0, 'Curiosità', 5] : null);
     if (m) picked.push({ sec, tag: m[1], w: m[2] });
   }
   const out = [], seen = new Set();
@@ -2020,10 +2024,10 @@ async function wikiFacts(lang, title) {
     doc.querySelectorAll('sup, .reference, .mw-editsection, table, style, .hatnote, .thumb, figure, .noprint, h2, h3, h4, .mw-heading').forEach(n => n.remove());
     const txt = n => n.textContent.replace(/\[\d+\]|\[[a-z ]+\]|\[citation needed\]|\[senza fonte\]/gi, '').replace(/\s+/g, ' ').trim();
     const add = (t, bonus) => {
-      if (t.length < 55 || t.length > 360 || SPOIL_RE.test(t) || PRONOUN_START.test(t)) return;
+      if (t.length < 55 || t.length > 360 || SPOIL_RE.test(t) || (src === 'fandom' && SPOIL_X.test(t)) || PRONOUN_START.test(t)) return;
       const k = t.slice(0, 60).toLowerCase(); if (seen.has(k)) return; seen.add(k);
       const hooks = (t.match(new RegExp(FACT_HOOK.source, 'gi')) || []).length;
-      out.push({ t, tag, lang, sc: w + bonus + hooks * 2 + (/\d/.test(t) ? 1 : 0) - (t.length > 260 ? 1 : 0) });
+      out.push({ t, tag, lang, src, sc: w + bonus + hooks * 2 + (/\d/.test(t) ? 1 : 0) - (t.length > 260 ? 1 : 0) });
     };
     // elenchi puntati (le "Curiosità" di Wikipedia) un fatto per voce, i paragrafi frase per frase
     doc.querySelectorAll('li').forEach(li => { if (!li.closest('li li')) add(txt(li), 3); });
@@ -2034,6 +2038,16 @@ async function wikiFacts(lang, title) {
   }
   return out;
 }
+// wiki dei fan collegate al gioco su Wikidata (proprietà P6262, es. "hollowknight:Hollow_Knight" o "it.zelda:...")
+async function fandomPages(wd) {
+  if (!wd) return [];
+  const d = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=${wd}&property=P6262`)).json();
+  return (d?.claims?.P6262 || []).map(c => c.mainsnak?.datavalue?.value).filter(Boolean).map(v => {
+    const k = v.indexOf(':'); const sub = v.slice(0, k), page = v.slice(k + 1).replace(/_/g, ' ');
+    const [lang, wiki] = sub.includes('.') ? sub.split('.') : ['en', sub];
+    return { lang, wiki, page, api: `https://${wiki}.fandom.com${lang === 'en' ? '' : '/' + lang}/api.php`, url: `https://${wiki}.fandom.com${lang === 'en' ? '' : '/' + lang}/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}` };
+  }).filter(x => x.wiki && x.page && ['en', 'it'].includes(x.lang));
+}
 async function factsFor(i) {
   const k = i.wd || i.enw || i.itw || i.name;
   return factCache[k] ||= (async () => {
@@ -2042,10 +2056,19 @@ async function factsFor(i) {
     const enw = i.enw || await wikiFind('en', name).catch(() => '');
     const it = itw ? await wikiFacts('it', itw).catch(() => []) : [];
     // prima l'italiano; se i fatti italiani sono pochi si aggiungono quelli della voce inglese
-    const en = it.length < 10 && enw ? await wikiFacts('en', enw).catch(() => []) : [];
+    // altre fonti affidabili: la voce inglese di Wikipedia e la wiki dei fan ufficialmente collegata su Wikidata
+    const fw = await fandomPages(i.wd).catch(() => []);
+    const fan = fw.find(x => x.lang === 'it') || fw[0];
+    const [en, fd] = await Promise.all([
+      enw ? wikiFacts('en', enw).catch(() => []) : [],
+      fan ? wikiFacts(fan.lang, fan.page, fan.api, 'fandom').catch(() => []) : []
+    ]);
     const rank = l => l.filter(f => f.sc >= 3).sort((a, b) => b.sc - a.sc);
-    const all = [...rank(it), ...rank(en)].slice(0, 40);
-    return { facts: all, itUrl: itw ? `https://it.wikipedia.org/wiki/${encodeURIComponent(itw.replace(/ /g, '_'))}` : '', enUrl: enw ? `https://en.wikipedia.org/wiki/${encodeURIComponent(enw.replace(/ /g, '_'))}` : '' };
+    // prima i fatti in italiano, poi si alternano le altre fonti per varietà
+    const a = rank(en), b = rank(fd), mix = [];
+    for (let n = 0; n < Math.max(a.length, b.length); n++) { if (a[n]) mix.push(a[n]); if (b[n]) mix.push(b[n]); }
+    const all = [...rank(it), ...mix].slice(0, 50);
+    return { facts: all, fanUrl: fan && fd.length ? fan.url : '', fanName: fan ? fan.wiki : '', itUrl: itw ? `https://it.wikipedia.org/wiki/${encodeURIComponent(itw.replace(/ /g, '_'))}` : '', enUrl: enw ? `https://en.wikipedia.org/wiki/${encodeURIComponent(enw.replace(/ /g, '_'))}` : '' };
   })();
 }
 function factsBoxHTML() {
@@ -2061,13 +2084,13 @@ async function loadFacts(me) {
   const STEP = 4;
   let shown = Math.min(STEP, r.facts.length);
   const icon = { 'Curiosità': '💡', 'Sviluppo': '🛠️', 'Musica e voci': '🎵', 'Uscita': '📦', "Dopo l'uscita": '🏆' };
-  const card = (f, n) => `<li class="fact" style="--d:${n % STEP * 60}ms"><span class="ftag">${icon[f.tag] || '💡'} ${esc(f.tag)}${f.lang === 'en' ? ' · in inglese' : ''}</span><p>${esc(f.t)}</p></li>`;
+  const card = (f, n) => `<li class="fact" style="--d:${n % STEP * 60}ms"><span class="ftag">${icon[f.tag] || '💡'} ${esc(f.tag)}${f.src === 'fandom' ? ' · wiki dei fan' : ''}${f.lang === 'en' ? ' · in inglese' : ''}</span><p>${esc(f.t)}</p></li>`;
   const draw = () => {
     const left = r.facts.length - shown;
     $('.pbody', box).innerHTML = `<ul class="fctl">${r.facts.slice(0, shown).map(card).join('')}</ul>
       ${left > 0 ? `<button class="more" data-fact="more">Mostra altre ${Math.min(STEP, left)} <small>(${left} rimaste)</small></button>` : ''}
       ${shown > STEP ? `<button class="pill soft fless" data-fact="less">Mostra meno</button>` : ''}
-      <p class="small">Senza spoiler sulla storia · da Wikipedia (CC BY-SA)${r.itUrl ? ` · <a href="${esc(r.itUrl)}" target="_blank" rel="noopener">voce italiana</a>` : ''}${r.enUrl && r.facts.some(f => f.lang === 'en') ? ` · <a href="${esc(r.enUrl)}" target="_blank" rel="noopener">voce inglese</a>` : ''}.</p>`;
+      <p class="small">Senza spoiler sulla storia · da Wikipedia${r.fanUrl ? ` e dalla <a href="${esc(r.fanUrl)}" target="_blank" rel="noopener">wiki dei fan</a> collegata su Wikidata` : ''} (CC BY-SA)${r.itUrl ? ` · <a href="${esc(r.itUrl)}" target="_blank" rel="noopener">voce italiana</a>` : ''}${r.enUrl && r.facts.some(f => f.lang === 'en') ? ` · <a href="${esc(r.enUrl)}" target="_blank" rel="noopener">voce inglese</a>` : ''}.</p>`;
   };
   box.classList.toggle('open', !!me.factOpen);
   box.innerHTML = `<button class="ptoggle" data-fact="toggle" aria-expanded="${!!me.factOpen}"><span><b>Curiosità</b><small>${r.facts.length} ${r.facts.length === 1 ? 'fatto' : 'fatti'} su sviluppo e dintorni · niente spoiler</small></span><i aria-hidden="true">›</i></button><div class="pbody"></div>`;
