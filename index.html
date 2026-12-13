@@ -1075,7 +1075,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.2 · 14 dicembre 2026';
+const APP_VERSION = '6.3 · 14 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4380,56 +4380,76 @@ const GUIDE_SKIP = /^(controls?|getting started|basics|gameplay|characters?|enem
 const GUIDE_SIDE = /\b(side|optional|secondar|collectib|post[- ]?game|dlc|achievement|trophy|extra|bonus|challenge|minigame|mini-game)\b/i;
 const mwApi = async (base, q) => (await fetch(`${base}?format=json&origin=*&redirects=1&${q}`)).json();
 function cleanStep(t) { return t.replace(/\s+/g, ' ').replace(/\s*\(.*?walkthrough.*?\)\s*/i, '').trim(); }
+// StrategyWiki: si legge l'indice della guida (pagina "<gioco>/Table of Contents") e si prendono solo le voci della
+// sezione Walkthrough, nell'ordine della soluzione. Si usano solo guide segnate come complete (stadio 3 o 4 su 4):
+// una soluzione a metà non coprirebbe tutta la trama.
+const WT_HEAD = /^(walkthrough|story|main story|story mode|campaign|chapters?|missions?|main missions|story missions|levels?|stages?|worlds?|episodes?|acts?|scenarios?|disc \d|cd \d|part \d)/i;
+function wikitextSections(wt) {
+  const out = []; let curS = { head: '', lines: [] };
+  for (const line of wt.split('\n')) {
+    const m = line.match(/^\s*\{\{\s*h([2-4])\s*\|\s*(.*?)\s*\}\}\s*$/i) || line.match(/^\s*(={2,4})\s*(.*?)\s*\1\s*$/);
+    if (m) { out.push(curS); const lvl = /^\d$/.test(m[1]) ? +m[1] : m[1].length; curS = { head: m[2].replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '').trim(), lvl, lines: [] }; }
+    else curS.lines.push(line);
+  }
+  out.push(curS);
+  return out;
+}
+function wikiItem(line, game) {
+  const m = line.match(/^\s*([#*]+)\s*(.*)$/); if (!m) return null;
+  let t = m[2];
+  const l = t.match(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/);
+  if (l) t = l[2] || l[1].replace(/^\/|\/$/g, '').split('/').pop();
+  t = t.replace(/\{\{[^}]*\}\}/g, '').replace(/'''?/g, '').replace(/<[^>]+>/g, '').replace(/\[\[|\]\]/g, '').trim();
+  return t ? { depth: m[1].length, t: cleanStep(t) } : null;
+}
 async function guideStrategyWiki(names) {
   const API = 'https://strategywiki.org/w/api.php';
-  const tried = new Set();
+  const tried = new Set(); let partial = null;
   for (const n of names) {
     const r = await mwApi(API, `action=query&list=search&srlimit=8&srsearch=${encodeURIComponent(n)}`).catch(() => null);
     const titles = [n, ...(r?.query?.search || []).map(x => x.title.split('/')[0])].filter(t => !tried.has(t) && (tkey(t) === tkey(n) || sameTitle(t, n)));
     for (const t of titles) {
       tried.add(t);
-      const d = await mwApi(API, `action=parse&prop=text&page=${encodeURIComponent(t + '/Table of Contents')}`).catch(() => null);
-      const html = d?.parse?.text?.['*']; if (!html) continue;
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      // la voce "Walkthrough" (o simili) dell'indice e i suoi link in ordine
-      let links = [];
-      for (const li of doc.querySelectorAll('li')) {
-        const own = [...li.childNodes].filter(c => c.nodeType === 3 || (c.nodeType === 1 && c.tagName !== 'UL' && c.tagName !== 'OL')).map(c => c.textContent).join('').trim();
-        if (/^(walkthrough|story|chapters?|missions?|levels?|stages?|worlds?|campaign|main story|story mode|episodes?|acts?)\b/i.test(own) && li.querySelector('ul,ol')) { links = [...li.querySelectorAll('ul a, ol a')]; break; }
+      const [toc, main] = await Promise.all([
+        mwApi(API, `action=parse&prop=wikitext&page=${encodeURIComponent(t + '/Table of Contents')}`).catch(() => null),
+        mwApi(API, `action=parse&prop=wikitext&page=${encodeURIComponent(t)}`).catch(() => null)]);
+      const wt = toc?.parse?.wikitext?.['*']; if (!wt) continue;
+      const stage = +((main?.parse?.wikitext?.['*'] || '').match(/\|\s*completion\s*=\s*(\d)/i)?.[1] ?? -1);
+      // solo le sezioni della soluzione (Walkthrough, Disc 1, Chapter...), non trucchi, missioni secondarie o appendici
+      const secs = wikitextSections(wt);
+      let items = [], inWt = false, wtLvl = 0;
+      for (const sc of secs) {
+        if (sc.head) {
+          if (WT_HEAD.test(sc.head) && !GUIDE_SIDE.test(sc.head)) { if (!inWt) wtLvl = sc.lvl; inWt = true; }
+          else if (!inWt || sc.lvl <= wtLvl) inWt = false;
+        }
+        if (!inWt) continue;
+        for (const ln of sc.lines) { const it = wikiItem(ln, t); if (it) items.push(it); }
       }
-      if (links.length < 3) links = [...doc.querySelectorAll('a')].filter(a => (a.getAttribute('href') || '').includes('/wiki/' + encodeURIComponent(t.replace(/ /g, '_')).replace(/%2F/g, '/') + '/') || (a.getAttribute('title') || '').startsWith(t + '/'));
-      const steps = [...new Set(links.map(a => cleanStep(a.textContent)).filter(x => x && x.length < 70 && !GUIDE_SKIP.test(x) && !GUIDE_SIDE.test(x)))];
-      if (steps.length >= 3) return { steps, src: 'StrategyWiki', url: `https://strategywiki.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}/Walkthrough` };
+      // se la soluzione è divisa in parti con sotto-tappe, si usano le sotto-tappe
+      const minD = Math.min(...items.map(x => x.depth));
+      let use = items.filter(x => x.depth === minD);
+      if (use.length < 4 && items.some(x => x.depth > minD)) use = items.filter(x => x.depth === minD + 1);
+      const steps = [...new Set(use.map(x => x.t).filter(x => x && x.length < 70 && !GUIDE_SKIP.test(x) && !GUIDE_SIDE.test(x) && !/^(additional|misc|general|notes?|introduction|walkthrough|getting started|before you begin|preface|overview)\b/i.test(x)))];
+      if (steps.length < 3) continue;
+      const res = { steps, src: 'StrategyWiki', url: `https://strategywiki.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}/Walkthrough`, stage };
+      if (stage >= 3) return res;
+      partial ||= res;
     }
   }
-  return null;
-}
-async function guideFandom(wd, name) {
-  const fw = await fandomPages(wd).catch(() => []);
-  const f = fw.find(x => x.lang === 'en') || fw[0]; if (!f) return null;
-  const pages = [`${f.page}/Walkthrough`, `${f.page} Walkthrough`, 'Walkthrough', `${f.page}/Chapters`, 'Chapters', 'Missions', 'Story Missions', 'Main Quests', 'Main Story', 'Quests'];
-  for (const pg of pages) {
-    const d = await mwApi(f.api, `action=parse&prop=sections&page=${encodeURIComponent(pg)}`).catch(() => null);
-    const secs = d?.parse?.sections; if (!secs?.length) continue;
-    const lvl = Math.min(...secs.map(x => +x.toclevel));
-    let use = secs.filter(x => +x.toclevel === lvl).map(x => cleanStep(x.line.replace(/<[^>]+>/g, '')));
-    if (use.filter(x => !GUIDE_SKIP.test(x)).length < 3) use = secs.filter(x => +x.toclevel === lvl + 1).map(x => cleanStep(x.line.replace(/<[^>]+>/g, '')));
-    const steps = [...new Set(use.filter(x => x && x.length < 70 && !GUIDE_SKIP.test(x) && !GUIDE_SIDE.test(x)))];
-    if (steps.length >= 3) return { steps, src: `wiki dei fan (${f.wiki})`, url: `https://${f.wiki}.fandom.com${f.lang === 'en' ? '' : '/' + f.lang}/wiki/${encodeURIComponent(pg.replace(/ /g, '_'))}` };
-  }
-  return null;
+  return partial ? { partial } : null;
 }
 async function findGuide(g) {
   const i = g.info || {};
   const names = [...new Set([i.enName, g.origName, g.name, i.name].filter(Boolean))];
-  return (await guideStrategyWiki(names).catch(() => null)) || (await guideFandom(g.wd || i.wd, names[0]).catch(() => null));
+  return guideStrategyWiki(names).catch(() => null);
 }
 async function guideAction(g) {
   const box = $('#progBox'); if (!box) return;
   const st = $('.pgguide', box); st.innerHTML = '<p class="small">Cerco la soluzione del gioco nelle guide online…</p>';
   const r = await findGuide(g);
   if (!$('#progBox') || cur?.uid !== g.uid) return;
-  if (!r) { st.innerHTML = `<p class="small">Non ho trovato una guida con le tappe di questo gioco. Puoi crearle a mano qui sotto, per esempio con "Crea in un colpo".</p>`; return; }
+  if (!r || r.partial) { st.innerHTML = `<p class="small">${r?.partial ? `La soluzione di questo gioco su <a href="${esc(r.partial.url)}" target="_blank" rel="noopener">StrategyWiki</a> non è completa (arriva a ${r.partial.steps.length} tappe), quindi non coprirebbe tutta la trama: non la uso.` : 'Non ho trovato una guida completa con le tappe di questo gioco.'} Puoi crearle a mano qui sotto, per esempio con "Crea in un colpo".</p>`; return; }
   cur.guide = r;
   st.innerHTML = `<div class="pgfound"><p><b>${r.steps.length} tappe</b> dalla soluzione di <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.src)}</a>. I nomi delle tappe future restano coperti finché non ci arrivi.</p>
     <div class="pgfb"><button class="pill" data-pg="useguide">${g.prog?.length ? 'Sostituisci le mie tappe' : 'Usa queste tappe'}</button><button class="pill soft" data-pg="noguide">Annulla</button></div></div>`;
@@ -4455,9 +4475,17 @@ function progBoxHTML(g) {
 }
 function refreshProg(g, focusNew) {
   const box = $('#progBox'); if (!box) return;
+  // la scheda resta dov'è: si ricorda lo scorrimento di tutti i contenitori e si rimette dopo l'aggiornamento
+  const scs = []; for (let e = box.parentElement; e; e = e.parentElement) if (e.scrollTop) scs.push([e, e.scrollTop]);
+  const wy = scrollY, list = $('.pglist', box)?.scrollTop || 0;
+  document.activeElement?.blur?.();
   const tmp = document.createElement('div'); tmp.innerHTML = progBoxHTML(g);
-  box.replaceWith(tmp.firstElementChild);
-  if (focusNew) $('#pgNew')?.focus();
+  const nb = tmp.firstElementChild; nb.style.animation = 'none';
+  box.replaceWith(nb);
+  for (const [e, y] of scs) e.scrollTop = y;
+  if (scrollY !== wy) scrollTo(0, wy);
+  const nl = $('.pglist', nb); if (nl) nl.scrollTop = list;
+  if (focusNew) $('#pgNew')?.focus({ preventScroll: true });
 }
 function progAction(g, a) {
   const [k, v] = a.split(':'), n = +v, l = g.prog ||= [];
