@@ -183,6 +183,26 @@ img{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .factw .more small{color:var(--sub);font-weight:600}
 .fless{margin:0 0 8px}
+.pghead{display:flex;align-items:baseline;justify-content:space-between}.pghead h3{margin:0}.pgpc{font:900 26px var(--round);color:var(--accent)}
+.pgbar{position:relative;height:12px;margin:10px 0 6px;border-radius:6px;background:var(--card2);overflow:hidden}
+.pgbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#ffd23f));transition:width .6s var(--spring)}
+.pgbar s{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:rgba(0,0,0,.25)}.pgbar s:last-child{display:none}
+.pgsum{margin:0 0 8px}
+.pglist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
+.pglist li{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line, rgba(127,127,127,.15))}
+.pgck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--sub);color:#fff;font:900 15px/1 var(--round);display:grid;place-items:center;transition:transform .25s var(--spring),background .2s}
+.pglist li.d .pgck{background:var(--accent);border-color:var(--accent);transform:scale(1.05)}
+.pglist li.nx .pgck{border-color:var(--accent)}
+.pgt{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:600 15px var(--font, inherit);padding:6px 0}
+.pglist li.d .pgt{color:var(--sub);text-decoration:line-through}
+.pgmv{display:flex;gap:2px}.pgmv button{width:28px;height:28px;border-radius:8px;color:var(--sub);font-size:16px}.pgmv button:disabled{opacity:.25}
+.pgadd{display:flex;gap:8px;margin:6px 0}.pgadd .inp{flex:1;margin:0;background:var(--card2)}
+.pgquick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px;font-size:14px;color:var(--sub)}.pgquick .step b{min-width:28px;text-align:center;color:var(--ink)}
+.pgquick select{background:var(--card2);color:var(--ink);border:0;border-radius:10px;padding:7px 8px;font:inherit}
+.pgdone{width:100%;margin-top:10px}
+.pgclear{display:block;margin:10px auto 0;color:var(--sub);font-size:13px;text-decoration:underline}
+.cpg{position:absolute;left:8px;right:8px;bottom:8px;height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;z-index:2}
+.cpg i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
 .shopban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(115deg,#2b1e4f,#5a1f4f 55%,#c8352a);box-shadow:0 6px 18px rgba(90,31,79,.35);transition:transform .2s var(--spring)}
 .shopban:active{transform:scale(.97)}.shopban .sb-ic{font-size:28px}.shopban span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
 .shopban b{font:800 16px var(--round)}.shopban small{opacity:.85;font-size:13px}.shopban>i{font-style:normal;font-size:24px;opacity:.8}
@@ -1050,7 +1070,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.0 · 13 dicembre 2026';
+const APP_VERSION = '6.1 · 14 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3225,7 +3245,14 @@ function timeOf(g, kind = 'main') {
   return t;
 }
 // ore che servono ancora: per i giochi in corso si tolgono quelle già giocate
-function needOf(g, kind) { const t = timeOf(g, kind); if (!t) return 0; return g.status === 'playing' ? Math.max(0.5, t - (+g.hours || 0)) : t; }
+// avanzamento della trama segnato a tappe: se c'è, il tempo che manca si calcola da lì invece che dalle ore giocate
+const progOf = g => { const l = g.prog || []; return l.length ? l.filter(x => x.d).length / l.length : null; };
+function needOf(g, kind) {
+  const t = timeOf(g, kind); if (!t) return 0;
+  if (g.status !== 'playing') return t;
+  const p = progOf(g);
+  return p !== null ? (p >= 1 ? 0 : Math.max(0.5, t * (1 - p))) : Math.max(0.5, t - (+g.hours || 0));
+}
 const roundH = x => x >= 10 ? Math.round(x) : Math.round(x * 2) / 2;
 const LIST_SORTS = [['recent', 'Aggiunti di recente'], ['name', 'Nome A–Z'], ['short', 'Durata: più brevi'], ['long', 'Durata: più lunghi'], ['rating', 'Voto'], ['hours', 'Ore giocate'], ['console', 'Console'], ['release', 'Anno di uscita'], ['finished', 'Data di fine'], ['color', 'Colore']];
 let timesRunning = false;
@@ -3364,13 +3391,15 @@ function durBarHTML(all, list, dur) {
 function cardHTML(g) {
   let sub;
   const dk = durGet().kind, need = needOf(g, dk), est = !+(g.hltb?.[dk]) && g.info?.ttb?.est ? '~' : '';
-  if (g.status === 'playing') sub = (g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato') + (need ? ` · ne mancano ${est}${roundH(need)}` : '');
+  const pgv = g.status === 'playing' ? progOf(g) : null;
+  if (g.status === 'playing') sub = (pgv !== null ? `Trama al ${Math.round(pgv * 100)}%` : g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato') + (need ? ` · ne mancano ${pgv !== null ? '~' : est}${roundH(need)}` : '');
   else if (g.status === 'backlog' && need) sub = `⏱ ${est}${fmtH(roundH(need))}` + (g.genres ? ' · ' + g.genres.split(',')[0] : '');
   else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
   else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
   const star = g.rating ? `<span class="star">★ ${g.rating}</span>` : '';
   const plat = g.platform && g.platform !== 'pc' ? platTag(g.platform, 'plat') : '';
-  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat)}<span class="name">${esc(g.name)}</span><span class="sub">${esc(sub) || '&nbsp;'}</span></button>`;
+  const bar = pgv !== null ? `<span class="cpg"><i style="width:${Math.round(pgv * 100)}%"></i></span>` : '';
+  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat + bar)}<span class="name">${esc(g.name)}</span><span class="sub">${esc(sub) || '&nbsp;'}</span></button>`;
 }
 
 // ---------- Ricerca ----------
@@ -3935,6 +3964,7 @@ function renderDetail(fx = {}) {
       ${g.finishedAt ? `<div class="line"><span>Finito il</span><input type="date" data-field="finishedAt" value="${esc(g.finishedAt)}"></div>` : ''}
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
+    if (g.status === 'playing' || g.prog?.length) h += progBoxHTML(g);
     h += hltbHTML(g, p, i);
     if (g.status === 'completed' && i) h += plotBoxHTML();
     if (i) h += factsBoxHTML();
@@ -4298,6 +4328,8 @@ D.onclick = e => {
   }
   const rt = t.closest('[data-rate]');
   if (rt && g) { const v = +rt.dataset.rate; g.rating = g.rating === v ? 0 : v; save(); const m = checkMedals(g); return renderDetail({ stars: true, medals: m }); }
+  const pgb = t.closest('[data-pg]');
+  if (pgb && g) return progAction(g, pgb.dataset.pg);
   const hr = t.closest('[data-hours]');
   if (hr && g) {
     g.hours = Math.max(0, (+g.hours || 0) + +hr.dataset.hours); save();
@@ -4336,6 +4368,54 @@ D.onclick = e => {
     markDeleted(g); S.games = S.games.filter(x => x !== g); save(); toast('Rimosso dalla libreria'); closeDetail();
   }
 };
+// ---------- Avanzamento della trama a tappe ----------
+function progBoxHTML(g) {
+  const l = g.prog || [], p = progOf(g), pc = p === null ? 0 : Math.round(p * 100);
+  const main = timeOf(g, 'main'), left = p !== null && main ? Math.max(0, main * (1 - p)) : 0;
+  const nextI = l.findIndex(x => !x.d);
+  return `<div class="box progbox" id="progBox"><div class="pghead"><h3>Avanzamento della trama</h3>${l.length ? `<b class="pgpc">${pc}%</b>` : ''}</div>
+    ${l.length ? `<div class="pgbar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i>${l.map((x, n) => `<s style="left:${(n + 1) / l.length * 100}%" class="${x.d ? 'd' : ''}"></s>`).join('')}</div>
+      <p class="small pgsum">${l.filter(x => x.d).length} di ${l.length} tappe${p >= 1 ? ' · trama finita!' : left ? ` · restano circa ${fmtH(roundH(left))} di storia` : ''}${nextI >= 0 ? ` · prossima: <b>${esc(l[nextI].t)}</b>` : ''}</p>
+      <ol class="pglist">${l.map((x, n) => `<li class="${x.d ? 'd' : ''}${n === nextI ? ' nx' : ''}"><button class="pgck" data-pg="toggle:${n}" aria-label="${x.d ? 'Togli la spunta' : 'Segna come fatta'}: ${esc(x.t)}">${x.d ? '✓' : ''}</button><input class="pgt" data-pgl="${n}" value="${esc(x.t)}" aria-label="Nome della tappa ${n + 1}"><span class="pgmv"><button data-pg="up:${n}" aria-label="Sposta su" ${n ? '' : 'disabled'}>↑</button><button data-pg="del:${n}" aria-label="Elimina la tappa">×</button></span></li>`).join('')}</ol>`
+    : `<p class="small" style="margin-top:0">Dividi la storia principale in tappe (capitoli, atti, boss, zone) e spuntale mentre giochi: la percentuale e le ore che mancano si calcolano da qui.</p>`}
+    <div class="pgadd"><input class="inp" id="pgNew" placeholder="${l.length ? 'Aggiungi una tappa…' : 'Prima tappa, es. Capitolo 1'}" aria-label="Nuova tappa" enterkeyhint="done"><button class="pill" data-pg="add">Aggiungi</button></div>
+    <div class="pgquick"><span>Crea in un colpo</span><div class="step"><button data-pg="n:-1" aria-label="Meno">−</button><b id="pgN">${cur?.pgN || 10}</b><button data-pg="n:1" aria-label="Più">+</button></div>
+      <select id="pgKind" aria-label="Tipo di tappa">${['Capitolo', 'Atto', 'Missione', 'Mondo', 'Livello', 'Episodio', 'Dungeon', 'Boss'].map(k => `<option ${k === (cur?.pgKind || 'Capitolo') ? 'selected' : ''}>${k}</option>`).join('')}</select>
+      <button class="pill soft" data-pg="bulk">Crea</button></div>
+    ${p >= 1 && g.status === 'playing' ? `<button class="pill pgdone" data-status="completed">🎉 Segna il gioco come completato</button>` : ''}
+    ${l.length ? `<button class="pgclear" data-pg="clear">Cancella tutte le tappe</button>` : ''}</div>`;
+}
+function refreshProg(g, focusNew) {
+  const box = $('#progBox'); if (!box) return;
+  const tmp = document.createElement('div'); tmp.innerHTML = progBoxHTML(g);
+  box.replaceWith(tmp.firstElementChild);
+  if (focusNew) $('#pgNew')?.focus();
+}
+function progAction(g, a) {
+  const [k, v] = a.split(':'), n = +v, l = g.prog ||= [];
+  if (k === 'toggle') {
+    const was = l[n].d;
+    if (!was) {
+      // storia lineare: spuntando una tappa si segnano anche le precedenti
+      const before = l.slice(0, n).filter(x => !x.d).length;
+      for (let i = 0; i <= n; i++) l[i].d = 1;
+      if (before) toast(`Segnate anche le ${before} tappe precedenti`);
+      if (l.every(x => x.d)) { confetti(); toast('Trama principale finita! 🎉'); }
+    } else l[n].d = 0;
+  }
+  if (k === 'up' && n > 0) [l[n - 1], l[n]] = [l[n], l[n - 1]];
+  if (k === 'del') l.splice(n, 1);
+  if (k === 'add') { const t = $('#pgNew')?.value.trim(); if (!t) { $('#pgNew')?.focus(); return; } l.push({ t, d: 0 }); save(); refreshProg(g, true); renderStatsOnly(); return; }
+  if (k === 'n') { cur.pgN = Math.max(2, Math.min(60, (cur.pgN || 10) + n)); $('#pgN').textContent = cur.pgN; return; }
+  if (k === 'bulk') {
+    const N = cur.pgN || 10, kind = $('#pgKind')?.value || 'Capitolo'; cur.pgKind = kind;
+    const start = l.filter(x => x.t.startsWith(kind + ' ')).length;
+    for (let i = 1; i <= N; i++) l.push({ t: `${kind} ${start + i}`, d: 0 });
+  }
+  if (k === 'clear') { if (!confirm('Cancellare tutte le tappe di questo gioco?')) return; g.prog = []; }
+  if (!g.prog.length) delete g.prog;
+  save(); refreshProg(g); renderStatsOnly();
+}
 function renderStatsOnly(fresh) {
   return;
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
@@ -4348,6 +4428,7 @@ function renderStatsOnly(fresh) {
 }
 D.addEventListener('input', e => {
   const g0 = cur?.uid && findGame(cur.uid);
+  if (g0 && e.target.dataset.pgl !== undefined) { const it = g0.prog?.[+e.target.dataset.pgl]; if (it) { it.t = e.target.value; save(); } return; }
   if (g0 && e.target.dataset.hltb) { g0.hltb ||= {}; g0.hltb[e.target.dataset.hltb] = Math.max(0, parseFloat(String(e.target.value).replace(',', '.')) || 0); save(); return; }
   const g = g0; const f = e.target.dataset.field; if (!g || !f) return;
   if (f === 'hours') { g.hours = Math.max(0, parseFloat(e.target.value.replace(',', '.')) || 0); save(); renderStatsOnly(checkMedals(g)); return; }
@@ -4355,6 +4436,7 @@ D.addEventListener('input', e => {
   save();
 });
 D.addEventListener('change', async e => {
+  if (e.target.id === 'pgKind' && cur) { cur.pgKind = e.target.value; return; }
   if (e.target.matches('[data-pplat]')) { cur.pplat = e.target.value; if (cur.preview) { cur.preview.platform = cur.pplat; cur.preview.boxart = ''; cur.preview.shotsRetro = []; cur.preview.real = null; finishGame(cur.preview, cur.info).then(() => renderDetail()); } cur.flipped = 0; return renderDetail(); }
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
   const f = e.target.dataset.field;
@@ -4365,6 +4447,7 @@ D.addEventListener('change', async e => {
   if (e.target.matches('[data-cover]') && e.target.files[0]) { g.customCover = await shrinkImage(e.target.files[0]); g.tint = null; cur.tint = null; save(); renderDetail(); tintFor(cur); }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'pgNew') { e.preventDefault(); const g = cur?.uid && findGame(cur.uid); if (g) progAction(g, 'add'); return; }
   if (e.key !== 'Escape') return;
   if ($('#insp')) { $('#insp').remove(); }
   else if (room) closeRoom();
