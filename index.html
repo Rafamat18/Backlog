@@ -183,6 +183,34 @@ img{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .factw .more small{color:var(--sub);font-weight:600}
 .fless{margin:0 0 8px}
+.shopban{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(115deg,#2b1e4f,#5a1f4f 55%,#c8352a);box-shadow:0 6px 18px rgba(90,31,79,.35);transition:transform .2s var(--spring)}
+.shopban:active{transform:scale(.97)}.shopban .sb-ic{font-size:28px}.shopban span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.shopban b{font:800 16px var(--round)}.shopban small{opacity:.85;font-size:13px}.shopban>i{font-style:normal;font-size:24px;opacity:.8}
+.shop3d{position:fixed;inset:0;z-index:80;background:#111;opacity:0;transition:opacity .35s;touch-action:none;user-select:none;-webkit-user-select:none}
+.shop3d.open{opacity:1}.shop3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sh-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);color:#fff;pointer-events:none}
+.sh-top>*{pointer-events:auto}.sh-x{flex:none;white-space:nowrap;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font:800 15px var(--round);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sh-title{display:flex;flex-direction:column;min-width:0}.sh-title b{font:800 16px var(--round)}.sh-title small{opacity:.8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-aisles{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 60px);display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none}
+.sh-aisles::-webkit-scrollbar{display:none}
+.sh-aisles button{flex:none;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:16px;background:rgba(20,20,26,.6);color:#fff;font:700 13px var(--round);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sh-aisles i{width:9px;height:9px;border-radius:50%}.sh-aisles small{opacity:.7}
+.sh-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);width:max-content;max-width:86%;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;text-align:center;transition:opacity .8s;pointer-events:none}
+.sh-hint.fade{opacity:0}
+.sh-stick{position:absolute;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 24px);width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none}
+.sh-stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.sh-card{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:12px;padding:12px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.5);transform:translateY(120%);transition:transform .35s var(--spring)}
+.sh-card.on{transform:none}
+.sh-cx{position:absolute;right:8px;top:6px;width:32px;height:32px;border-radius:16px;background:var(--card2);color:var(--ink);font-size:20px}
+.sh-cv{width:74px;flex:none;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--card2)}.sh-cv img{width:100%;height:100%;object-fit:cover}
+.sh-ci{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:30px}.sh-ci small{color:var(--sub);font-size:12px}.sh-ci b{font:800 17px/1.2 var(--round)}
+.sh-pr{margin:2px 0;display:flex;flex-direction:column;gap:1px}.sh-pr em{font-style:normal;font:900 22px var(--round)}.sh-pr em.sale{color:#ff3b30}.sh-pr span{font-size:12px;color:var(--sub)}
+.sh-cb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.sh-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;transition:opacity .6s;pointer-events:none;width:200px;height:auto}
+.sh-load span{display:block;height:4px;width:0;max-width:200px;border-radius:2px;background:#ffd23f;transition:width .3s;align-self:flex-start}
+.sh-load::before{content:"";width:200px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);position:absolute;top:0}
+.sh-load.done{opacity:0}
+@media (min-width:700px){.sh-card{left:auto;right:16px;width:420px}}
 .pbest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tint-soft);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);color:var(--ink)}
 .pbest small{display:block;font:700 12px var(--round);color:var(--sub)}
 .pbest b{display:block;font:800 30px/1.1 var(--round);color:var(--tint-ink)}
@@ -1022,7 +1050,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.9 · 13 dicembre 2026';
+const APP_VERSION = '6.0 · 13 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1658,6 +1686,45 @@ function cantinaHTML() {
         </div><div class="cg-plank"></div></section>
       <p class="cg-foot">Tocca un gioco per prenderlo in mano.</p>
     </div>`;
+}
+// ---------- Negozio 3D del backlog ----------
+// miglior prezzo noto di un gioco (PC: Steam Italia e GG.deals già scaricati ogni notte)
+async function shopPrice(g) {
+  const steamId = +(g.steamId || g.info?.steamId || 0);
+  if (!['pc', 'mac', 'linux'].includes(g.platform || 'pc') || !steamId) return null;
+  const [st, gg] = await Promise.all([
+    priceShard(`prices/steam/${idShard(steamId)}.json`).then(sh => sh[steamId] || null).catch(() => null),
+    priceShard(`prices/gg/${idShard(steamId)}.json`).then(sh => sh[steamId] || null).catch(() => null)
+  ]);
+  const o = [];
+  if (st) o.push({ price: st[0], disc: st[2], where: st[2] ? `Steam, in sconto del ${st[2]}%` : 'Steam', url: `https://store.steampowered.com/app/${steamId}/` });
+  if (gg?.[0]) o.push({ price: gg[0], where: 'Negozio ufficiale più economico (GG.deals)', url: gg[4] });
+  if (gg?.[1]) o.push({ price: gg[1], key: 1, where: 'Chiave da rivenditore (GG.deals)', url: gg[4] });
+  if (!o.length) return null;
+  o.sort((a, b) => a.price - b.price);
+  const b = o[0];
+  return { value: b.price, txt: b.price === 0 ? 'Gratis' : eurC(b.price), sub: b.key ? 'chiave' : b.disc ? `-${b.disc}%` : '', sale: !!b.disc || !!b.key, where: b.where, url: b.url || '' };
+}
+let shopMod = null;
+async function openShop3D() {
+  const games = S.games.filter(g => g.status === 'backlog');
+  if (!games.length) return toast('Il backlog è vuoto: non c\'è niente da mettere sugli scaffali');
+  toast('Apro il negozio…');
+  let mod;
+  try { mod = shopMod ||= await import('./shop.js'); } catch { shopMod = null; return toast('Non riesco ad aprire il negozio: controlla la connessione'); }
+  const prices = await Promise.all(games.map(g => shopPrice(g).catch(() => null)));
+  const items = games.map((g, n) => {
+    const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g));
+    const need = needOf(g, 'main');
+    return { uid: g.uid, name: g.name, platform: g.platform || 'pc', platName: platName(g.platform || 'pc'), tint: g.tint,
+      covers: coverSrcs(g).filter(x => x[1]).map(x => x[0]).slice(0, 4), price: prices[n], need: need ? `circa ${roundH(need)} ore` : '',
+      dims: { w: cs.w / 1000, h: cs.h / 1000, d: cs.d / 1000, c: cs.c || (cs.kind === 'jewel' ? '#cfd3da' : cs.kind === 'big' ? '#e8e2d4' : '#1a1a1a') } };
+  });
+  const known = items.filter(x => x.price), tot = known.reduce((s, x) => s + x.price.value, 0);
+  mod.onOpenGame(uid => openDetail({ uid }));
+  mod.openShop({ games: items, title: 'Il negozio del backlog',
+    subtitle: `${items.length} ${items.length === 1 ? 'gioco' : 'giochi'} in attesa${known.length ? ` · ${eurC(tot)} per comprare i ${known.length} con prezzo` : ''}`,
+    onClose: () => {} });
 }
 function openCantina() {
   let el = $('#cantina');
@@ -3278,6 +3345,7 @@ function renderList(opts = {}) {
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
     <select id="sort" aria-label="Ordina">${LIST_SORTS.filter(([k]) => k !== 'finished' || tab === 'completed').map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
     ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
+    ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
     <div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>
@@ -4200,6 +4268,7 @@ $('#main').onclick = e => {
   const act = t.closest('[data-act]')?.dataset.act;
   if (act === 'room') return openRoom();
   if (act === 'cantina') return openCantina();
+  if (act === 'shop') return openShop3D();
   if (act === 'goSearch') { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); }
   if (act === 'settings') openSettings();
   if (act === 'manual') openManual(tab === 'search' ? searchQ.trim() : '');
