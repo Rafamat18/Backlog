@@ -3173,7 +3173,7 @@ function calHTML() {
   }
   // piattaforme presenti nel mese, per filtrare
   const plats = [...new Set(browse.games.filter(x => { const d = calDate(x); return d.getUTCFullYear() === y && d.getUTCMonth() === m; }).flatMap(x => x.p))]
-    .filter(k => PLAT[k] && ['pc', 'ps5', 'ps4', 'switch', 'switch2', 'xsx', 'xone', 'ios', 'android'].includes(k));
+    .filter(k => (PLAT[k] || k === 'switch2') && ['pc', 'ps5', 'ps4', 'switch', 'switch2', 'xsx', 'xone', 'ios', 'android'].includes(k));
   const shown = list.filter(x => !browse.day || (!x.m && calDate(x).getUTCDate() === browse.day));
   let rows = '', lastKey = '';
   for (const x of shown) {
@@ -3184,12 +3184,12 @@ function calHTML() {
       rows += `<p class="calday">${x.m ? `${MESI[m]}, giorno da annunciare` : `${wd} ${key} ${MESI[m].toLowerCase()}`}${!x.m && dd < now ? ' · uscito' : ''}</p>`;
     }
     const n = list.indexOf(x), owned = S.games.find(g => (g.igdb && g.igdb === x.s) || tkey(g.name) === tkey(x.n));
-    const pl = (x.fp?.length ? x.fp : x.p).filter(k => PLAT[k]).slice(0, 4).map(k => platTag(k)).join('');
+    const pl = (x.fp?.length ? x.fp : x.p).filter(k => PLAT[k] || k === 'switch2').slice(0, 4).map(k => k === 'switch2' ? '<span class="ptag" style="background:#e60012">Switch 2</span>' : platTag(k)).join('');
     rows += `<button class="calrow" data-ex="cal:${n}">${imgChainHTML([igCover(x.c)])}<span><b>${esc(x.n)}</b><small>${pl}</small>${x.h >= 50 ? '<em>Molto atteso</em>' : ''}</span>${owned ? ownedChip(owned) : '<i>›</i>'}</button>`;
   }
   return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>Calendario uscite</h2><p>I giochi più importanti in arrivo, mese per mese</p></div></div>
     <div class="calnav"><button data-calm="-1" ${canPrev ? '' : 'disabled'} aria-label="Mese precedente">‹</button><h3>${MESI[m]} ${y}</h3><button data-calm="1" ${canNext ? '' : 'disabled'} aria-label="Mese successivo">›</button></div>
-    ${plats.length > 1 ? `<div class="pf wrap exchips calpf"><button data-calp="" class="${browse.plat ? '' : 'on'}">Tutte</button>${plats.map(k => `<button data-calp="${k}" class="${browse.plat === k ? 'on' : ''}">${esc(platName(k))}</button>`).join('')}</div>` : ''}
+    ${plats.length > 1 ? `<div class="pf wrap exchips calpf"><button data-calp="" class="${browse.plat ? '' : 'on'}">Tutte</button>${plats.map(k => `<button data-calp="${k}" class="${browse.plat === k ? 'on' : ''}">${k === 'switch2' ? 'Switch 2' : esc(platName(k))}</button>`).join('')}</div>` : ''}
     <div class="calg">${GIORNI.map(g => `<span class="calh">${g}</span>`).join('')}${cells}</div>
     ${browse.day ? `<button class="pill soft calall" data-calday="0">Mostra tutto il mese</button>` : ''}
     <div class="callist">${rows || '<p class="empty" style="padding:30px 0">Nessuna uscita importante in questo mese.</p>'}</div>
