@@ -136,8 +136,8 @@ if (process.env.GGDEALS_KEY && ids.length) {
   meta.ggCursor = TOP + ((cur - TOP + reached) % Math.max(1, ids.length - TOP));
   console.log('GG.deals: aggiornati', gg.n, '· totale', n, '· prossima notte da', meta.ggCursor);
 }
-const g = await gogPrices();
-if (g.n > 500) { writeShards('prices/gog', g.map); meta.gog = g.n; meta.gogAt = meta.updated; }
+// GOG: il catalogo pubblico risponde vuoto alle richieste dai server di GitHub, quindi per ora è spento (l'app mostra il link a GOG)
+if (process.env.GOG_ON) { const g = await gogPrices(); if (g.n > 500) { writeShards('prices/gog', g.map); meta.gog = g.n; meta.gogAt = meta.updated; } }
 if (ids.length) {
   const slice = Math.floor(Date.now() / 864e5) % 3;
   const todo = Object.keys(oldSteam).length ? ids.filter(i => i % 3 === slice) : ids;
