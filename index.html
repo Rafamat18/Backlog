@@ -930,8 +930,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.3 · 13 dicembre 2026';
-const INFO_V = 7;
+const APP_VERSION = '5.4 · 13 dicembre 2026';
+const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -2513,7 +2513,7 @@ async function rawgFind(name) {
 }
 // Stesso gioco? Confronta le parole significative dei titoli (ordine e punteggiatura non contano):
 // "Elden Ring Nightreign" non è "Elden Ring", "GTA V" sì è "Grand Theft Auto V" se è tra gli alias.
-const ID_STOP = new Set(['the', 'a', 'an', 'of', 'il', 'lo', 'la', 'le', 'i', 'gli', 'di', 'e', 'and', 'edition', 'deluxe', 'remastered', 'definitive', 'complete', 'goty', 'game', 'year', 'ultimate', 'standard', 'digital']);
+const ID_STOP = new Set(['remake', 'the', 'a', 'an', 'of', 'il', 'lo', 'la', 'le', 'i', 'gli', 'di', 'e', 'and', 'edition', 'deluxe', 'remastered', 'definitive', 'complete', 'goty', 'game', 'year', 'ultimate', 'standard', 'digital']);
 const sig = s => new Set(fold(s).split(' ').filter(t => t && !ID_STOP.has(t)).map(t => ROMAN[t] || t));
 function sameTitle(a, b) {
   const A = sig(a), B = sig(b);
@@ -2551,7 +2551,11 @@ async function loadInfo(ref) {
   if (!wdId && !ref.rawgId) {
     try {
       const r = await fullSearch(ref.name), n = norm(ref.name);
-      const hit = (ref.steamId && r.list.find(x => x.steamId === +ref.steamId)) || r.list.find(x => norm(x.name) === n || norm(x.enName) === n || x.aliases.some(a => norm(a) === n)) || r.list.find(x => sameGame(ref.name, x));
+      // a parità di titolo (es. Resident Evil 2 del 1998 e il remake del 2019) vince l'anno di uscita più vicino
+      const ry = +String(ref.released || '').slice(0, 4) || 0;
+      const byYear = list => ry && list.length > 1 ? list.slice().sort((a, b) => Math.abs((+String(a.released).slice(0, 4) || 0) - ry) - Math.abs((+String(b.released).slice(0, 4) || 0) - ry))[0] : list[0];
+      const exact = r.list.filter(x => norm(x.name) === n || norm(x.enName) === n || x.aliases.some(a => norm(a) === n));
+      const hit = (ref.steamId && r.list.find(x => x.steamId === +ref.steamId)) || byYear(exact) || byYear(r.list.filter(x => sameGame(ref.name, x)));
       if (hit) wdId = hit.wd;
     } catch {}
   }
@@ -3311,7 +3315,8 @@ const dupKey = g => (g.wd ? 'wd:' + g.wd : 'nm:' + tkey(g.origName || g.name)) +
 function mergeDupes() {
   const seen = new Map(), gone = [];
   for (const g of S.games) {
-    const k = dupKey(g), a = seen.get(k);
+    const k = dupKey(g), nm = g.origName || g.name;
+    const a0 = seen.get(k), a = (a0 && !gone.includes(a0) ? a0 : null) || [...seen.values()].find(x => !gone.includes(x) && x.platform === g.platform && (!g.wd || !x.wd) && [x.name, x.origName, x.info?.enName, x.info?.name].some(n => n && tkey(n) === tkey(nm)));
     if (!a) { seen.set(k, g); continue; }
     const [keep, drop] = (STATUS_RANK[g.status] || 0) > (STATUS_RANK[a.status] || 0) ? [g, a] : [a, g];
     keep.rating = Math.max(keep.rating || 0, drop.rating || 0);
@@ -3323,7 +3328,7 @@ function mergeDupes() {
     keep.discs = Math.max(+keep.discs || 0, +drop.discs || 0) || undefined;
     for (const f of ['info', 'real', 'boxart', 'customCover', 'store', 'steamId', 'wd', 'igdb', 'art', 'tint']) if (!keep[f] && drop[f]) keep[f] = drop[f];
     keep.mt = Date.now();
-    seen.set(k, keep); gone.push(drop);
+    seen.set(dupKey(keep), keep); gone.push(drop);
   }
   if (!gone.length) return 0;
   for (const d of gone) markDeleted(d);
@@ -3767,9 +3772,15 @@ async function importData(file) {
     if (!Array.isArray(d.games)) throw 0;
     let added = 0, updated = 0;
     for (const raw of d.games) {
-      const g = newGame(raw);
-      const same = S.games.find(x => x.uid === g.uid || (g.rawgId && x.rawgId === g.rawgId) || (g.steamId && x.steamId === g.steamId && x.platform === g.platform));
-      if (same) { Object.assign(same, g, { uid: same.uid }); updated++; } else { S.games.push(g); added++; }
+      const g = newGame(raw); delete g.partial;
+      const same = S.games.find(x => x.uid === g.uid || (g.rawgId && x.rawgId === g.rawgId) || (g.steamId && x.steamId === g.steamId && x.platform === g.platform))
+        || S.games.find(x => x.platform === g.platform && [x.name, x.origName, x.info?.enName, x.info?.name].some(n => n && tkey(n) === tkey(g.name)));
+      if (same && raw.partial) {
+        // elenco importato (es. da Excel): si aggiorna solo lo stato, il resto del gioco già in libreria resta com'è
+        if (same.status !== raw.status) { same.status = raw.status; same.mt = Date.now(); }
+        if (!same.released && raw.released) same.released = raw.released;
+        updated++;
+      } else if (same) { Object.assign(same, g, { uid: same.uid }); updated++; } else { S.games.push(g); added++; }
     }
     save(); render({ stagger: true }); closeSheet(); toast(`Importati ${added} nuovi, ${updated} aggiornati`);
   } catch { toast('File non valido'); }
@@ -3995,13 +4006,15 @@ async function enrichLibrary() {
   todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
   for (const g of todo) {
     let ok = false;
-    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } } catch {}
+    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId, released: g.released }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } } catch {}
     // anche senza scheda si cercano le foto vere della confezione per titolo (es. "PES 2011")
     if (!ok && !g.real) { try { await finishGame(g, g.info || null); } catch {} }
     save();
     if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
   }
+  // tanti giochi da sistemare (es. dopo un'importazione): si continua a piccoli gruppi finché l'app resta aperta
+  if (todo.length === 15) setTimeout(enrichLibrary, 1500);
 }
 // ---------- Avvio ----------
 (async () => {
