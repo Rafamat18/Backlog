@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f6f3"/><stop offset=".55" stop-color="#ecebe7"/><stop offset="1" stop-color="#dddbd6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".3" cy=".18" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="red" cx=".38" cy=".3" r=".75">
+      <stop offset="0" stop-color="#b8344a"/><stop offset=".65" stop-color="#8d1a2d"/><stop offset="1" stop-color="#6a1121"/>
+    </radialGradient>
+    <radialGradient id="stick" cx=".4" cy=".32" r=".8">
+      <stop offset="0" stop-color="#3a3a3d"/><stop offset=".7" stop-color="#1b1b1d"/><stop offset="1" stop-color="#0d0d0e"/>
+    </radialGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2e31"/><stop offset="1" stop-color="#111113"/>
+    </linearGradient>
+    <linearGradient id="pill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5c5c60"/><stop offset="1" stop-color="#36363a"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d2d0cb"/><stop offset="1" stop-color="#f4f3f0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="sh2" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#face)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- giunzione del coperchio -->
+  <rect y="300" width="1024" height="3" fill="#bdbab4"/><rect y="303" width="1024" height="2" fill="#fff" opacity=".8"/>
+
+  <!-- start / select -->
+  <g>
+    <rect x="300" y="176" width="128" height="50" rx="25" fill="#c9c7c2"/>
+    <rect x="304" y="172" width="120" height="46" rx="23" fill="url(#pill)"/>
+    <rect x="560" y="176" width="128" height="50" rx="25" fill="#c9c7c2"/>
+    <rect x="564" y="172" width="120" height="46" rx="23" fill="url(#pill)"/>
+    <text x="364" y="262" font-family="DejaVu Sans" font-weight="bold" font-size="22" letter-spacing="2" text-anchor="middle" fill="#b9b6b0">START</text>
+    <text x="624" y="262" font-family="DejaVu Sans" font-weight="bold" font-size="22" letter-spacing="2" text-anchor="middle" fill="#b9b6b0">SELECT</text>
+  </g>
+
+  <!-- croce direzionale -->
+  <g transform="translate(270 460)">
+    <path d="M-62 -172h124v110h110v124h-110v110h-124v-110h-110v-124h110z" fill="#cfccc6" transform="scale(1.0)" stroke="#cfccc6" stroke-width="34" stroke-linejoin="round"/>
+    <path d="M-62 -172h124v110h110v124h-110v110h-124v-110h-110v-124h110z" fill="#f6f5f2" stroke="#f6f5f2" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M-50 -150h100v100h100v100h-100v100h-100v-100h-100v-100h100z" fill="#000" opacity=".35" filter="url(#sh)" transform="translate(0 10)"/>
+    <path d="M-50 -156h100v106h106v100h-106v106h-100v-106h-106v-100h106z" fill="url(#pad)" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="0" cy="-3" r="30" fill="#0c0c0d" opacity=".55"/>
+    <circle cx="0" cy="-6" r="26" fill="#232326"/>
+    <g fill="#5a5a5f">
+      <path d="M0 -136l16 24h-32z"/><path d="M0 130l16 -24h-32z"/><path d="M-136 -3l24 -16v32z"/><path d="M136 -3l-24 -16v32z"/>
+    </g>
+    <path d="M-44 -150h88" stroke="#fff" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- foro del microfono -->
+  <circle cx="508" cy="420" r="13" fill="#c4c1bb"/><circle cx="508" cy="422" r="8" fill="#8e8b85"/>
+
+  <!-- pulsanti -->
+  <g font-family="DejaVu Sans" font-weight="bold" font-size="46" text-anchor="middle">
+    <g transform="translate(762 290)"><circle r="50" fill="#000" opacity=".3" filter="url(#sh2)" cy="8"/><circle r="50" fill="#e9e7e3"/><circle r="43" fill="url(#red)"/><text y="16" fill="#fff">Y</text></g>
+    <g transform="translate(662 420)"><circle r="50" fill="#000" opacity=".3" filter="url(#sh2)" cy="8"/><circle r="50" fill="#e9e7e3"/><circle r="43" fill="url(#red)"/><text y="16" fill="#fff">X</text></g>
+    <g transform="translate(862 420)"><circle r="50" fill="#000" opacity=".3" filter="url(#sh2)" cy="8"/><circle r="50" fill="#e9e7e3"/><circle r="43" fill="url(#red)"/><text y="16" fill="#fff">B</text></g>
+    <g transform="translate(762 550)"><circle r="50" fill="#000" opacity=".3" filter="url(#sh2)" cy="8"/><circle r="50" fill="#e9e7e3"/><circle r="43" fill="url(#red)"/><text y="16" fill="#fff">A</text></g>
+  </g>
+
+  <!-- levette -->
+  <g>
+    <g transform="translate(395 790)"><circle r="122" fill="url(#ring)"/><circle r="122" fill="none" stroke="#c3c0ba" stroke-width="3"/><circle r="96" fill="#000" opacity=".45" filter="url(#sh)" cy="10"/><circle r="94" fill="url(#stick)"/><circle r="70" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/></g>
+    <g transform="translate(655 790)"><circle r="122" fill="url(#ring)"/><circle r="122" fill="none" stroke="#c3c0ba" stroke-width="3"/><circle r="96" fill="#000" opacity=".45" filter="url(#sh)" cy="10"/><circle r="94" fill="url(#stick)"/><circle r="70" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/></g>
+  </g>
+</svg>
