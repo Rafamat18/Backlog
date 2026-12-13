@@ -930,7 +930,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.2 · 13 dicembre 2026';
+const APP_VERSION = '5.3 · 13 dicembre 2026';
 const INFO_V = 7;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2686,6 +2686,13 @@ function fitCaseImg(im, tries = 0) {
   if (fo && q > .77 && q < 1.3 && Math.abs(q - 1) > .03) {
     const pad = fo.offsetHeight - ch;
     fo.style.height = Math.round(cw / (im.naturalWidth / im.naturalHeight) + pad) + 'px';
+    q = 1;
+  }
+  // scatola 3D (scheda e ispezione): la custodia prende le proporzioni della copertina vera, così niente bande né tagli
+  const b3 = box.matches('.ilid .lf, .face.f') && box.closest('.ibox, .box3d');
+  if (b3 && q > .74 && q < 1.36 && Math.abs(q - 1) > .02) {
+    const r = im.naturalWidth / im.naturalHeight;
+    b3.style.setProperty('--h', Math.round(cw / r) + 'px');
     q = 1;
   }
   const back = box.matches('.face.b, .if.back');
