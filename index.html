@@ -1015,7 +1015,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.6 · 13 dicembre 2026';
+const APP_VERSION = '5.7 · 13 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2306,6 +2306,35 @@ function igdbTimes(d, relYear) {
   if (v[0] && v[2] && v[2] > v[0] * 12) return null;
   return { main: v[0], extra: v[1], comp: v[2], count: t.count, src: 'igdb' };
 }
+// Ricerca per titolo dentro i dati IGDB, quando Wikidata non trova il gioco: tollera "Version", sottotitoli,
+// numeri arabi/romani, "Remastered"/"Remaster" e un refuso; scarta hack e randomizer; a parità vince il più votato.
+const ROM = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'];
+const HACK_RE = /(^|-)(randomizer|kaizo|hack|redux|legacy|demo|beta|prototype|fan|mod|soundtrack|dlc|pack|bundle|trilogy|collection)(-|$)/;
+const titleToks = s => fold(s).replace(/ and /g, ' ').split(' ').filter(t => t && t !== 'the').map(t => (/^\d{1,2}$/.test(t) && ROM[+t]) || (t === 'remastered' ? 'remaster' : t));
+async function igdbByTitle(name, year) {
+  const slug = igdbSlug(name); if (slug.length < 3) return null;
+  const k = igdbKey(slug);
+  igdbShards[k] ||= fetch(`igdb/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const sh = await igdbShards[k], Q = [...new Set(titleToks(name))];
+  if (sh[slug] && sh[slug][0] && (!year || !sh[slug][6] || Math.abs(sh[slug][6] - year) <= 1)) return { slug, row: sh[slug] };
+  const allow = Q.length >= 5 ? 2 : Q.length >= 4 ? 1 : 0;
+  let best = null;
+  for (const [key, row] of Object.entries(sh)) {
+    if (HACK_RE.test(key) && !HACK_RE.test(slug)) continue;
+    const C = new Set(titleToks(key.replace(/--\d+$/, '').replace(/-s(?=-|$)/g, 's').replace(/-/g, ' ')));
+    const miss = Q.filter(t => !C.has(t));
+    if (miss.length > allow || miss.some(t => ROM.includes(t) || /\d/.test(t))) continue;
+    if (Q[0] && !C.has(Q[0])) continue;
+    if (year && row[6] && Math.abs(row[6] - year) > 1) continue;
+    if (!row[0]) continue;
+    // meno parole mancanti, poi giochi con voti, poi meno parole in più, poi il più votato
+    const sc = [miss.length, row[5] ? 0 : 1, C.size - (Q.length - miss.length), -(row[5] || 0)];
+    const better = (x, y) => { for (let n = 0; n < x.length; n++) if (x[n] !== y[n]) return x[n] < y[n]; return false; };
+    if (!best || better(sc, best.sc)) best = { slug: key, row, sc };
+  }
+  return best && best.row[0] ? best : null;
+}
+const hasCover = g => !!(g.customCover || g.steamId || g.igdbCover || g.wpCover || g.real?.front || g.boxart || g.art);
 const igdbCover = (id, size = 'cover_big_2x') => id ? `https://images.igdb.com/igdb/image/upload/t_${size}/${id}.jpg` : '';
 async function withIgdb(list) {
   await Promise.all(list.map(async r => {
@@ -4159,13 +4188,25 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
   // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
-  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && ((g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))) || (!hasCover(g) && (g.coverTry || 0) < 3))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
   for (const g of todo) {
-    let ok = false;
-    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId, released: g.released }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } } catch {}
+    let ok = false, netErr = false;
+    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId, released: g.released }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } }
+    catch (e) { netErr = e?.message !== 'notfound'; }
     // anche senza scheda si cercano le foto vere della confezione per titolo (es. "PES 2011")
     if (!ok && !g.real) { try { await finishGame(g, g.info || null); } catch {} }
+    // ancora senza copertina: si cerca per titolo nei dati IGDB (es. "Pokémon Platinum" → Pokémon Platinum Version)
+    if (!hasCover(g)) {
+      try {
+        for (const n of [...new Set([g.info?.enName, g.origName, g.name].filter(Boolean))]) {
+          const hit = await igdbByTitle(n, +String(g.released || '').slice(0, 4) || 0);
+          if (hit) { g.igdbCover = hit.row[0]; g.igdbGuess = hit.slug; break; }
+        }
+      } catch {}
+    }
+    // errore di rete (es. troppe richieste a Wikidata dopo un'importazione): si riprova più tardi
+    if (!hasCover(g)) { g.coverTry = (g.coverTry || 0) + 1; if (netErr && g.coverTry < 3) g.enrichV = 0; }
     save();
     if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
