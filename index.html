@@ -911,8 +911,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.0 · 12 dicembre 2026';
-const INFO_V = 6;
+const APP_VERSION = '5.1 · 13 dicembre 2026';
+const INFO_V = 7;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -1026,7 +1026,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => { const n = merg
 // Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
 // Ogni gioco ha l'ora dell'ultima modifica (mt): all'unione vince la versione più recente; i giochi eliminati lasciano una "lapide".
 const SYNC_FILE = 'backlog-sync.json';
-const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt']);
+const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt']);
 const slimGame = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k)) o[k] = g[k]; o.mt = g.mt || 0; return o; };
 // solo i dati che cambia l'utente contano come modifica (stato, voto, ore, note…): quelli scaricati in automatico no
 const SYNC_AUTO = new Set(['rawgId', 'wd', 'hltbId', 'steamId', 'igdb', 'art', 'name', 'origName', 'developer', 'genres', 'released', 'medals']);
@@ -2083,6 +2083,10 @@ function nameKeys(names) {
     return [k, k.replace(/ version$/, ''), k + ' version', ...(a !== k && a.split(' ').length >= 2 ? [a] : []), k.replace(/ (remastered|hd|deluxe|definitive edition)$/, '')];
   }))].filter(k => k.length > 1);
 }
+function lbMedia(r) {
+  const u = f => f ? LB + encodeURIComponent(f) : '';
+  return { front: u(r.f), back: u(r.b), spine: u(r.s), box3d: u(r.d3), cart: u(r.c), cartBack: u(r.cb), disc: u(r.d) };
+}
 async function realMedia(platform, names) {
   if (!platform || platform === 'other') return null;
   for (const k of nameKeys(names)) {
@@ -2090,8 +2094,23 @@ async function realMedia(platform, names) {
     mediaIdx[id] ||= fetch(`media/${platform}/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     const sh = await mediaIdx[id];
     if (!Object.hasOwn(sh, k)) continue;
-    const r = sh[k], u = f => f ? LB + encodeURIComponent(f) : '';
-    return { front: u(r.f), back: u(r.b), spine: u(r.s), box3d: u(r.d3), cart: u(r.c), cartBack: u(r.cb), disc: u(r.d) };
+    return lbMedia(sh[k]);
+  }
+  // Nessun titolo identico: si accetta una voce dell'archivio con le stesse parole in altro ordine o con il nome per esteso
+  // (es. "PES 2011: Pro Evolution Soccer"), purché non abbia parole in più rispetto a tutti i nomi noti del gioco.
+  const sets = names.filter(Boolean).map(sig).filter(x => x.size);
+  const all = new Set(sets.flatMap(x => [...x]));
+  const shards = [...new Set(names.filter(Boolean).flatMap(n => [tshard(tkey(n)), ...sig(n).size ? [...sig(n)].map(t => tshard(t)) : []]))].slice(0, 8);
+  for (const sk of shards) {
+    const id = platform + '/' + sk;
+    mediaIdx[id] ||= fetch(`media/${platform}/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const sh = await mediaIdx[id];
+    for (const key in sh) {
+      const K = sig(key); if (!K.size) continue;
+      if (![...K].every(t => all.has(t))) continue;
+      if (!sets.some(S => [...S].every(t => K.has(t)))) continue;
+      return lbMedia(sh[key]);
+    }
   }
   return null;
 }
@@ -2490,8 +2509,18 @@ function sameGame(name, i, steamId) {
   return infoNames(i).some(n => sameTitle(name, n));
 }
 // Nomi da usare per cercare tempi e immagini: niente alias che sono solo una parte del titolo (es. "Elden Ring" per Nightreign)
+// sigle comuni scritte per esteso, così "PES 2011" trova anche "Pro Evolution Soccer 2011"
+const ABBR = { pes: 'pro evolution soccer', gta: 'grand theft auto', cod: 'call of duty', ff: 'final fantasy', mgs: 'metal gear solid', re: 'resident evil', kh: 'kingdom hearts', tlou: 'the last of us', rdr: 'red dead redemption', mk: 'mortal kombat', nfs: 'need for speed', ac: "assassin's creed", gow: 'god of war', dmc: 'devil may cry', smb: 'super mario bros', fifa: 'fifa' };
+function expandAbbr(n) {
+  const f = fold(n), w = f.split(' ');
+  if (ABBR[w[0]] && ABBR[w[0]] !== w[0]) return [ABBR[w[0]] + ' ' + w.slice(1).join(' ')];
+  // e al contrario: "Pro Evolution Soccer 2011" → "PES 2011"
+  for (const [k, v] of Object.entries(ABBR)) if (k !== v && f.startsWith(fold(v) + ' ')) return [k + f.slice(fold(v).length)];
+  return [];
+}
 function lookupNames(i, p) {
-  const main = [i?.enName, i?.name, p?.name].filter(Boolean);
+  const main0 = [i?.enName, i?.name, p?.name].filter(Boolean);
+  const main = [...main0, ...main0.flatMap(expandAbbr)];
   const ms = main.map(sig);
   const al = (i?.aliases || []).filter(a => { const A = sig(a); return A.size >= 1 && !ms.some(M => A.size < M.size && [...A].every(x => M.has(x))); });
   return [...main, ...al];
@@ -3872,10 +3901,15 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
-  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && (!g.wd || !g.realChecked || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
-  todo.forEach(g => { g.artChecked = 1; });
+  // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
+  const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))).slice(0, 15);
+  todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
   for (const g of todo) {
-    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId }); if (applyInfo(g, i) !== false) await finishGame(g, g.info); save(); } catch {}
+    let ok = false;
+    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } } catch {}
+    // anche senza scheda si cercano le foto vere della confezione per titolo (es. "PES 2011")
+    if (!ok && !g.real) { try { await finishGame(g, g.info || null); } catch {} }
+    save();
     if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
   }
