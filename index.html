@@ -176,6 +176,13 @@ img{display:block}
 .plot .sp.on{filter:none;opacity:1;user-select:text;cursor:auto}
 .plot .ph{margin:14px 0 6px;font:800 14px var(--round);color:var(--sub)}
 .plot.clip .xtra{display:none}
+.fctl{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.fact{padding:12px 14px;border-radius:14px;background:var(--card2);animation:fin .35s var(--d,0ms) both var(--spring)}
+.fact p{margin:6px 0 0;line-height:1.48;font-size:15px}
+.ftag{font:800 11px var(--round);text-transform:uppercase;letter-spacing:.04em;color:var(--sub)}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.factw .more small{color:var(--sub);font-weight:600}
+.fless{margin:0 0 8px}
 .pbest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tint-soft);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);color:var(--ink)}
 .pbest small{display:block;font:700 12px var(--round);color:var(--sub)}
 .pbest b{display:block;font:800 30px/1.1 var(--round);color:var(--tint-ink)}
@@ -1015,7 +1022,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.7 · 13 dicembre 2026';
+const APP_VERSION = '5.8 · 13 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1979,6 +1986,98 @@ async function plotFor(i) {
     const en = enw ? await wikiPlot('en', enw).catch(() => null) : null;
     return plotWords(en) > plotWords(it) * 2 ? en : it || en;
   })();
+}
+// ---------- Curiosità senza spoiler (sviluppo, uscita, dopo l'uscita) da Wikipedia ----------
+const factCache = {};
+// sezioni utili e loro etichetta; trama, finale e personaggi restano fuori per non rovinare nulla
+const FACT_SECS = [
+  [/curiosit|trivia|easter egg|aneddot/i, 'Curiosità', 6],
+  [/svilupp|development|produzion|production|realizzazion|design|concept|progettazion|origin|storia dello sviluppo|pre-produc|programmazion|grafica|tecnic|technical|engine/i, 'Sviluppo', 3],
+  [/colonna sonora|musica|audio|soundtrack|music|sound|doppiaggio|voice|cast/i, 'Musica e voci', 2],
+  [/pubblicazion|distribuzion|uscita|release|marketing|promozion|promotion|annuncio|localizzazion|localization|versioni|edizioni|port/i, 'Uscita', 2],
+  [/accoglienza|vendite|reception|sales|commercial|premi|riconosciment|accolade|award|critica|record/i, "Dopo l'uscita", 1],
+  [/eredit|retaggio|legacy|influenz|impatto|impact|cultura|cultural|seguit|sequel|remake|adattament|adaptation|controvers|polemich|censur|cancel|speedrun|modding|community|fan/i, "Dopo l'uscita", 3],
+];
+const FACT_SKIP = /trama|plot|story|storia(?! dello sviluppo)|synops|personagg|character|finale|ending|ambientazion|setting|modalità di gioco|gameplay|note|riferimenti|references|collegamenti|external|bibliograf|voci correlate|see also|further/i;
+const SPOIL_RE = /\b(finale|ending|muore|morte di|uccide|ucciso|tradisce|rivela(?:to)? che|colpo di scena|si scopre|dies|death of|killed|kills|betray|twist|turns out|revealed to be|final boss|boss finale)\b/i;
+const FACT_HOOK = /originariamente|inizialmente|in origine|ispirat|ispirazion|scartat|rimoss|tagliat|segret|nascost|easter egg|soprannom|chiamat[oa] così|nome deriva|record|guinness|vendut|copie|milion|primo|prima volta|unico|curios|scherzo|omaggio|riferimento a|inizialmente|prototip|rinviat|ritard|cancellat|censurat|vietat|doppiat|compost|originally|initially|inspired|inspiration|scrapped|cut |removed|secret|hidden|nickname|named after|record|sold|copies|million|first|only|joke|homage|tribute|reference to|prototype|delayed|cancelled|canceled|banned|censored|voiced|composed|took \d|anni|years|months|mesi|team of|squadra di|budget/i;
+const PRONOUN_START = /^(esso|essa|essi|questo|questa|questi|queste|ciò|egli|lui|lei|loro|inoltre|tuttavia|però|it|this|these|those|he|she|they|however|also|additionally|furthermore|in addition|its|his|her|their)\b/i;
+async function wikiFacts(lang, title) {
+  const api = `https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
+  const list = (await (await fetch(api + '&action=parse&prop=sections')).json())?.parse?.sections || [];
+  const clean = x => x.line.replace(/<[^>]+>/g, '').trim();
+  const picked = [];
+  for (const sec of list) {
+    const t = clean(sec);
+    if (FACT_SKIP.test(t) && !/curiosit|trivia/i.test(t)) continue;
+    const m = FACT_SECS.find(([re]) => re.test(t));
+    if (m) picked.push({ sec, tag: m[1], w: m[2] });
+  }
+  const out = [], seen = new Set();
+  for (const { sec, tag, w } of picked.slice(0, 8)) {
+    const d = await (await fetch(api + `&action=parse&prop=text&section=${sec.index}&disableeditsection=1`)).json().catch(() => null);
+    const doc = new DOMParser().parseFromString(d?.parse?.text?.['*'] || '', 'text/html');
+    doc.querySelectorAll('sup, .reference, .mw-editsection, table, style, .hatnote, .thumb, figure, .noprint, h2, h3, h4, .mw-heading').forEach(n => n.remove());
+    const txt = n => n.textContent.replace(/\[\d+\]|\[[a-z ]+\]|\[citation needed\]|\[senza fonte\]/gi, '').replace(/\s+/g, ' ').trim();
+    const add = (t, bonus) => {
+      if (t.length < 55 || t.length > 360 || SPOIL_RE.test(t) || PRONOUN_START.test(t)) return;
+      const k = t.slice(0, 60).toLowerCase(); if (seen.has(k)) return; seen.add(k);
+      const hooks = (t.match(new RegExp(FACT_HOOK.source, 'gi')) || []).length;
+      out.push({ t, tag, lang, sc: w + bonus + hooks * 2 + (/\d/.test(t) ? 1 : 0) - (t.length > 260 ? 1 : 0) });
+    };
+    // elenchi puntati (le "Curiosità" di Wikipedia) un fatto per voce, i paragrafi frase per frase
+    doc.querySelectorAll('li').forEach(li => { if (!li.closest('li li')) add(txt(li), 3); });
+    doc.querySelectorAll('p').forEach(pp => {
+      const sents = txt(pp).match(/[^.!?]+(?:[.!?](?=\s+[A-ZÀ-Ý"“«(]|\s*$)|$)/g) || [];
+      sents.map(x => x.trim()).forEach(x => add(x, 0));
+    });
+  }
+  return out;
+}
+async function factsFor(i) {
+  const k = i.wd || i.enw || i.itw || i.name;
+  return factCache[k] ||= (async () => {
+    const name = i.enName || i.name;
+    const itw = i.itw || (i.enw ? '' : await wikiFind('it', i.name || name).catch(() => ''));
+    const enw = i.enw || await wikiFind('en', name).catch(() => '');
+    const it = itw ? await wikiFacts('it', itw).catch(() => []) : [];
+    // prima l'italiano; se i fatti italiani sono pochi si aggiungono quelli della voce inglese
+    const en = it.length < 10 && enw ? await wikiFacts('en', enw).catch(() => []) : [];
+    const rank = l => l.filter(f => f.sc >= 3).sort((a, b) => b.sc - a.sc);
+    const all = [...rank(it), ...rank(en)].slice(0, 40);
+    return { facts: all, itUrl: itw ? `https://it.wikipedia.org/wiki/${encodeURIComponent(itw.replace(/ /g, '_'))}` : '', enUrl: enw ? `https://en.wikipedia.org/wiki/${encodeURIComponent(enw.replace(/ /g, '_'))}` : '' };
+  })();
+}
+function factsBoxHTML() {
+  return `<div class="box plotw factw" id="factBox"><div class="ptoggle"><span><b>Curiosità</b><small>Sto cercando curiosità…</small></span></div></div>`;
+}
+async function loadFacts(me) {
+  const i = me.info;
+  if (!i || !(i.itw || i.enw || i.name)) { $('#factBox')?.remove(); return; }
+  const r = await factsFor(i).catch(() => null);
+  if (cur !== me) return;
+  const box = $('#factBox'); if (!box) return;
+  if (!r?.facts.length) { box.remove(); return; }
+  const STEP = 4;
+  let shown = Math.min(STEP, r.facts.length);
+  const icon = { 'Curiosità': '💡', 'Sviluppo': '🛠️', 'Musica e voci': '🎵', 'Uscita': '📦', "Dopo l'uscita": '🏆' };
+  const card = (f, n) => `<li class="fact" style="--d:${n % STEP * 60}ms"><span class="ftag">${icon[f.tag] || '💡'} ${esc(f.tag)}${f.lang === 'en' ? ' · in inglese' : ''}</span><p>${esc(f.t)}</p></li>`;
+  const draw = () => {
+    const left = r.facts.length - shown;
+    $('.pbody', box).innerHTML = `<ul class="fctl">${r.facts.slice(0, shown).map(card).join('')}</ul>
+      ${left > 0 ? `<button class="more" data-fact="more">Mostra altre ${Math.min(STEP, left)} <small>(${left} rimaste)</small></button>` : ''}
+      ${shown > STEP ? `<button class="pill soft fless" data-fact="less">Mostra meno</button>` : ''}
+      <p class="small">Senza spoiler sulla storia · da Wikipedia (CC BY-SA)${r.itUrl ? ` · <a href="${esc(r.itUrl)}" target="_blank" rel="noopener">voce italiana</a>` : ''}${r.enUrl && r.facts.some(f => f.lang === 'en') ? ` · <a href="${esc(r.enUrl)}" target="_blank" rel="noopener">voce inglese</a>` : ''}.</p>`;
+  };
+  box.classList.toggle('open', !!me.factOpen);
+  box.innerHTML = `<button class="ptoggle" data-fact="toggle" aria-expanded="${!!me.factOpen}"><span><b>Curiosità</b><small>${r.facts.length} ${r.facts.length === 1 ? 'fatto' : 'fatti'} su sviluppo e dintorni · niente spoiler</small></span><i aria-hidden="true">›</i></button><div class="pbody"></div>`;
+  draw();
+  box.onclick = e => {
+    const b = e.target.closest('[data-fact]'); if (!b) return;
+    if (b.dataset.fact === 'toggle') { me.factOpen = !me.factOpen; box.classList.toggle('open', me.factOpen); b.setAttribute('aria-expanded', me.factOpen); return; }
+    if (b.dataset.fact === 'more') { shown = Math.min(r.facts.length, shown + STEP); draw(); return; }
+    if (b.dataset.fact === 'less') { shown = STEP; draw(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
 }
 function plotBoxHTML() {
   return `<div class="box plotw" id="plotBox"><div class="ptoggle"><span><b>Trama</b><small>Sto cercando la trama…</small></span></div></div>`;
@@ -3747,6 +3846,7 @@ function renderDetail(fx = {}) {
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
     h += hltbHTML(g, p, i);
     if (g.status === 'completed' && i) h += plotBoxHTML();
+    if (i) h += factsBoxHTML();
   } else {
     if (plats.length > 1) h += `<div class="line" style="margin-top:18px;background:var(--card);border-radius:12px;padding:0 14px"><span>Piattaforma</span>${platSelect('data-pplat', plats, cur.pplat || plats[0])}</div>`;
     h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
@@ -3786,6 +3886,7 @@ function renderDetail(fx = {}) {
   bindStage();
   loadPrices(cur);
   if ($('#plotBox', el)) loadPlot(cur);
+  if ($('#factBox', el)) loadFacts(cur);
 
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
