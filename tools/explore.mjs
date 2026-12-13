@@ -52,6 +52,34 @@ for (const [key, title, type, released, minRev = 0] of charts) {
   console.log(title, list.length);
 }
 
+// ---------- calendario delle uscite ----------
+// dal mese scorso a un anno da oggi; restano solo i giochi "importanti": molto seguiti prima dell'uscita
+// (hypes), tra i più attesi, o già con abbastanza recensioni
+const calendar = [];
+try {
+  const d0 = new Date(); const from = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - 1, 1) / 1000, to = Math.floor(now + 400 * 86400);
+  const wanted = new Set((trending.find(c => c.key === 'wanted')?.games || []).map(x => x.s));
+  const seen = new Set();
+  for (let off = 0; off < 2000; off += 500) {
+    const gs = await q('games', `fields ${GF},hypes,release_dates.date,release_dates.date_format,release_dates.category,release_dates.platform; where first_release_date >= ${from} & first_release_date < ${to} & (hypes >= 4 | total_rating_count >= 4) & version_parent = null & parent_game = null; sort first_release_date asc; limit 500; offset ${off};`);
+    for (const g of gs) {
+      if (seen.has(g.id) || !g.cover) continue; seen.add(g.id);
+      const h = g.hypes || 0;
+      if (h < 8 && !wanted.has(g.slug) && (g.total_rating_count || 0) < 8) continue;
+      // precisione della data: giorno esatto, solo mese, oppure solo anno/trimestre (scartata: non sta in un calendario)
+      const rd = (g.release_dates || []).filter(r => r.date).sort((a, b) => a.date - b.date);
+      const first = rd.find(r => r.date === g.first_release_date) || rd[0];
+      const fmt = first ? (first.date_format ?? first.category ?? 0) : 0;
+      if (fmt >= 2) continue;
+      const plats = [...new Set(rd.filter(r => r.date === g.first_release_date).map(r => PLAT[r.platform]).filter(Boolean))];
+      calendar.push({ ...row(g), d: g.first_release_date, m: fmt === 1 ? 1 : 0, h, fp: plats });
+    }
+    if (gs.length < 500) break;
+  }
+  calendar.sort((a, b) => a.d - b.d || b.h - a.h);
+  console.log('Calendario:', calendar.length);
+} catch (e) { console.log('Calendario non riuscito:', e.message); }
+
 // ---------- generi ----------
 const genres = await q('genres', 'fields id,name,slug; limit 100;');
 const IT = { 'Adventure': 'Avventura', 'Role-playing (RPG)': 'Gioco di ruolo', 'Shooter': 'Sparatutto', 'Platform': 'Platform', 'Racing': 'Corse', 'Fighting': 'Picchiaduro',
@@ -92,6 +120,7 @@ for (const s of sagas) { const k = tkey(s.name); if (!k) continue; const o = (sh
 for (const [k, o] of Object.entries(sh)) await writeFile(`explore/sagas/${k}.json`, JSON.stringify(o));
 
 await writeFile('explore/trending.json', JSON.stringify({ updated: new Date().toISOString(), charts: trending }));
+if (calendar.length) await writeFile('explore/calendar.json', JSON.stringify({ updated: new Date().toISOString(), games: calendar }));
 await writeFile('explore/genres.json', JSON.stringify(genreOut));
 await writeFile('explore/sagas-top.json', JSON.stringify(sagas.slice(0, 60).map(s => ({ name: s.name, n: s.games.length, games: s.games.slice(0, 4) }))));
 console.log('Fatto');

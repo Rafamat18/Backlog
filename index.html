@@ -66,6 +66,7 @@ img{display:block}
   <div class="row">
     <button class="ibtn" id="btnTheme" aria-label="Tema"></button>
     <button class="ibtn" id="btnSettings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="ibtn" id="btnCal" aria-label="Calendario delle uscite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg></button>
     <button class="ibtn" id="btnAdd" aria-label="Aggiungi gioco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
   <h1 id="title">Backlog</h1>
@@ -104,6 +105,25 @@ img{display:block}
 .exitem span{display:block;margin-top:6px;font:700 12px/1.25 var(--round);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .exrank{position:absolute;left:6px;top:6px;z-index:1;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ink);color:var(--bg);font:900 13px/26px var(--round);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .exchips{padding:0 0 4px}
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.calnav h3{margin:0;font:800 20px var(--round)}
+.calnav button{width:40px;height:40px;border-radius:20px;background:var(--card2);color:var(--ink);font:700 22px/1 var(--round)}.calnav button:disabled{opacity:.3}
+.calpf{margin-bottom:10px}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.calh{text-align:center;font:700 11px var(--round);color:var(--sub);text-transform:uppercase;padding-bottom:2px}
+.calc{position:relative;aspect-ratio:3/4;border-radius:8px;background:var(--card);color:var(--sub);overflow:hidden;padding:0;transition:transform .2s var(--spring)}
+.calc.off{background:none}.calc:disabled{opacity:.55}.calc:active{transform:scale(.92)}
+.calc b{position:absolute;left:4px;top:3px;font:800 12px var(--round);z-index:1}
+.calc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.calc.has b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.calc i{position:absolute;right:3px;bottom:3px;z-index:1;font:800 10px/16px var(--round);font-style:normal;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.7);color:#fff}
+.calc.today{box-shadow:inset 0 0 0 2px var(--accent)}.calc.sel{box-shadow:0 0 0 3px var(--accent);transform:scale(1.04);z-index:2}
+.calall{margin:0 0 6px}
+.calday{margin:16px 0 6px;font:800 13px var(--round);color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
+.calrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin-bottom:6px;border-radius:14px;background:var(--card);color:var(--ink);text-align:left}
+.calrow img{width:46px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:var(--card2)}
+.calrow span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.calrow b{font:800 15px/1.2 var(--round)}
+.calrow small{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}.calrow small>*{flex:none;width:auto}.calrow em{font-style:normal;font:700 11px var(--round);color:var(--accent)}
+.calrow>i{font-style:normal;font-size:22px;color:var(--sub)}.calrow .owned{position:static;flex:none}
 .exsagas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .exsaga{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .exsaga b{font:800 14px/1.2 var(--round)}.exsaga small{color:var(--sub);font-size:12px}
@@ -930,7 +950,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '5.4 · 13 dicembre 2026';
+const APP_VERSION = '5.5 · 13 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2875,7 +2895,7 @@ function confetti() {
 
 // ---------- Tab e liste ----------
 let tab = 'backlog', filter = '', searchQ = '', searchRes = null, searchErr = '', searchBusy = false, searchVariants = [], searchExtra = 0;
-function rememberSearch() { const q = searchQ.trim(); if (q.length < 2) return; const r = (S.settings.recent || []).filter(x => fold(x) !== fold(q)); r.unshift(q); S.settings.recent = r.slice(0, 8); save(); }
+function rememberSearch() { if (S.settings.recent) { delete S.settings.recent; save(); } }
 
 function renderTabs() {
   const tabs = [...ORDER.map(k => [k, STATUS[k].title, ICONS[STATUS[k].icon]]), ['search', 'Cerca', ICONS.search]];
@@ -2892,7 +2912,7 @@ function render(opts = {}) {
   const q = $('#q');
   q.placeholder = isSearch ? 'Cerca un gioco PC o Switch' : 'Filtra per nome, genere o negozio';
   q.value = isSearch ? searchQ : filter;
-  $('#btnAdd').hidden = isSearch;
+  $('#btnAdd').hidden = isSearch; $('#btnCal').hidden = !isSearch;
   isSearch ? renderSearch() : renderList(opts);
 }
 
@@ -3118,6 +3138,63 @@ async function showExplore() {
   if (sa?.length) h += `<p class="sect">Saghe famose</p><div class="exsagas">${sa.slice(0, 24).map((s, n) => `<button class="exsaga" data-exs="${esc(s.name)}"><span class="exstack">${s.games.slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><b>${esc(s.name)}</b><small>${s.n} giochi</small></button>`).join('')}</div>`;
   if (h) { box.innerHTML = h + (tr?.updated ? `<p class="note">Classifiche e saghe da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornate ogni notte.</p>` : ''); hydrate(box); }
 }
+// ---------- Calendario delle uscite ----------
+const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+const GIORNI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+const calDate = x => new Date(x.d * 1000);
+async function openCalendar() {
+  if (tab !== 'search') { tab = 'search'; }
+  searchQ = ''; $('#q').value = '';
+  const d = await exploreGet('explore/calendar.json');
+  if (!d?.games?.length) return toast('Calendario non ancora pronto: si aggiorna stanotte');
+  const t = new Date();
+  browse = { cal: true, games: d.games, y: t.getFullYear(), m: t.getMonth(), day: 0, plat: '' };
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function calMonthGames() {
+  const { y, m, plat } = browse;
+  return browse.games.filter(x => { const d = calDate(x); return d.getUTCFullYear() === y && d.getUTCMonth() === m && (!plat || (x.fp?.length ? x.fp : x.p).includes(plat) || x.p.includes(plat)); });
+}
+function calHTML() {
+  const { y, m } = browse, list = calMonthGames();
+  const first = browse.games[0] && calDate(browse.games[0]), last = browse.games.length && calDate(browse.games[browse.games.length - 1]);
+  const canPrev = first && (y > first.getUTCFullYear() || (y === first.getUTCFullYear() && m > first.getUTCMonth()));
+  const canNext = last && (y < last.getUTCFullYear() || (y === last.getUTCFullYear() && m < last.getUTCMonth()));
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+  const byDay = {}; for (const x of list) if (!x.m) (byDay[calDate(x).getUTCDate()] ||= []).push(x);
+  const now = new Date(), isToday = d => now.getFullYear() === y && now.getMonth() === m && now.getDate() === d;
+  exLists.cal = list;
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += '<span class="calc off"></span>';
+  for (let d = 1; d <= days; d++) {
+    const g = byDay[d] || [], top = g.slice().sort((a, b) => b.h - a.h)[0];
+    cells += `<button class="calc${g.length ? ' has' : ''}${isToday(d) ? ' today' : ''}${browse.day === d ? ' sel' : ''}" ${g.length ? `data-calday="${d}"` : 'disabled'}>
+      ${top ? imgChainHTML([igCover(top.c)]) : ''}<b>${d}</b>${g.length > 1 ? `<i>+${g.length - 1}</i>` : ''}</button>`;
+  }
+  // piattaforme presenti nel mese, per filtrare
+  const plats = [...new Set(browse.games.filter(x => { const d = calDate(x); return d.getUTCFullYear() === y && d.getUTCMonth() === m; }).flatMap(x => x.p))]
+    .filter(k => PLAT[k] && ['pc', 'ps5', 'ps4', 'switch', 'switch2', 'xsx', 'xone', 'ios', 'android'].includes(k));
+  const shown = list.filter(x => !browse.day || (!x.m && calDate(x).getUTCDate() === browse.day));
+  let rows = '', lastKey = '';
+  for (const x of shown) {
+    const key = x.m ? 'tbd' : calDate(x).getUTCDate();
+    if (key !== lastKey) {
+      lastKey = key;
+      const dd = calDate(x), wd = GIORNI[(dd.getUTCDay() + 6) % 7];
+      rows += `<p class="calday">${x.m ? `${MESI[m]}, giorno da annunciare` : `${wd} ${key} ${MESI[m].toLowerCase()}`}${!x.m && dd < now ? ' · uscito' : ''}</p>`;
+    }
+    const n = list.indexOf(x), owned = S.games.find(g => (g.igdb && g.igdb === x.s) || tkey(g.name) === tkey(x.n));
+    const pl = (x.fp?.length ? x.fp : x.p).filter(k => PLAT[k]).slice(0, 4).map(k => platTag(k)).join('');
+    rows += `<button class="calrow" data-ex="cal:${n}">${imgChainHTML([igCover(x.c)])}<span><b>${esc(x.n)}</b><small>${pl}</small>${x.h >= 50 ? '<em>Molto atteso</em>' : ''}</span>${owned ? ownedChip(owned) : '<i>›</i>'}</button>`;
+  }
+  return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>Calendario uscite</h2><p>I giochi più importanti in arrivo, mese per mese</p></div></div>
+    <div class="calnav"><button data-calm="-1" ${canPrev ? '' : 'disabled'} aria-label="Mese precedente">‹</button><h3>${MESI[m]} ${y}</h3><button data-calm="1" ${canNext ? '' : 'disabled'} aria-label="Mese successivo">›</button></div>
+    ${plats.length > 1 ? `<div class="pf wrap exchips calpf"><button data-calp="" class="${browse.plat ? '' : 'on'}">Tutte</button>${plats.map(k => `<button data-calp="${k}" class="${browse.plat === k ? 'on' : ''}">${esc(platName(k))}</button>`).join('')}</div>` : ''}
+    <div class="calg">${GIORNI.map(g => `<span class="calh">${g}</span>`).join('')}${cells}</div>
+    ${browse.day ? `<button class="pill soft calall" data-calday="0">Mostra tutto il mese</button>` : ''}
+    <div class="callist">${rows || '<p class="empty" style="padding:30px 0">Nessuna uscita importante in questo mese.</p>'}</div>
+    <p class="note">Date da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornate ogni notte: possono cambiare se un gioco viene rinviato.</p>`;
+}
 async function sagaFor(name) {
   const k = tkey(name); if (k.length < 3) return null;
   const sh = await exploreGet(`explore/sagas/${tshard(k)}.json`) || {};
@@ -3146,13 +3223,11 @@ function browseHTML() {
 function renderSearch() {
   const main = $('#main');
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
-  if (browse && searchQ.trim().length < 2) { main.innerHTML = browseHTML(); hydrate(main); return; }
+  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
-    const rec = S.settings.recent || [];
-    main.innerHTML = `${rec.length ? `<p class="sect">Ricerche recenti</p><div class="recent">${rec.map(r => `<button data-recent="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
-      <div id="explore"></div>
+    main.innerHTML = `<div id="explore"></div>
       <div id="recs"></div>
-      <div class="empty" style="padding-top:${rec.length ? 30 : 60}px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
+      <div class="empty" style="padding-top:30px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
       <p>Anche solo l'inizio del nome, in italiano o in inglese. Aggiungi la console per filtrare (“zelda switch”).</p>
       <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
     showRecs(); showExplore();
@@ -3817,6 +3892,7 @@ $('#tabs').onclick = e => {
   tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: true }); if (tab === 'search') runSearch();
 };
 $('#q').oninput = e => { if (tab === 'search') { searchQ = e.target.value; runSearch(); } else { filter = e.target.value; renderList({ noExit: true }); } };
+$('#btnCal').onclick = () => openCalendar();
 $('#btnAdd').onclick = () => { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); };
 $('#btnSettings').onclick = openSettings;
 $('#btnTheme').onclick = () => {
@@ -3863,7 +3939,9 @@ $('#main').onclick = e => {
   const exg = t.closest('[data-exg]'); if (exg) return openBrowse('genre', exg.dataset.exg);
   const exs = t.closest('[data-exs]'); if (exs) { if (searchQ.trim()) { searchQ = ''; const qi = $('#q'); if (qi) qi.value = ''; } return openBrowse('saga', exs.dataset.exs); }
   if (t.closest('[data-exback]')) { browse = null; return renderSearch(); }
-  const rc = t.closest('[data-recent]'); if (rc) { searchQ = rc.dataset.recent; $('#q').value = searchQ; return runSearch(); }
+  const cm = t.closest('[data-calm]'); if (cm && browse?.cal) { let m = browse.m + +cm.dataset.calm, y = browse.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } Object.assign(browse, { m, y, day: 0 }); return renderSearch(); }
+  const cd = t.closest('[data-calday]'); if (cd && browse?.cal) { const d = +cd.dataset.calday; browse.day = browse.day === d ? 0 : d; renderSearch(); return $('.callist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const cp = t.closest('[data-calp]'); if (cp && browse?.cal) { browse.plat = cp.dataset.calp; browse.day = 0; return renderSearch(); }
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
   const rcb = t.closest('[data-rec]'); if (rcb) { const r = recRes[+rcb.dataset.rec]; if (r) return openDetail({ name: r.name, wd: r.wd, steamId: r.steamId, hltbId: r.hltbId, igdb: r.igdb, igdbCover: r.igdbCover, wpCover: r.cover ? bigWiki(r.cover, 600) : '', released: r.released, platforms: r.plats, platform: r.plats?.[0] || 'pc' }); }
   const rca = t.closest('[data-addrec]'); if (rca) { const r = recRes[+rca.dataset.addrec]; if (r) return openAddMenu(r, rca); }
