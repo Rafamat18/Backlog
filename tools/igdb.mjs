@@ -45,6 +45,20 @@ for (const t of await all('game_time_to_beats', 'game_id,hastily,normally,comple
 }
 console.log('Tempi di gioco:', ttb.size);
 
+// trailer su YouTube: per ogni gioco il video più adatto (trailer di lancio, ufficiale, di presentazione…)
+const vidScore = n => { n = (n || '').toLowerCase();
+  if (/review|let'?s play|walkthrough|speedrun|comparison|interview|developer diary|dev diary|behind the scenes|commercial|tv spot|livestream|stream/.test(n)) return -1;
+  return /launch trailer/.test(n) ? 7 : /^(official )?trailer$|official trailer/.test(n) ? 6 : /release (date )?trailer|story trailer|reveal trailer|final trailer/.test(n) ? 5 : /announce/.test(n) ? 4 : /gameplay trailer/.test(n) ? 3 : /trailer/.test(n) ? 2 : /teaser/.test(n) ? 1 : 0; };
+const vids = new Map();
+try {
+  for (const v of await all('game_videos', 'game,video_id,name')) {
+    if (!v.video_id || !/^[\w-]{11}$/.test(v.video_id)) continue;
+    const sc = vidScore(v.name); if (sc < 0) continue;
+    const cur = vids.get(v.game); if (!cur || sc > cur[1]) vids.set(v.game, [v.video_id, sc]);
+  }
+} catch (e) { console.log('Video non riusciti:', e.message); }
+console.log('Trailer:', vids.size);
+
 // tutti i giochi con copertina, più quelli senza copertina ma con i tempi di gioco
 const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date')).filter(g => g.cover || ttb.has(g.id));
 console.log('Giochi salvati:', games.length);
@@ -55,7 +69,9 @@ for (const g of games) {
   if (!g.slug) continue;
   const t = ttb.get(g.id) || [0, 0, 0, 0];
   const year = g.first_release_date ? new Date(g.first_release_date * 1000).getUTCFullYear() : 0;
-  (shards[key(g.slug)] ||= {})[g.slug] = [g.cover?.image_id || '', ...t, g.total_rating_count || 0, year];
+  const row = [g.cover?.image_id || '', ...t, g.total_rating_count || 0, year];
+  if (vids.has(g.id)) row.push(vids.get(g.id)[0]);
+  (shards[key(g.slug)] ||= {})[g.slug] = row;
 }
 await rm('igdb', { recursive: true, force: true });
 await mkdir('igdb', { recursive: true });

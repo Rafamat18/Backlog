@@ -183,6 +183,12 @@ img{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .factw .more small{color:var(--sub);font-weight:600}
 .fless{margin:0 0 8px}
+.trlink{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000;margin:6px 0 8px}
+.trlink img{width:100%;height:100%;object-fit:cover;opacity:.92;transition:transform .4s var(--spring)}.trlink:active img{transform:scale(.97)}
+.trplay{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#ff0033;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.trplay::after{content:"";position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
+.trlink span{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,.65);color:#fff;font:700 13px var(--round)}
+.trsearch{display:inline-block;margin:6px 0 4px;text-decoration:none}
 .pghead{display:flex;align-items:baseline;justify-content:space-between}.pghead h3{margin:0}.pgpc{font:900 26px var(--round);color:var(--accent)}
 .pgbar{position:relative;height:12px;margin:10px 0 6px;border-radius:6px;background:var(--card2);overflow:hidden}
 .pgbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#ffd23f));transition:width .6s var(--spring)}
@@ -1075,7 +1081,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.5 · 16 dicembre 2026';
+const APP_VERSION = '6.6 · 16 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2163,6 +2169,26 @@ async function factsFor(i) {
     return { facts: all, fanUrl: fan && fd.length ? fan.url : '', fanName: fan ? fan.wiki : '', itUrl: itw ? `https://it.wikipedia.org/wiki/${encodeURIComponent(itw.replace(/ /g, '_'))}` : '', enUrl: enw ? `https://en.wikipedia.org/wiki/${encodeURIComponent(enw.replace(/ /g, '_'))}` : '' };
   })();
 }
+// ---------- Trailer (YouTube, dai video collegati al gioco su IGDB) ----------
+function trailerBoxHTML() {
+  return `<div class="box trailw" id="trailBox"><h3>Trailer</h3><div class="trbody"><p class="small">Cerco il trailer…</p></div></div>`;
+}
+async function loadTrailer(me) {
+  const g = me.uid && findGame(me.uid), i = me.info || {};
+  const name = i.enName || i.name || g?.origName || g?.name || '';
+  const slugs = [...new Set([g?.igdb, i.igdb, g?.igdbGuess, name && igdbSlug(name)].filter(Boolean))];
+  let vid = '';
+  for (const sl of slugs) { const d = await igdbData(sl).catch(() => null); if (d?.video) { vid = d.video; break; } }
+  if (cur !== me) return;
+  const body = $('#trailBox .trbody'); if (!body) return;
+  const q = encodeURIComponent(`${name} trailer`);
+  body.innerHTML = vid
+    ? `<a class="trlink" href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener" aria-label="Guarda il trailer di ${esc(name)} su YouTube">
+        <img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${vid}/mqdefault.jpg'"><i class="trplay" aria-hidden="true"></i><span>Guarda su YouTube</span></a>
+       <p class="small">Trailer ufficiale collegato al gioco su IGDB · <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">altri trailer</a></p>`
+    : `<a class="pill soft trsearch" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ Cerca il trailer su YouTube</a>
+       <p class="small">Per questo gioco non c'è un trailer collegato: si apre la ricerca su YouTube.</p>`;
+}
 function factsBoxHTML() {
   return `<div class="box plotw factw" id="factBox"><div class="ptoggle"><span><b>Curiosità</b><small>Sto cercando curiosità…</small></span></div></div>`;
 }
@@ -2502,8 +2528,8 @@ async function igdbData(slug) {
   igdbShards[k] ||= fetch(`igdb/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const row = (await igdbShards[k])[slug];
   if (!row) return null;
-  const [cover, main, extra, comp, count, ratings, year] = row;
-  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings, year: year || 0 };
+  const [cover, main, extra, comp, count, ratings, year, video] = row;
+  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings, year: year || 0, video: video || '' };
 }
 // slug di IGDB ricavato dal titolo inglese, per i giochi che su Wikidata non hanno il collegamento
 const igdbSlug = name => fold(name).replace(/ and /g, ' ').trim().replace(/ +/g, '-');
@@ -3975,6 +4001,7 @@ function renderDetail(fx = {}) {
     h += hltbHTML(g, p, i);
     if (g.status === 'completed' && i) h += plotBoxHTML();
     if (i) h += factsBoxHTML();
+    h += trailerBoxHTML();
   } else {
     if (plats.length > 1) h += `<div class="line" style="margin-top:18px;background:var(--card);border-radius:12px;padding:0 14px"><span>Piattaforma</span>${platSelect('data-pplat', plats, cur.pplat || plats[0])}</div>`;
     h += `<div class="addrow">${ORDER.map(k => `<button data-addstatus="${k}" style="color:${STATUS[k].color}">${ICONS[STATUS[k].icon]}${STATUS[k].label}</button>`).join('')}</div>`;
@@ -4015,6 +4042,7 @@ function renderDetail(fx = {}) {
   loadPrices(cur);
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
+  if ($('#trailBox', el)) loadTrailer(cur);
 
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
