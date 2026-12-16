@@ -1075,7 +1075,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.4 · 14 dicembre 2026';
+const APP_VERSION = '6.5 · 16 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3462,6 +3462,8 @@ async function showExplore() {
   if (!$('#explore') || searchQ.trim().length >= 2 || browse) return;
   let h = '';
   for (const c of tr?.charts || []) {
+    // "I più attesi": fuori i giochi già usciti nel frattempo (hanno una data passata o già delle recensioni)
+    if (c.key === 'wanted') c.games = c.games.filter(x => !(x.d && x.d * 1000 <= Date.now()) && (x.r || 0) < 3);
     if (!c.games.length) continue;
     exLists[c.key] = c.games;
     h += `<p class="sect">${esc(c.title)}</p><div class="exrow">${c.games.slice(0, 20).map((x, n) => `<button class="exitem" data-ex="${c.key}:${n}" aria-label="${esc(x.n)}"><i class="exrank">${n + 1}</i>${imgChainHTML([igCover(x.c)])}<span>${esc(x.n)}</span></button>`).join('')}</div>`;

@@ -45,9 +45,11 @@ for (const [key, title, type, released, minRev = 0] of charts) {
   const prim = await q('popularity_primitives', `fields game_id,value; where popularity_type = ${type.id}; sort value desc; limit 300;`);
   const ids = prim.map(p => p.game_id);
   if (!ids.length) continue;
-  const gs = await q('games', `fields ${GF}; where id = (${ids.join(',')}); limit 300;`);
+  const gs = await q('games', `fields ${GF},release_dates.date,game_status; where id = (${ids.join(',')}); limit 300;`);
   const byId = new Map(gs.map(g => [g.id, g]));
-  const list = ids.map(i => byId.get(i)).filter(g => g && isMain(g) && g.cover && (g.total_rating_count || 0) >= minRev && (released ? g.first_release_date && g.first_release_date < now : !g.first_release_date || g.first_release_date > now - 30 * 86400)).slice(0, 30).map(row);
+  // "più attesi": solo giochi non ancora usciti su nessuna piattaforma (né in accesso anticipato) e senza recensioni
+  const out = g => (g.release_dates || []).some(r => r.date && r.date <= now) || (g.first_release_date && g.first_release_date <= now) || [4, 6].includes(g.game_status) || (g.total_rating_count || 0) >= 3;
+  const list = ids.map(i => byId.get(i)).filter(g => g && isMain(g) && g.cover && (g.total_rating_count || 0) >= minRev && (released ? g.first_release_date && g.first_release_date < now : !out(g))).slice(0, 30).map(g => released ? row(g) : { ...row(g), d: g.first_release_date || 0 });
   trending.push({ key, title, games: list });
   console.log(title, list.length);
 }
