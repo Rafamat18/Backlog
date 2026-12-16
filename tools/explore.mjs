@@ -42,10 +42,16 @@ const charts = [
 const trending = [];
 for (const [key, title, type, released, minRev = 0] of charts) {
   if (!type) continue;
-  const prim = await q('popularity_primitives', `fields game_id,value; where popularity_type = ${type.id}; sort value desc; limit 300;`);
-  const ids = prim.map(p => p.game_id);
+  // per "i più attesi" se ne leggono di più: la classifica di IGDB contiene anche molti giochi già usciti, che si scartano
+  const prim = [];
+  for (let off = 0; off < (released ? 300 : 1500); off += 500) {
+    const part = await q('popularity_primitives', `fields game_id,value; where popularity_type = ${type.id}; sort value desc; limit ${released ? 300 : 500}; offset ${off};`);
+    prim.push(...part); if (part.length < 300) break;
+  }
+  const ids = [...new Set(prim.map(p => p.game_id))];
   if (!ids.length) continue;
-  const gs = await q('games', `fields ${GF},release_dates.date,game_status; where id = (${ids.join(',')}); limit 300;`);
+  const gs = [];
+  for (let k = 0; k < ids.length; k += 400) gs.push(...await q('games', `fields ${GF},release_dates.date,game_status; where id = (${ids.slice(k, k + 400).join(',')}); limit 400;`));
   const byId = new Map(gs.map(g => [g.id, g]));
   // "più attesi": solo giochi non ancora usciti su nessuna piattaforma (né in accesso anticipato) e senza recensioni
   const out = g => (g.release_dates || []).some(r => r.date && r.date <= now) || (g.first_release_date && g.first_release_date <= now) || [4, 6].includes(g.game_status) || (g.total_rating_count || 0) >= 3;
