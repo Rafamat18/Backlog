@@ -4651,13 +4651,15 @@ D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].cli
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
-  for (const g of S.games.filter(g => g.info && (!g.info.ttb || g.info.ttb.est) && g.ttbV !== 2)) {
+  const reT = S.games.filter(g => g.info && (!g.info.ttb || g.info.ttb.est) && g.ttbV !== 2);
+  for (const g of reT) {
     g.ttbV = 2;
     try {
       const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), +String(g.info.released || g.released || '').slice(0, 4) || 0);
       if (t) g.info.ttb = t; else if (g.info.ttb?.est) g.info.ttb = null;
     } catch {}
   }
+  if (reT.length) { save(); render(); }
   // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
   const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && ((g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))) || (!hasCover(g) && (g.coverTry || 0) < 3))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
