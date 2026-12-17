@@ -1081,7 +1081,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.6 · 16 dicembre 2026';
+const APP_VERSION = '6.7 · 17 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1140,7 +1140,7 @@ const SAMPLES = [
   [0,'The Legend of Zelda: The Minish Cap','completed',4,18,'gba'],[0,'God of War: Chains of Olympus','backlog',0,0,'psp'],
   [632470,'Disco Elysium - The Final Cut','backlog',0,0,'pc'],[1903340,'Clair Obscur: Expedition 33','backlog',0,0,'pc'],[413150,'Stardew Valley','backlog',0,0,'pc']
 ];
-const refTime = (g, i) => +(g.hltb && g.hltb.main) || +(i?.ttb?.main) || i?.playtime || 0;
+const refTime = (g, i) => +(g.hltb && g.hltb.main) || (i?.ttb?.est ? 0 : +(i?.ttb?.main)) || i?.playtime || 0;
 const MEDALS = [
   ['start','GO','Si parte', (g) => !!g.startedAt || g.hours > 0],
   ['h10','10','10 ore', (g) => g.hours >= 10],
@@ -2969,7 +2969,7 @@ async function loadInfo(ref) {
   // Quale fonte vince: HowLongToBeat (migliaia di giocatori) > tempi raccolti a mano da HowLongToBeat e recensioni > IGDB (pochi giocatori, solo se sensati) > stima
   const ig = i.ttb;
   i.ttb = ht || ig || null;
-  if (!i.ttb) { try { i.ttb = await estimateTimes(i); } catch {} }
+  // niente stime: se nessuna fonte ha i tempi del gioco, restano vuoti
   i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
   return i;
@@ -3270,7 +3270,7 @@ const DUR_RANGES = [['all', 'Tutte', 0, Infinity], ['s', 'Fino a 10 h', 0, 10], 
 const durGet = () => Object.assign({ kind: 'main', range: 'all' }, (S.settings.dur || {})[tab] || {});
 function durSet(v) { S.settings.dur ||= {}; S.settings.dur[tab] = Object.assign(durGet(), v); save(); }
 function timeOf(g, kind = 'main') {
-  const mine = +(g.hltb?.[kind]) || 0, auto = +(g.info?.ttb?.[kind]) || 0;
+  const mine = +(g.hltb?.[kind]) || 0, auto = g.info?.ttb?.est ? 0 : +(g.info?.ttb?.[kind]) || 0;
   let t = mine || auto;
   if (!t && kind !== 'main') t = 0;
   return t;
@@ -3919,7 +3919,7 @@ function statsHTML(g, i) {
 // ---------- HowLongToBeat ----------
 const HLTB_ROWS = [['main', 'Storia principale'], ['extra', 'Storia + extra'], ['comp', 'Completista']];
 function hltbHTML(g, p, i) {
-  const mine = (g && g.hltb) || {}, auto = i?.ttb || p.ttb || null;
+  const auto0 = i?.ttb || p.ttb || null, mine = (g && g.hltb) || {}, auto = auto0?.est ? null : auto0;
   const val = k => +mine[k] || +(auto && auto[k]) || 0;
   const hid = (g && g.hltbId) || p.hltbId || i?.hltbId;
   const url = hid ? `https://howlongtobeat.com/game/${encodeURIComponent(hid)}` : `https://howlongtobeat.com/?q=${encodeURIComponent(i?.enName || p.name)}`;
@@ -3934,7 +3934,7 @@ function hltbHTML(g, p, i) {
   const src = auto?.est ? `Stima: mediana di ${auto.basis ? auto.basis.toLocaleString('it-IT') + ' ' : ''}giochi ${auto.est === 'series' ? 'della serie ' + esc(auto.label) : auto.est === 'genre' ? 'del genere ' + esc(auto.label) : 'di ogni genere'} su HowLongToBeat. Il gioco non è ancora nella raccolta: puoi scrivere i tempi esatti qui sopra.`
     : auto?.src === 'manual' ? `Tempi da ${esc(auto.label)}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi dei giocatori su IGDB'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
-    : g ? 'Per questo gioco i tempi non sono nella raccolta (succede soprattutto con le uscite dopo il 2023): puoi copiarli da HowLongToBeat e restano salvati qui.' : 'Tempi non disponibili per questo gioco.';
+    : g ? 'Per questo gioco non ci sono ancora tempi affidabili (niente stime: solo dati veri dei giocatori). Se li trovi su HowLongToBeat puoi scriverli qui sopra e restano salvati.' : 'Tempi non ancora disponibili per questo gioco.';
   return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
     ${g && any && g.hours ? `<p class="small" style="margin-top:4px">La linea indica le tue ${Math.round(g.hours)} ore.</p>` : ''}
     ${i?.playtime ? `<p class="small">Media dei giocatori su RAWG: ~${i.playtime} ore.</p>` : ''}
@@ -3969,10 +3969,10 @@ function renderDetail(fx = {}) {
   const plats = i?.platforms?.length ? i.platforms : (cur.preview?.platforms?.length ? cur.preview.platforms : ['pc']);
 
   const pk = p.platform || 'pc', yy = yearOf(p, i), hcs = caseFor(pk, yy, discsOf(p));
-  const mainT = +(g?.hltb?.main) || i?.ttb?.main;
+  const mainT = +(g?.hltb?.main) || (i?.ttb?.est ? 0 : i?.ttb?.main);
   const hstats = [
     i?.metacritic ? `<span class="hs"><b>${i.metacritic}</b><small>Metacritic</small></span>` : '',
-    mainT ? `<span class="hs"><b>${i?.ttb?.est && !+(g?.hltb?.main) ? '~' : ''}${fmtH(mainT)}</b><small>per la storia</small></span>` : '',
+    mainT ? `<span class="hs"><b>${fmtH(mainT)}</b><small>per la storia</small></span>` : '',
     yy ? `<span class="hs"><b>${yy}</b><small>uscita</small></span>` : '',
     i?.genres?.[0] ? `<span class="hs"><b>${esc(i.genres[0])}</b><small>genere</small></span>` : '',
     i?.series ? `<span class="hs"><b>${esc(i.series)}</b><small>serie</small></span>` : ''

@@ -1,299 +1,419 @@
 {
- "_nota": "Tempi aggiunti a mano per giochi assenti dalla raccolta PlayMyData (che si ferma a inizio 2024). Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori, fonte]. 0 = dato non disponibile. Se la fonte manca, i valori sono medie dei giocatori di HowLongToBeat riportate da altri siti.",
- "Pokémon Emerald": [
-  2004,
-  30.5,
-  65.5,
-  205,
-  0
- ],
- "Hades II": [
-  2025,
-  31,
-  52.5,
-  104,
-  0
- ],
- "Death Stranding 2: On the Beach": [
-  2025,
-  35.5,
-  64,
-  0,
-  0
- ],
- "Clair Obscur: Expedition 33": [
-  2025,
-  25,
-  37,
-  57,
-  0
- ],
- "Donkey Kong Bananza": [
-  2025,
-  20,
-  0,
-  0,
-  0
- ],
- "Grand Theft Auto VI": [
-  2026,
-  60,
-  110,
-  200,
-  0,
-  "recensioni (VGC, Kotaku) in attesa dei dati di HowLongToBeat"
- ],
- "Silent Hill f": [
-  2025,
-  11,
-  17,
-  35.5,
-  0
- ],
- "Silent Hill 2": [
-  2024,
-  16,
-  19,
-  31,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Silent Hill: Townfall": [
-  2026,
-  13,
-  18,
-  28,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Final Fantasy VII Rebirth": [
-  2024,
-  40,
-  70,
-  105,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Black Myth: Wukong": [
-  2024,
-  28,
-  40,
-  55,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Kingdom Come: Deliverance II": [
-  2025,
-  55,
-  90,
-  135,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Elden Ring Nightreign": [
-  2025,
-  20,
-  35,
-  55,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Hollow Knight: Silksong": [
-  2025,
-  30,
-  43,
-  60,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Ghost of Yōtei": [
-  2025,
-  25,
-  40,
-  62,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Ghost of Yotei": [
-  2025,
-  25,
-  40,
-  62,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Metaphor: ReFantazio": [
-  2024,
-  66,
-  88,
-  120,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Astro Bot": [
-  2024,
-  11,
-  15,
-  20,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "The Legend of Zelda: Echoes of Wisdom": [
-  2024,
-  18,
-  25,
-  32,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Indiana Jones and the Great Circle": [
-  2024,
-  16,
-  26,
-  40,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Stellar Blade": [
-  2024,
-  25,
-  35,
-  48,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Dragon's Dogma 2": [
-  2024,
-  31,
-  55,
-  90,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Like a Dragon: Infinite Wealth": [
-  2024,
-  46,
-  72,
-  125,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Star Wars Outlaws": [
-  2024,
-  22,
-  40,
-  60,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Prince of Persia: The Lost Crown": [
-  2024,
-  20,
-  27,
-  37,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Monster Hunter Wilds": [
-  2025,
-  20,
-  45,
-  100,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Split Fiction": [
-  2025,
-  13,
-  15,
-  18,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Assassin's Creed Shadows": [
-  2025,
-  33,
-  60,
-  95,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Doom: The Dark Ages": [
-  2025,
-  13,
-  17,
-  26,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Metroid Prime 4: Beyond": [
-  2025,
-  15,
-  19,
-  25,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Pokémon Legends: Z-A": [
-  2025,
-  28,
-  38,
-  60,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "The Outer Worlds 2": [
-  2025,
-  28,
-  45,
-  70,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Avowed": [
-  2025,
-  25,
-  40,
-  60,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Borderlands 4": [
-  2025,
-  30,
-  50.5,
-  109.5,
-  0
- ],
- "Dying Light: The Beast": [
-  2025,
-  20,
-  32,
-  50,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Crimson Desert": [
-  2026,
-  65,
-  100,
-  160,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Elden Ring: Shadow of the Erdtree": [
-  2024,
-  22,
-  30,
-  50,
-  0,
-  "media di HowLongToBeat e delle recensioni"
- ],
- "Banishers: Ghosts of New Eden": [
-  2024,
-  23,
-  45,
-  61.5,
-  0
- ]
+"_nota": "Tempi aggiunti a mano per giochi assenti dalla raccolta PlayMyData (che si ferma a inizio 2024). Formato: nome inglese -> [anno, storia, storia+extra, completista, giocatori, fonte]. 0 = dato non disponibile. Solo dati veri dei giocatori di HowLongToBeat, letti dove vengono ripubblicati (es. Deku Deals, GOG); nessuna stima.",
+"Pokémon Emerald": [
+2004,
+30.5,
+65.5,
+205,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Hades II": [
+2025,
+31,
+52.5,
+104,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Death Stranding 2: On the Beach": [
+2025,
+35.5,
+64,
+0,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Clair Obscur: Expedition 33": [
+2025,
+25,
+37,
+57,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Donkey Kong Bananza": [
+2025,
+20,
+0,
+0,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Grand Theft Auto VI": [
+2026,
+60,
+110,
+200,
+0,
+"recensioni (VGC, Kotaku) in attesa dei dati di HowLongToBeat"
+],
+"Silent Hill f": [
+2025,
+11,
+17,
+35.5,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Silent Hill 2": [
+2024,
+16,
+19,
+31,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Silent Hill: Townfall": [
+2026,
+13,
+18,
+28,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Final Fantasy VII Rebirth": [
+2024,
+40,
+70,
+105,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Black Myth: Wukong": [
+2024,
+28,
+40,
+55,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Kingdom Come: Deliverance II": [
+2025,
+55,
+90,
+135,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Elden Ring Nightreign": [
+2025,
+20,
+35,
+55,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Hollow Knight: Silksong": [
+2025,
+30,
+43,
+60,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Ghost of Yōtei": [
+2025,
+25,
+40,
+62,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Ghost of Yotei": [
+2025,
+25,
+40,
+62,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Metaphor: ReFantazio": [
+2024,
+66,
+88,
+120,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Astro Bot": [
+2024,
+11,
+15,
+20,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"The Legend of Zelda: Echoes of Wisdom": [
+2024,
+18,
+25,
+32,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Indiana Jones and the Great Circle": [
+2024,
+16,
+26,
+40,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Stellar Blade": [
+2024,
+25,
+35,
+48,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Dragon's Dogma 2": [
+2024,
+31,
+55,
+90,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Like a Dragon: Infinite Wealth": [
+2024,
+46,
+72,
+125,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Star Wars Outlaws": [
+2024,
+22,
+40,
+60,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Prince of Persia: The Lost Crown": [
+2024,
+20,
+27,
+37,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Monster Hunter Wilds": [
+2025,
+20,
+45,
+100,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Split Fiction": [
+2025,
+13,
+15,
+18,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Assassin's Creed Shadows": [
+2025,
+33,
+60,
+95,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Doom: The Dark Ages": [
+2025,
+13,
+17,
+26,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Metroid Prime 4: Beyond": [
+2025,
+15,
+19,
+25,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Pokémon Legends: Z-A": [
+2025,
+28,
+38,
+60,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"The Outer Worlds 2": [
+2025,
+28,
+45,
+70,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Avowed": [
+2025,
+25,
+40,
+60,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Borderlands 4": [
+2025,
+30,
+50.5,
+109.5,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Dying Light: The Beast": [
+2025,
+20,
+32,
+50,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Crimson Desert": [
+2026,
+65,
+100,
+160,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Elden Ring: Shadow of the Erdtree": [
+2024,
+22,
+30,
+50,
+0,
+"media di HowLongToBeat e delle recensioni"
+],
+"Banishers: Ghosts of New Eden": [
+2024,
+23,
+45,
+61.5,
+0,
+"HowLongToBeat (riportati da siti di giochi)"
+],
+"Mouthwashing": [
+2024,
+2.5,
+3,
+3.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Princess Peach: Showtime!": [
+2024,
+7.5,
+9.5,
+18,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Dread Delusion": [
+2024,
+23,
+26.5,
+34.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Rift of the NecroDancer": [
+2025,
+5,
+10,
+0,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"The Plucky Squire": [
+2024,
+8.5,
+9.5,
+10.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Cat Quest III": [
+2024,
+6,
+8,
+10,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Blasphemous 2": [
+2023,
+16.5,
+21,
+26.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Final Fantasy Tactics: The Ivalice Chronicles": [
+2025,
+37,
+46,
+63.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"BALL x PIT": [
+2025,
+19.5,
+25,
+36.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Shinobi: Art of Vengeance": [
+2025,
+9.5,
+13.5,
+17.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Rhythm Heaven Groove": [
+2026,
+6,
+11.5,
+31.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Rhythm Paradise Groove": [
+2026,
+6,
+11.5,
+31.5,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Super Meat Boy 3D": [
+2026,
+5,
+10.5,
+18,
+0,
+"HowLongToBeat (via Deku Deals)"
+],
+"Enotria: The Last Song": [
+2024,
+12.5,
+20.5,
+25,
+0,
+"HowLongToBeat (via Deku Deals)"
+]
 }
