@@ -30,9 +30,9 @@ for (let d = 0; d < 10; d++) {
   }
   console.log('cifra', d, 'righe', rows.length, 'giochi', Object.keys(out).length);
 }
-const ids = await sparql(`SELECT ?item ?mc WHERE { ?item wdt:P1712 ?mc . FILTER(STRSTARTS(?mc, "game/")) }`);
+const ids = await sparql(`SELECT ?item ?mc WHERE { ?item wdt:P1712 ?mc . ?item wdt:P31 wd:Q7889 }`);
 for (const b of ids) { const q = Q(b.item.value); (out[q] ||= { p: {} }).m = b.mc.value; }
-console.log('Pagine Metacritic:', ids.length);
+console.log('Pagine Metacritic:', ids.length, ids.slice(0, 5).map(b => b.mc.value));
 // voto generale: quello della piattaforma con più recensioni non è noto, quindi il più alto tra le piattaforme
 const shards = {};
 let withC = 0, withU = 0;
