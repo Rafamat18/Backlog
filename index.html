@@ -1081,7 +1081,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.7 · 17 dicembre 2026';
+const APP_VERSION = '6.8 · 21 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1221,7 +1221,7 @@ async function gh(path, opts = {}) {
   if (!r.ok) throw new Error('GitHub non risponde (' + r.status + ').');
   return r.json();
 }
-const syncPayload = () => JSON.stringify({ app: 'backlog', v: 1, updated: Date.now(), games: S.games.filter(g => !g.sample).map(slimGame), deleted: S.deleted || {} });
+const syncPayload = () => JSON.stringify({ app: 'backlog', v: 1, updated: Date.now(), epoch: S.settings.sync?.epoch || 0, games: S.games.filter(g => !g.sample).map(slimGame), deleted: S.deleted || {} });
 async function syncFindGist() {
   for (let page = 1; page <= 5; page++) {
     const list = await gh(`/gists?per_page=100&page=${page}`);
@@ -1298,7 +1298,17 @@ async function syncNow(manual) {
   syncing = true;
   try {
     const remote = await syncPull();
-    let changed = remote ? syncMerge(remote) : false;
+    let changed = false;
+    // un altro dispositivo è stato scelto come "riferimento": qui si prendono le sue liste così come sono, senza unirle
+    if (remote && (remote.epoch || 0) > (S.settings.sync.epoch || 0)) {
+      await store.set('backupSync', { at: Date.now(), games: S.games, deleted: S.deleted || {} });
+      const n0 = S.games.filter(g => !g.sample).length;
+      S.games = (remote.games || []).map(r => { const g = newGame(r); gameSigs.set(g.uid, sigOf(g)); return g; });
+      S.deleted = remote.deleted || {};
+      S.settings.sync.epoch = remote.epoch;
+      changed = true;
+      toast(`Liste prese dal dispositivo di riferimento (${S.games.length} giochi, prima ${n0}). La copia precedente è salvata nelle Impostazioni.`);
+    } else changed = remote ? syncMerge(remote) : false;
     const rec = await syncRecover();
     if (rec) { changed = true; toast(rec === 1 ? 'Ho recuperato un gioco sparito per errore' : `Ho recuperato ${rec} giochi spariti per errore`); }
     if (changed) { store.set('state', S); if (!cur) render({ noExit: true }); }
@@ -1332,6 +1342,9 @@ function syncBoxHTML() {
     <p style="margin:0 0 6px;font-size:15px">Attiva su questo dispositivo: ogni modifica arriva da sola agli altri dispositivi collegati con lo stesso codice.</p>
     <p class="small" id="syncMsg" style="margin:0 0 10px">${syncStatusHTML()}</p>
     <button class="btn" id="syncNow" style="color:var(--accent)">Sincronizza adesso</button>
+    <button class="btn" id="syncRef">Usa questo dispositivo come riferimento</button>
+    <p class="small" style="margin:2px 0 10px">Se un dispositivo ha liste sbagliate: tocca qui su quello con le liste <b>giuste</b>. Gli altri, alla prossima apertura, prendono queste liste così come sono (senza unirle) e tengono una copia di quelle vecchie.</p>
+    <button class="btn" id="syncUndo" hidden>Ripristina le liste di prima su questo dispositivo</button>
     <button class="btn" id="syncOff" style="color:var(--red)">Disattiva su questo dispositivo</button></div>`;
   return `<div class="box"><h3>Sincronizzazione automatica</h3>
     <p style="margin:0 0 8px;font-size:15px">Tieni le stesse liste su iPhone e iPad. Serve un codice di accesso di GitHub, gratuito, da creare una volta sola:</p>
@@ -1354,6 +1367,30 @@ function bindSyncBox(sh) {
     catch (e) { m.innerHTML = `<span style="color:var(--red)">${esc(e.message)}</span>`; on.disabled = false; }
   };
   if (now) now.onclick = () => syncNow(true);
+  const ref = $('#syncRef', sh), undo = $('#syncUndo', sh);
+  if (ref) ref.onclick = async () => {
+    const n = S.games.filter(g => !g.sample).length;
+    if (!confirm(`Le liste di questo dispositivo (${n} giochi) diventano quelle giuste per tutti. Gli altri dispositivi le prenderanno così come sono e le loro differenze verranno sostituite. Continuare?`)) return;
+    ref.disabled = true;
+    S.settings.sync.epoch = Date.now(); save();
+    try {
+      await gh('/gists/' + S.settings.sync.gist, { method: 'PATCH', body: JSON.stringify({ files: { [SYNC_FILE]: { content: syncPayload() } } }) });
+      S.settings.sync.last = Date.now(); S.settings.sync.err = ''; store.set('state', S);
+      toast('Fatto: ora apri l\'app sugli altri dispositivi');
+    } catch (e) { toast(e.message || 'Non riuscito, riprova'); }
+    ref.disabled = false;
+    const m = $('#syncMsg', sh); if (m) m.innerHTML = syncStatusHTML();
+  };
+  if (undo) store.get('backupSync').then(b => {
+    if (!b?.games?.length) return;
+    undo.hidden = false;
+    undo.textContent = `Ripristina le liste di prima (${b.games.filter(g => !g.sample).length} giochi, ${new Date(b.at).toLocaleDateString('it-IT')})`;
+    undo.onclick = () => {
+      if (!confirm('Rimettere su questo dispositivo le liste che c\'erano prima? Attenzione: con la sincronizzazione attiva verranno unite a quelle degli altri dispositivi.')) return;
+      S.games = b.games.map(r => newGame(r)); S.deleted = b.deleted || {}; save(); store.set('backupSync', null);
+      toast('Liste di prima ripristinate'); closeSheet(); render({ noExit: true });
+    };
+  });
   if (off) off.onclick = () => { S.settings.sync = null; save(); toast('Sincronizzazione disattivata su questo dispositivo'); closeSheet(); };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
