@@ -69,7 +69,7 @@ try {
 console.log('Trailer:', vids.size);
 
 // tutti i giochi con copertina, più quelli senza copertina ma con i tempi di gioco
-const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date')).filter(g => g.cover || ttb.has(g.id));
+const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date,aggregated_rating,aggregated_rating_count,rating,rating_count')).filter(g => g.cover || ttb.has(g.id));
 console.log('Giochi salvati:', games.length);
 
 const shards = {};
@@ -79,8 +79,12 @@ for (const g of games) {
   const t = ttb.get(g.id) || [0, 0, 0, 0];
   const year = g.first_release_date ? new Date(g.first_release_date * 1000).getUTCFullYear() : 0;
   const row = [g.cover?.image_id || '', ...t, g.total_rating_count || 0, year];
-  if (vids.has(g.id)) row.push(vids.get(g.id)[0]);
-  if (['stranger-than-heaven', 'grand-theft-auto-vi', 'hollow-knight-silksong', 'the-witcher-4', 'elden-ring-nightreign'].includes(g.slug)) console.log('Trailer scelto', g.slug, vids.get(g.id));
+  // [7] trailer, [8] voto critica (media delle testate raccolte da IGDB, 0-100), [9] n. recensioni, [10] voto utenti IGDB (0-100), [11] n. voti
+  const crit = (g.aggregated_rating_count || 0) >= 3 ? Math.round(g.aggregated_rating) : 0, usr = (g.rating_count || 0) >= 5 ? Math.round(g.rating) : 0;
+  row.push(vids.get(g.id)?.[0] || '');
+  if (crit || usr) row.push(crit, crit ? g.aggregated_rating_count : 0, usr, usr ? g.rating_count : 0);
+  while (row.length && (row[row.length - 1] === '' || row[row.length - 1] === 0) && row.length > 7) row.pop();
+  if (['elden-ring', 'hollow-knight-silksong', 'clair-obscur-expedition-33', 'mouthwashing'].includes(g.slug)) console.log('Voti', g.slug, row.slice(7));
   (shards[key(g.slug)] ||= {})[g.slug] = row;
 }
 await rm('igdb', { recursive: true, force: true });

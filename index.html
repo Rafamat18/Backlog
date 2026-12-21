@@ -2233,24 +2233,34 @@ async function metaFor(wd) {
 const mcSlug = n => fold(n).replace(/ and /g, ' ').trim().replace(/\s+/g, '-');
 const mcColor = c => c >= 75 ? '#00ce7a' : c >= 50 ? '#ffbd3f' : '#ff6874';
 function metaBoxHTML(g, p, i) {
-  return `<div class="box mcbox" id="mcBox"><h3>Metacritic</h3><div class="mcrow"><div class="mct"><span class="mcs mcload"></span><small>Critica</small></div><div class="mct"><span class="mcs mcu mcload"></span><small>Utenti</small></div></div></div>`;
+  return `<div class="box mcbox" id="mcBox"><h3>Voti</h3><div class="mcrow"><div class="mct"><span class="mcs mcload"></span><small>Critica</small></div><div class="mct"><span class="mcs mcu mcload"></span><small>Utenti</small></div></div></div>`;
+}
+async function igdbFor(me) {
+  const g = me.uid && findGame(me.uid), i = me.info || {};
+  const name = i.enName || i.name || g?.origName || g?.name || '';
+  for (const sl of [...new Set([g?.igdb, i.igdb, g?.igdbGuess, name && igdbSlug(name)].filter(Boolean))]) { const d = await igdbData(sl).catch(() => null); if (d) return d; }
+  return null;
 }
 async function loadMeta(me) {
   const g = me.uid && findGame(me.uid), i = me.info || {};
   const wd = g?.wd || i.wd || me.wd;
-  const m = await metaFor(wd).catch(() => null);
+  const [m, ig] = await Promise.all([metaFor(wd).catch(() => null), igdbFor(me).catch(() => null)]);
   if (cur !== me) return;
   const box = $('#mcBox'); if (!box) return;
   const name = i.enName || i.name || g?.origName || g?.name || '';
   const url = m?.m ? `https://www.metacritic.com/${m.m.replace(/^game\/[^/]+\//, 'game/')}/` : `https://www.metacritic.com/game/${mcSlug(name)}/`;
   const search = `https://www.metacritic.com/search/${encodeURIComponent(name)}/?category=13`;
-  const c = m?.c || 0, u = m?.u || 0;
-  box.innerHTML = `<h3>Metacritic</h3>
+  // critica: il Metascore se c'è, altrimenti la media delle recensioni raccolte da IGDB; utenti: Metacritic se c'è, altrimenti IGDB
+  const mc = m?.c || 0, ic = ig?.crit || 0, c = mc || ic;
+  const mu = m?.u || 0, iu = ig?.usr ? ig.usr / 10 : 0, u = mu || iu;
+  const cLab = mc ? 'Metascore' : ic ? `media di ${ig.critN} recensioni` : 'non ancora disponibile';
+  const uLab = mu ? 'User score Metacritic' : iu ? `${ig.usrN} voti su IGDB` : 'non ancora disponibile';
+  box.innerHTML = `<h3>Voti</h3>
     <a class="mcrow" href="${url}" target="_blank" rel="noopener" aria-label="Apri ${esc(name)} su Metacritic">
-      <div class="mct"><span class="mcs" style="${c ? `background:${mcColor(c)}` : ''}">${c || '–'}</span><small>Critica<br><i>${c ? 'Metascore' : 'non disponibile qui'}</i></small></div>
-      <div class="mct"><span class="mcs mcu" style="${u ? `border-color:${mcColor(u * 10)};color:${mcColor(u * 10)}` : ''}">${u ? u.toFixed(1) : '–'}</span><small>Utenti<br><i>${u ? 'User score' : 'vedi su Metacritic'}</i></small></div>
+      <div class="mct"><span class="mcs" style="${c ? `background:${mcColor(c)}` : ''}">${c || '–'}</span><small>Critica<br><i>${cLab}</i></small></div>
+      <div class="mct"><span class="mcs mcu" style="${u ? `border-color:${mcColor(u * 10)};color:${mcColor(u * 10)}` : ''}">${u ? u.toFixed(1) : '–'}</span><small>Utenti<br><i>${uLab}</i></small></div>
     </a>
-    <p class="small">${c ? 'Voto della critica da Wikidata, aggiornato ogni settimana' : 'Wikidata non ha ancora il voto di questo gioco'} · tocca per aprire la pagina su Metacritic con i voti di oggi · <a href="${search}" target="_blank" rel="noopener">cerca su Metacritic</a></p>`;
+    <p class="small">${mc ? 'Metascore da Wikidata' : ic ? 'Critica: media delle testate raccolte da IGDB' : ''}${(mc || ic) && u ? ' · ' : ''}${mu ? 'utenti da Metacritic' : iu ? 'utenti: voto medio dei giocatori su IGDB' : ''} · tocca per aprire Metacritic · <a href="${search}" target="_blank" rel="noopener">cerca su Metacritic</a></p>`;
 }
 function trailerBoxHTML() {
   return `<div class="box trailw" id="trailBox"><h3>Trailer</h3><div class="trbody"><p class="small">Cerco il trailer…</p></div></div>`;
@@ -2610,8 +2620,8 @@ async function igdbData(slug) {
   igdbShards[k] ||= fetch(`igdb/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const row = (await igdbShards[k])[slug];
   if (!row) return null;
-  const [cover, main, extra, comp, count, ratings, year, video] = row;
-  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings, year: year || 0, video: video || '' };
+  const [cover, main, extra, comp, count, ratings, year, video, crit, critN, usr, usrN] = row;
+  return { cover, ttb: main || extra || comp ? { main, extra, comp, count } : null, ratings, year: year || 0, video: video || '', crit: crit || 0, critN: critN || 0, usr: usr || 0, usrN: usrN || 0 };
 }
 // slug di IGDB ricavato dal titolo inglese, per i giochi che su Wikidata non hanno il collegamento
 const igdbSlug = name => fold(name).replace(/ and /g, ' ').trim().replace(/ +/g, '-');
