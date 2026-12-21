@@ -183,6 +183,12 @@ img{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .factw .more small{color:var(--sub);font-weight:600}
 .fless{margin:0 0 8px}
+.mcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px;text-decoration:none;color:inherit}
+.mct{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card2)}
+.mct small{font:700 14px/1.25 var(--round);color:var(--ink)}.mct small i{font:500 12px var(--font,inherit);font-style:normal;color:var(--sub)}
+.mcs{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:12px;background:var(--card);color:#0b0b0b;font:900 24px var(--round)}
+.mcs.mcu{border-radius:50%;background:transparent;border:4px solid var(--sub);color:var(--ink);font-size:19px}
+.mcs.mcload{animation:pulse 1.2s infinite alternate}@keyframes pulse{to{opacity:.4}}
 .trlink{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000;margin:6px 0 8px}
 .trlink img{width:100%;height:100%;object-fit:cover;opacity:.92;transition:transform .4s var(--spring)}.trlink:active img{transform:scale(.97)}
 .trplay{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#ff0033;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -1081,7 +1087,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.9 · 21 dicembre 2026';
+const APP_VERSION = '7.0 · 21 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2216,6 +2222,36 @@ async function factsFor(i) {
   })();
 }
 // ---------- Trailer (YouTube, dai video collegati al gioco su IGDB) ----------
+// ---------- Metacritic: voto della critica (da Wikidata) e collegamento alla pagina con il voto degli utenti ----------
+const metaShards = {};
+async function metaFor(wd) {
+  if (!/^Q\d+$/.test(wd || '')) return null;
+  const k = wd.slice(1, 3).padEnd(2, '_');
+  metaShards[k] ||= fetch(`meta/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  return (await metaShards[k])[wd] || null;
+}
+const mcSlug = n => fold(n).replace(/ and /g, ' ').trim().replace(/\s+/g, '-');
+const mcColor = c => c >= 75 ? '#00ce7a' : c >= 50 ? '#ffbd3f' : '#ff6874';
+function metaBoxHTML(g, p, i) {
+  return `<div class="box mcbox" id="mcBox"><h3>Metacritic</h3><div class="mcrow"><div class="mct"><span class="mcs mcload"></span><small>Critica</small></div><div class="mct"><span class="mcs mcu mcload"></span><small>Utenti</small></div></div></div>`;
+}
+async function loadMeta(me) {
+  const g = me.uid && findGame(me.uid), i = me.info || {};
+  const wd = g?.wd || i.wd || me.wd;
+  const m = await metaFor(wd).catch(() => null);
+  if (cur !== me) return;
+  const box = $('#mcBox'); if (!box) return;
+  const name = i.enName || i.name || g?.origName || g?.name || '';
+  const url = m?.m ? `https://www.metacritic.com/${m.m.replace(/^game\/[^/]+\//, 'game/')}/` : `https://www.metacritic.com/game/${mcSlug(name)}/`;
+  const search = `https://www.metacritic.com/search/${encodeURIComponent(name)}/?category=13`;
+  const c = m?.c || 0, u = m?.u || 0;
+  box.innerHTML = `<h3>Metacritic</h3>
+    <a class="mcrow" href="${url}" target="_blank" rel="noopener" aria-label="Apri ${esc(name)} su Metacritic">
+      <div class="mct"><span class="mcs" style="${c ? `background:${mcColor(c)}` : ''}">${c || '–'}</span><small>Critica<br><i>${c ? 'Metascore' : 'non disponibile qui'}</i></small></div>
+      <div class="mct"><span class="mcs mcu" style="${u ? `border-color:${mcColor(u * 10)};color:${mcColor(u * 10)}` : ''}">${u ? u.toFixed(1) : '–'}</span><small>Utenti<br><i>${u ? 'User score' : 'vedi su Metacritic'}</i></small></div>
+    </a>
+    <p class="small">${c ? 'Voto della critica da Wikidata, aggiornato ogni settimana' : 'Wikidata non ha ancora il voto di questo gioco'} · tocca per aprire la pagina su Metacritic con i voti di oggi · <a href="${search}" target="_blank" rel="noopener">cerca su Metacritic</a></p>`;
+}
 function trailerBoxHTML() {
   return `<div class="box trailw" id="trailBox"><h3>Trailer</h3><div class="trbody"><p class="small">Cerco il trailer…</p></div></div>`;
 }
@@ -4045,6 +4081,7 @@ function renderDetail(fx = {}) {
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
     if (g.status === 'playing' || g.prog?.length) h += progBoxHTML(g);
     h += hltbHTML(g, p, i);
+    h += metaBoxHTML(g, p, i);
     if (g.status === 'completed' && i) h += plotBoxHTML();
     if (i) h += factsBoxHTML();
     h += trailerBoxHTML();
@@ -4089,6 +4126,7 @@ function renderDetail(fx = {}) {
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
   if ($('#trailBox', el)) loadTrailer(cur);
+  if ($('#mcBox', el)) loadMeta(cur);
 
   // piccole animazioni dopo il rendering
   requestAnimationFrame(() => {
