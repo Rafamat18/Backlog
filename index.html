@@ -1081,7 +1081,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '6.8 · 21 dicembre 2026';
+const APP_VERSION = '6.9 · 21 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1191,7 +1191,8 @@ const store = {
 
 let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }, 250); }
+function saveNow() { clearTimeout(saveT); saveT = 0; const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }
+function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
 // ---------- Sincronizzazione automatica tra dispositivi (gist segreto su GitHub) ----------
 // Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
 // Ogni gioco ha l'ora dell'ultima modifica (mt): all'unione vince la versione più recente; i giochi eliminati lasciano una "lapide".
@@ -1209,13 +1210,15 @@ function trackChanges() {
   for (const g of S.games) {
     const sg = sigOf(g), old = gameSigs.get(g.uid);
     if (old !== undefined && old !== sg) { g.mt = now; delete g.sample; }
+    else if (old === undefined && !g.mt && !g.sample) g.mt = now;   // gioco appena aggiunto: ha subito la sua data di modifica
     gameSigs.set(g.uid, sg);
   }
   if (syncOn()) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 4000); }
 }
 function markDeleted(g) { S.deleted ||= {}; S.deleted[g.uid] = Date.now(); }
 async function gh(path, opts = {}) {
-  const r = await fetch('https://api.github.com' + path, { ...opts, headers: { Authorization: 'Bearer ' + S.settings.sync.token, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  // mai una copia vecchia dalla cache: si legge sempre l'ultima versione salvata dagli altri dispositivi
+  const r = await fetch('https://api.github.com' + path, { cache: 'no-store', ...opts, headers: { Authorization: 'Bearer ' + S.settings.sync.token, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
   if (r.status === 401) throw new Error('Il codice di accesso non è valido o è scaduto.');
   if (r.status === 403 || r.status === 404) throw new Error('Il codice di accesso non ha il permesso "gist".');
   if (!r.ok) throw new Error('GitHub non risponde (' + r.status + ').');
@@ -1297,7 +1300,10 @@ async function syncNow(manual) {
   if (syncing) { syncAgain = true; return; }
   syncing = true;
   try {
+    // prima si registrano le modifiche appena fatte qui (con la loro ora), così l'unione non le scavalca
+    if (saveT) saveNow();
     const remote = await syncPull();
+    if (saveT) saveNow();
     let changed = false;
     // un altro dispositivo è stato scelto come "riferimento": qui si prendono le sue liste così come sono, senza unirle
     if (remote && (remote.epoch || 0) > (S.settings.sync.epoch || 0)) {
@@ -1394,6 +1400,9 @@ function bindSyncBox(sh) {
   if (off) off.onclick = () => { S.settings.sync = null; save(); toast('Sincronizzazione disattivata su questo dispositivo'); closeSheet(); };
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+// con l'app aperta si controlla ogni 30 secondi se un altro dispositivo ha cambiato qualcosa, e appena torna la rete
+setInterval(() => { if (document.visibilityState === 'visible' && syncOn()) syncNow(); }, 30000);
+addEventListener('online', () => syncNow());
 
 
 function newGame(p) {
