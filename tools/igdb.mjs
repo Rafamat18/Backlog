@@ -46,15 +46,24 @@ for (const t of await all('game_time_to_beats', 'game_id,hastily,normally,comple
 console.log('Tempi di gioco:', ttb.size);
 
 // trailer su YouTube: per ogni gioco il video più adatto (trailer di lancio, ufficiale, di presentazione…)
+// Si vuole il trailer ufficiale più definitivo: prima quello di lancio o con la data d'uscita, poi il trailer ufficiale,
+// poi storia/gameplay; annunci, teaser e video degli eventi (Game Awards, State of Play, Direct…) solo se non c'è altro.
+// A parità vince il video aggiunto più di recente su IGDB (id più alto), cioè di solito il più vicino all'uscita.
+const EVENT_RE = /game awards|\btga\b|summer game fest|\bsgf\b|state of play|nintendo direct|\bdirect\b|xbox (games )?showcase|gamescom|opening night live|\bonl\b|\be3\b|ign live|playstation showcase|world premiere|premiere/;
 const vidScore = n => { n = (n || '').toLowerCase();
-  if (/review|let'?s play|walkthrough|speedrun|comparison|interview|developer diary|dev diary|behind the scenes|commercial|tv spot|livestream|stream/.test(n)) return -1;
-  return /launch trailer/.test(n) ? 7 : /^(official )?trailer$|official trailer/.test(n) ? 6 : /release (date )?trailer|story trailer|reveal trailer|final trailer/.test(n) ? 5 : /announce/.test(n) ? 4 : /gameplay trailer/.test(n) ? 3 : /trailer/.test(n) ? 2 : /teaser/.test(n) ? 1 : 0; };
+  if (/review|let'?s play|walkthrough|speedrun|comparison|interview|developer diary|dev diary|behind the scenes|making of|commercial|tv spot|livestream|stream|reaction|analysis|gameplay demo|gameplay walkthrough|extended gameplay|\bdlc\b|expansion|season pass|update|patch|collaboration|collab/.test(n)) return -1;
+  let sc = /launch trailer|launch/.test(n) ? 10 : /release date|out now|available now/.test(n) ? 9 : /^(official )?trailer$|official trailer|main trailer/.test(n) ? 8
+    : /final trailer|story trailer|cinematic trailer|narrative trailer/.test(n) ? 7 : /gameplay trailer|overview trailer/.test(n) ? 6 : /accolades/.test(n) ? 5
+    : /reveal|announce|teaser|first look|tease/.test(n) ? 3 : /trailer/.test(n) ? 4 : 1;
+  if (EVENT_RE.test(n)) sc -= 3;
+  return sc; };
 const vids = new Map();
 try {
   for (const v of await all('game_videos', 'game,video_id,name')) {
     if (!v.video_id || !/^[\w-]{11}$/.test(v.video_id)) continue;
     const sc = vidScore(v.name); if (sc < 0) continue;
-    const cur = vids.get(v.game); if (!cur || sc > cur[1]) vids.set(v.game, [v.video_id, sc]);
+    const cur = vids.get(v.game);
+    if (!cur || sc > cur[1] || (sc === cur[1] && v.id > cur[2])) vids.set(v.game, [v.video_id, sc, v.id, v.name]);
   }
 } catch (e) { console.log('Video non riusciti:', e.message); }
 console.log('Trailer:', vids.size);
@@ -71,6 +80,7 @@ for (const g of games) {
   const year = g.first_release_date ? new Date(g.first_release_date * 1000).getUTCFullYear() : 0;
   const row = [g.cover?.image_id || '', ...t, g.total_rating_count || 0, year];
   if (vids.has(g.id)) row.push(vids.get(g.id)[0]);
+  if (['stranger-than-heaven', 'grand-theft-auto-vi', 'hollow-knight-silksong', 'the-witcher-4', 'elden-ring-nightreign'].includes(g.slug)) console.log('Trailer scelto', g.slug, vids.get(g.id));
   (shards[key(g.slug)] ||= {})[g.slug] = row;
 }
 await rm('igdb', { recursive: true, force: true });
