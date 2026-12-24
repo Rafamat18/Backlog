@@ -1087,7 +1087,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.2 · 24 dicembre 2026';
+const APP_VERSION = '7.3 · 24 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1203,7 +1203,9 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
 // Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
 // Ogni gioco ha l'ora dell'ultima modifica (mt): all'unione vince la versione più recente; i giochi eliminati lasciano una "lapide".
 const SYNC_FILE = 'backlog-sync.json';
-const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt']);
+// campi che l'app calcola da sola o che servono solo a questo dispositivo (stato della schermata): non si sincronizzano
+// e non contano come modifiche, altrimenti due dispositivi si rimandano le stesse modifiche all'infinito
+const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt', 'coverTry', 'igdbGuess', 'ttbV', 'factOpen', 'plotOpen', 'pgN', 'pgKind', 'guide', 'flipped', 'expanded', 'preview', 'segFrom', 'pplat']);
 const slimGame = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k)) o[k] = g[k]; o.mt = g.mt || 0; return o; };
 // solo i dati che cambia l'utente contano come modifica (stato, voto, ore, note…): quelli scaricati in automatico no
 const SYNC_AUTO = new Set(['rawgId', 'wd', 'hltbId', 'steamId', 'igdb', 'art', 'name', 'origName', 'developer', 'genres', 'released', 'medals']);
@@ -4785,9 +4787,10 @@ async function enrichLibrary() {
     // errore di rete (es. troppe richieste a Wikidata dopo un'importazione): si riprova più tardi
     if (!hasCover(g)) { g.coverTry = (g.coverTry || 0) + 1; if (netErr && g.coverTry < 3) g.enrichV = 0; }
     save();
-    if (!cur && tab !== 'search') renderList({ noExit: true });
     await new Promise(r => setTimeout(r, 300));
   }
+  // una sola volta a fine gruppo (non dopo ogni gioco): niente scaffale che si ricarica di continuo
+  if (todo.length && !cur && tab !== 'search' && !room) renderList({ noExit: true, quiet: true });
   // tanti giochi da sistemare (es. dopo un'importazione): si continua a piccoli gruppi finché l'app resta aperta
   if (todo.length === 15) setTimeout(enrichLibrary, 1500);
 }
