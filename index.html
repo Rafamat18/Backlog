@@ -1087,7 +1087,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.1 · 21 dicembre 2026';
+const APP_VERSION = '7.2 · 24 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1658,7 +1658,7 @@ function stStyle(g, it) {
 // costa senza foto: come quelle vere, è il bordo sinistro della copertina che continua sul dorso, con la fascia ufficiale e il titolo
 function spineArt(g) {
   const src = g.real?.front || coverSrcs(g)[0];
-  return src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : '';
+  return src ? `;--art:url('${String(thumb(src, 140)).replace(/'/g, '%27')}')` : '';
 }
 // Dorso della scatola 3D (scheda e ispezione): la foto vera della costa se c'è, altrimenti lo stesso dorso dello scaffale
 function spineFace(p, cs, cls) {
@@ -1681,7 +1681,7 @@ function spineEl(it, extra = '') {
   const g = it.g;
   const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
   if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-  if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineImg(g.real.spine, it.H)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${extra}" data-room="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
 }
 function openRoom() {
@@ -1733,7 +1733,7 @@ function cantinaHTML() {
     const real = g.real?.spine && g.real.spineBad !== 2;
     const src = cgFront(g);
     return `<button class="cg-lie k-${cs.kind} p-${g.platform}" data-cg="${esc(g.uid)}" style="--len:${Math.round(Math.min(cs.h, 175) * .9)}px;--th:${Math.max(14, Math.round(cs.d * 1.15))}px;--sc:${cs.c || col};--pc:${col};--dx:${(hash32(g.uid) % 14) - 7}px${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}" aria-label="${esc(g.name)}">
-      ${real ? `<img alt="" src="${esc(g.real.spine)}">` : `<i class="lb">${esc((PLAT_BAND[g.platform] || [, , platName(g.platform)])[2].replace('NINTENDO ', ''))}</i><b>${esc(g.name)}</b>`}</button>`;
+      ${real ? spineImg(g.real.spine, 160) : `<i class="lb">${esc((PLAT_BAND[g.platform] || [, , platName(g.platform)])[2].replace('NINTENDO ', ''))}</i><b>${esc(g.name)}</b>`}</button>`;
   };
 
   return `<header class="cg-top"><button class="cg-x" data-cgx aria-label="Chiudi">✕</button>
@@ -2465,7 +2465,7 @@ function shelfHTML(list, width) {
     const g = it.g, isNew = !shelfSeen.has(g.uid);
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
-    if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}"><img alt="" src="${esc(g.real.spine)}" onerror="spineBad(this.parentNode)"><span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineImg(g.real.spine, it.H)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
     return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button><button class="pill soft" style="height:36px;padding:0 14px;font-size:14px" data-act="cantina">Scendi in cantina ↓</button></div>
@@ -3107,6 +3107,14 @@ function coverSrcs(g) {
 function coverHTML(g, extra = '') {
   return `<div class="cover" data-srcs="${esc(JSON.stringify(coverSrcs(g)))}">${extra}<div class="pt">${esc(g.name)}</div></div>`;
 }
+// Miniature: le foto vere delle confezioni (LaunchBox, libretro, Wikimedia) sono spesso enormi (anche 2-4 MB l'una);
+// per scaffali, griglie e coste si chiede una versione ridotta a un servizio di ridimensionamento con cache (wsrv.nl).
+// Se il servizio non risponde, si usa l'immagine originale.
+const THUMB_HOSTS = /^https:\/\/(images\.launchbox-app\.com|raw\.githubusercontent\.com|upload\.wikimedia\.org)\//;
+const DPR = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 2)));
+const thumb = (u, w, h) => !u || !THUMB_HOSTS.test(u) ? u : `https://wsrv.nl/?url=${encodeURIComponent(u)}${w ? '&w=' + Math.round(w * DPR) : ''}${h ? '&h=' + Math.round(h * DPR) : ''}&we&output=webp&q=80&maxage=1y`;
+function spineErr(img) { if (img.dataset.orig && img.src !== img.dataset.orig) img.src = img.dataset.orig; else spineBad(img.parentNode); }
+const spineImg = (src, H) => `<img alt="" loading="lazy" decoding="async" src="${esc(thumb(src, 0, H || 200))}" data-orig="${esc(src)}" onerror="spineErr(this)">`;
 function imgChainHTML(list, cls = '') {
   return `<img alt="" class="${cls}" data-chain="${esc(JSON.stringify(list))}">`;
 }
@@ -3168,8 +3176,10 @@ function fitCaseImg(im, tries = 0) {
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitCaseImg(e.target); }, true);
 function hydrate(root) {
   for (const c of root.querySelectorAll('.cover[data-srcs]')) {
-    const list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
+    let list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
     if (!list.length) { c.classList.add('poster'); continue; }
+    // nelle griglie basta una miniatura (con l'originale come riserva); nelle scatole 3D da ingrandire resta l'originale
+    if (!c.closest('.ibox, #insp, .insp')) list = list.flatMap(x => THUMB_HOSTS.test(x[0]) ? [[thumb(x[0], 260), x[1]], x] : [x]);
     const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
     let i = 0;
     const next = () => {
