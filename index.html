@@ -1139,8 +1139,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.5 · 28 dicembre 2026';
-const INFO_V = 8;
+const APP_VERSION = '7.6 · 28 dicembre 2026';
+const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
   playing:   {title:'In corso',   label:'In corso',   color:'var(--orange)', icon:'pad'},
@@ -3115,7 +3115,14 @@ async function loadInfo(ref) {
   const ht = await timesFor(lookupNames(i, ref), +String(i.released).slice(0, 4) || 0);
   // Quale fonte vince: HowLongToBeat (migliaia di giocatori) > tempi raccolti a mano da HowLongToBeat e recensioni > IGDB (pochi giocatori, solo se sensati) > stima
   const ig = i.ttb;
-  i.ttb = ht || ig || null;
+  // le due fonti si confrontano: la raccolta HowLongToBeat è ferma a inizio 2024, quindi per i giochi usciti poco prima
+  // ha pochissimi giocatori; se IGDB ha molti più giocatori, o i numeri sono molto diversi e IGDB è più affidabile, vince IGDB
+  let pick = ht || ig || null;
+  if (ht && ig && ht.src === 'hltb' && ig.main && ht.main) {
+    const far = Math.max(ig.main, ht.main) / Math.min(ig.main, ht.main) > 1.6;
+    if ((ht.count < 20 && ig.count > ht.count * 1.5) || (far && ig.count >= 30 && ig.count > ht.count)) pick = ig;
+  }
+  i.ttb = pick;
   // niente stime: se nessuna fonte ha i tempi del gioco, restano vuoti
   i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
