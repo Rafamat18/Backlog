@@ -1139,7 +1139,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.6 · 28 dicembre 2026';
+const APP_VERSION = '7.7 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2570,8 +2570,13 @@ async function timesFor(names, year) {
     if (year >= 2024) list = list.filter(e => !e[4]);
     list = list.filter(e => !e[4] || e[4] >= 5);
     if (!list.length) continue;
-    const best = list.slice().sort((a, b) => (year ? Math.abs(a[0] - year) - Math.abs(b[0] - year) : 0) || b[4] - a[4])[0];
-    if (year && best[0] && Math.abs(best[0] - year) > 2) continue;
+    // stesso titolo, giochi diversi (es. Silent Hill 2 del 2001 e il remake del 2024): conta l'anno. Le voci senza anno
+    // valgono come "vicine ma incerte"; quelle con un anno lontano più di 2 non si usano mai
+    if (year) list = list.filter(e => !e[0] || Math.abs(e[0] - year) <= 2);
+    if (!list.length) continue;
+    const dist = e => !year ? 0 : e[0] ? Math.abs(e[0] - year) : 3;
+    // senza anno del gioco, a parità vince il dato aggiunto a mano (più recente) e poi quello con più giocatori
+    const best = list.slice().sort((a, b) => dist(a) - dist(b) || (!year ? (!a[4] ? -1 : !b[4] ? 1 : 0) : 0) || b[4] - a[4])[0];
     const [, main, extra, comp, count, label] = best;
     return { main, extra, comp, count, src: label ? 'manual' : 'hltb', label: label || '' };
   }
