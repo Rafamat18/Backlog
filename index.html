@@ -114,6 +114,7 @@ img{display:block}
 .fx #main,.fx #top{transition:transform .5s var(--ios),filter .5s var(--ios),border-radius .5s var(--ios)}
 .fx body.pushed #main,.fx body.pushed #top{transform:translateX(-26%);filter:brightness(.78)}
 .fx body.dragging #main,.fx body.dragging #top,.fx .layer.dragging{transition:none}
+body.covered #main,body.covered #top{visibility:hidden}
 /* fogli: la pagina dietro rimpicciolisce con gli angoli arrotondati, come le schede modali di iOS */
 .fx .sheet{transition:transform .5s var(--ios);border-radius:12px 12px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
 .fx .sheet.dragging{transition:none}
@@ -1109,7 +1110,6 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 .insp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,8,6,.9)!important}
 .izoom button,.insp .ictl button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.16)}
 .ibox .sheen,.ibox .k-case.clear .sheen{mix-blend-mode:normal!important;background:linear-gradient(118deg,rgba(255,255,255,.16),transparent 32%,transparent 62%,rgba(255,255,255,.06) 80%,transparent)!important;opacity:.6!important}
-.ibox,.box3d{will-change:transform}
 .gback .gb-bg{filter:none!important;opacity:.45!important;inset:0!important}
 /* cartucce, schede e floppy: fronte e retro, tocca per girarli */
 .flipm{background:none;padding:0}
@@ -1236,7 +1236,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.8 · 28 dicembre 2026';
+const APP_VERSION = '8.9 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4125,6 +4125,7 @@ function openDetail(ref) {
   paintTint();
   renderDetail();
   requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); $('#dnav').hidden = false; document.body.classList.add('pushed'); }));
+  clearTimeout(openDetail.cv); openDetail.cv = setTimeout(() => { if (el.classList.contains('open')) document.body.classList.add('covered'); }, 560);
   setTimeout(() => el.classList.add('still'), 900);
   if (!cur.tint) tintFor(cur);
   if (g && g.source === 'custom' && !g.rawgId && !g.wd) return;
@@ -4154,7 +4155,7 @@ async function fetchDetail() {
   renderDetail();
 }
 function closeDetail() {
-  const el = $('#detail'); el.classList.remove('open'); $('#dnav').hidden = true; document.body.classList.remove('pushed');
+  const el = $('#detail'); clearTimeout(openDetail.cv); document.body.classList.remove('covered'); el.classList.remove('open'); $('#dnav').hidden = true; document.body.classList.remove('pushed');
   setTimeout(() => { if (!el.classList.contains('open')) { el.hidden = true; el.innerHTML = ''; } }, 520);
   cur = null; render();
 }
@@ -5162,7 +5163,7 @@ addEventListener('scroll', () => {
   el.addEventListener('touchstart', e => { if (!fxOn() || !el.classList.contains('open')) return; const t = e.touches[0]; if (t.clientX > 28) return; x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = performance.now(); lock = null; }, { passive: true });
   el.addEventListener('touchmove', e => {
     if (x0 === null) return; const t = e.touches[0];
-    if (lock === null) { const ax = Math.abs(t.clientX - x0), ay = Math.abs(t.clientY - y0); if (ax < 6 && ay < 6) return; lock = ax > ay; if (!lock) { x0 = null; return; } el.classList.add('dragging'); document.body.classList.add('dragging'); }
+    if (lock === null) { const ax = Math.abs(t.clientX - x0), ay = Math.abs(t.clientY - y0); if (ax < 6 && ay < 6) return; lock = ax > ay; if (!lock) { x0 = null; return; } el.classList.add('dragging'); document.body.classList.add('dragging'); document.body.classList.remove('covered'); }
     dx = Math.max(0, t.clientX - x0); const p = dx / W();
     el.style.transform = `translateX(${dx}px)`;
     for (const n of [$('#main'), $('#top')]) { n.style.transform = `translateX(${-26 * (1 - p)}%)`; n.style.filter = `brightness(${.78 + .22 * p})`; }
@@ -5172,11 +5173,12 @@ addEventListener('scroll', () => {
     const v = dx / Math.max(1, performance.now() - t0);
     el.classList.remove('dragging'); document.body.classList.remove('dragging');
     el.style.transform = ''; for (const n of [$('#main'), $('#top')]) { n.style.transform = ''; n.style.filter = ''; }
-    if (dx > W() * .33 || v > .5) { haptic(); closeDetail(); }
+    if (dx > W() * .33 || v > .5) { haptic(); closeDetail(); } else setTimeout(() => { if (el.classList.contains('open')) document.body.classList.add('covered'); }, 520);
   };
   el.addEventListener('touchend', end, { passive: true }); el.addEventListener('touchcancel', end, { passive: true });
   // immagine in alto che si allunga quando si tira giù la scheda
-  el.addEventListener('scroll', () => { if (!fxOn()) return; const im = $('#heroImg'); if (!im) return; const st = el.scrollTop; im.style.transform = st < 0 ? `scale(${1 + -st / 260})` : st < 300 ? `translateY(${st * .35}px)` : ''; }, { passive: true });
+  let hr = 0, lastT = '';
+  el.addEventListener('scroll', () => { if (!fxOn() || hr) return; hr = requestAnimationFrame(() => { hr = 0; const im = $('#heroImg'); if (!im) return; const st = el.scrollTop; const t = st < 0 ? `scale(${(1 + -st / 260).toFixed(3)})` : st < 360 ? `translate3d(0,${Math.round(st * .35)}px,0)` : lastT; if (t !== lastT) { im.style.transform = t; lastT = t; } }); }, { passive: true });
 })();
 // foglio: si chiude trascinandolo giù dalla maniglia o dall'intestazione
 (() => {
