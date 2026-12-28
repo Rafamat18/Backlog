@@ -24,6 +24,8 @@ const FEEDS = [
   ['GamesRadar+', 'en', 'https://www.gamesradar.com/feeds/all/'],
 ];
 const MAX_AGE = 72 * 3600e3, PER_FEED = 40;
+// feed che contengono già solo videogiochi (la sezione nell'indirizzo non conta, es. The Verge mette i giochi sotto /entertainment/)
+const GAMES_FEEDS = new Set(['The Verge', 'IGN', 'Gematsu', 'Nintendo Life', 'Push Square', 'Pure Xbox']);
 
 const dec = s => String(s || '')
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -39,12 +41,15 @@ const attr = (x, n, a) => { const m = x.match(new RegExp(`<${n}\\s[^>]*${a}=["']
 // Si guarda la sezione del sito nell'indirizzo, le categorie del feed e il titolo.
 const BAD_PATH = /\/(anime|manga|cinema|cinematv|cinema-tv|film|films|movies?|tv|serie-?tv|series|entertainment|toys-collectibles|tech|tecnologia|hardware|offerte[^/]*|deals?|[a-z-]*-deals|comics?|fumetti|lifestyle|scienza|science)\//i;
 const BAD_CAT = /^(anime|manga|anime e manga|cinema|film|movies?|tv|serie tv|serie-tv|tv shows?|television|entertainment|hardware|tech|tecnologia|offerte|deals?|sconti|fumetti|comics?|toys|collectibles|lifestyle|scienza|science|smartphone|mobile)$/i;
-const BAD_TITLE = /\b(anime|manga|crunchyroll|netflix|disney\+|prime video|hbo( max)?|box office|incass[oi]|al cinema|live[- ]action|serie tv|tv series|film|movie|lungometraggio|episodio \d+|attore|attrice|regista|black friday|cyber monday|offert[ae]|scont[oi]|deals?|coupon|gaming (mouse|keyboard|headset|monitor|chair|laptop)|mouse|tastiera|cuffie|headset|monitor|laptop|smartphone|iphone|televisor[ei]|smart tv|oled tv)\b/i;
+const BAD_TITLE = /\b(anime|manga|crunchyroll|netflix|disney\+|prime video|hbo( max)?|box office|incass[oi]|al cinema|live[- ]action|serie tv|tv series|film|movie|lungometraggio|episodio \d+|black friday|cyber monday|offert[ae]|scont[oi]|deals?|coupon|gaming (mouse|keyboard|headset|monitor|chair|laptop)|mouse|tastiera|cuffie|headset|monitor|laptop|smartphone|iphone|televisor[ei]|smart tv|oled tv)\b/i;
 const GAME_HINT = /\b(videogioc|gioco|giochi|game|games|gaming|gameplay|ps5|ps4|playstation|xbox|switch|nintendo|steam|pc|dlc|patch|remake|remaster|rpg|trailer)\b/i;
 const skipped = [];
-function offTopic(t, u, cats, sum) {
+// hardware sì, ma solo se riguarda console, controller e portatili da gioco (non mouse, monitor, schede video…)
+const CONSOLE_HW = /\b(ps5|ps4|playstation|xbox|switch|nintendo|steam deck|steam machine|controller|joy-?con|dualsense|handheld|portatile|rog ally|legion go)\b/i;
+function offTopic(t, u, cats, sum, gamesFeed) {
   let path = ''; try { path = new URL(u).pathname + '/'; } catch {}
-  if (BAD_PATH.test(path)) return 'sezione ' + (path.match(BAD_PATH) || [''])[0];
+  const bp = path.match(BAD_PATH);
+  if (bp && !gamesFeed && !(/hardware|tech/i.test(bp[1]) && CONSOLE_HW.test(t) && !/\b(mouse|monitor|tastiera|keyboard|headset|cuffie|gpu|cpu|laptop|nas)\b/i.test(t))) return 'sezione ' + bp[0];
   const bc = cats.find(c => BAD_CAT.test(c.trim()));
   if (bc && !cats.some(c => /videogioc|games?|gaming|ps5|xbox|nintendo|switch|pc/i.test(c))) return 'categoria ' + bc;
   const m = t.match(BAD_TITLE);
@@ -67,7 +72,7 @@ function parse(xml, src, lang) {
     const sum = strip(body).slice(0, 260);
     if (!t || !/^https?:\/\//.test(u) || !d) continue;
     const cats = (b.match(/<category[^>]*>[\s\S]*?<\/category>/gi) || []).map(c => strip(c)).concat((b.match(/<category[^>]+term=["']([^"']+)["']/gi) || []).map(c => dec(c.replace(/.*term=["']/, '').replace(/["'].*/, ''))));
-    const why = offTopic(t, u, cats, sum);
+    const why = offTopic(t, u, cats, sum, GAMES_FEEDS.has(src));
     if (why) { skipped.push(`${src} · ${why} · ${t}`); continue; }
     out.push({ t, u, s: src, l: lang, d, img: /^https?:\/\//.test(img) ? img : '', sum });
   }
