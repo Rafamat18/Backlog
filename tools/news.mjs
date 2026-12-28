@@ -1,0 +1,103 @@
+// Notizie sui videogiochi: legge i feed RSS/Atom delle principali testate (italiane e internazionali),
+// tiene le ultime 72 ore, raggruppa la stessa notizia data da più testate (più testate = più importante)
+// e scrive news.json per l'app. Nessuna dipendenza esterna.
+import { writeFile } from 'node:fs/promises';
+
+const FEEDS = [
+  // italiano
+  ['Multiplayer.it', 'it', 'https://multiplayer.it/feed/rss/homepage/'],
+  ['Everyeye.it', 'it', 'https://www.everyeye.it/feed_news_rss.asp'],
+  ['IGN Italia', 'it', 'https://it.ign.com/feed.xml'],
+  ['Eurogamer.it', 'it', 'https://www.eurogamer.it/feed'],
+  ['SpazioGames', 'it', 'https://www.spaziogames.it/feed'],
+  ['Game Division', 'it', 'https://www.gamedivision.it/feed/'],
+  ['Nintendo Life', 'en', 'https://www.nintendolife.com/feeds/latest'],
+  ['Push Square', 'en', 'https://www.pushsquare.com/feeds/latest'],
+  ['Pure Xbox', 'en', 'https://www.purexbox.com/feeds/latest'],
+  ['VGC', 'en', 'https://www.videogameschronicle.com/feed/'],
+  ['Eurogamer', 'en', 'https://www.eurogamer.net/feed'],
+  ['IGN', 'en', 'https://feeds.feedburner.com/ign/games-all'],
+  ['PC Gamer', 'en', 'https://www.pcgamer.com/rss/'],
+  ['Gematsu', 'en', 'https://www.gematsu.com/feed'],
+  ['The Verge', 'en', 'https://www.theverge.com/rss/games/index.xml'],
+  ['Rock Paper Shotgun', 'en', 'https://www.rockpapershotgun.com/feed'],
+  ['GamesRadar+', 'en', 'https://www.gamesradar.com/feeds/all/'],
+];
+const MAX_AGE = 72 * 3600e3, PER_FEED = 40;
+
+const dec = s => String(s || '')
+  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&hellip;/g, '…')
+  .replace(/&rsquo;|&lsquo;/g, '’').replace(/&ldquo;|&rdquo;/g, '"').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—').replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à').replace(/&ograve;/g, 'ò').replace(/&ugrave;/g, 'ù').replace(/&igrave;/g, 'ì').replace(/&eacute;/g, 'é')
+  .replace(/&amp;/g, '&');
+const strip = s => dec(dec(s).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const tag = (x, n) => { const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, 'i')); return m ? m[1] : ''; };
+const attr = (x, n, a) => { const m = x.match(new RegExp(`<${n}\\s[^>]*${a}=["']([^"']+)["'][^>]*>`, 'i')); return m ? dec(m[1]) : ''; };
+
+function parse(xml, src, lang) {
+  const out = [];
+  const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  for (const b of blocks.slice(0, PER_FEED)) {
+    const t = strip(tag(b, 'title'));
+    let u = strip(tag(b, 'link')) || attr(b, 'link', 'href');
+    if (!u) u = strip(tag(b, 'guid'));
+    const d = Date.parse(strip(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')));
+    const body = tag(b, 'content:encoded') || tag(b, 'description') || tag(b, 'summary') || tag(b, 'content');
+    let img = attr(b, 'media:content', 'url') || attr(b, 'media:thumbnail', 'url') || (/image/i.test(attr(b, 'enclosure', 'type')) ? attr(b, 'enclosure', 'url') : '');
+    if (!img) { const m = dec(body).match(/<img[^>]+src=["']([^"']+)["']/i); if (m) img = m[1]; }
+    if (img && img.startsWith('//')) img = 'https:' + img;
+    const sum = strip(body).slice(0, 260);
+    if (!t || !/^https?:\/\//.test(u) || !d) continue;
+    out.push({ t, u, s: src, l: lang, d, img: /^https?:\/\//.test(img) ? img : '', sum });
+  }
+  return out;
+}
+
+// parole che contano per riconoscere la stessa notizia in testate diverse (anche tra italiano e inglese: contano i nomi)
+const STOP = new Set('the and for with from that this your have will into about more than what when after over just their there here been says new news game games gaming video trailer release date review recensione nuovo nuova nuovi nuove gioco giochi della delle degli dello dalla dalle sono come anche ecco tutti tutte sulla sullo nella nelle negli prima dopo ancora fino sarà stato stata viene vengono annunciato annunciata arriva arrivano disponibile ufficiale ufficialmente update aggiornamento oggi today week settimana edition'.split(' '));
+const toks = t => [...new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(w => (w.length >= 4 || /^\d+$/.test(w) || /^[ivx]{2,4}$/.test(w)) && !STOP.has(w)))];
+
+async function get(url) {
+  const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; BacklogNews/1.0; +https://rafamat18.github.io/Backlog/)', accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' }, signal: AbortSignal.timeout(20000), redirect: 'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+
+const now = Date.now();
+let items = [];
+const report = [];
+await Promise.all(FEEDS.map(async ([src, lang, url]) => {
+  try { const got = parse(await get(url), src, lang).filter(x => now - x.d < MAX_AGE && x.d < now + 3600e3); items.push(...got); report.push(`${src}: ${got.length}`); }
+  catch (e) { report.push(`${src}: ERRORE ${e.message}`); }
+}));
+console.log(report.sort().join('\n'));
+
+// doppioni esatti (stesso link)
+const seen = new Set(); items = items.filter(x => !seen.has(x.u) && seen.add(x.u));
+items.sort((a, b) => b.d - a.d);
+
+// gruppi: stessa notizia se condividono almeno 3 parole importanti (o 2 su titoli molto corti) e sono vicine nel tempo
+const T = items.map(x => toks(x.t));
+const group = items.map((_, i) => i);
+const root = i => (group[i] === i ? i : (group[i] = root(group[i])));
+for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+  if (items[i].s === items[j].s || Math.abs(items[i].d - items[j].d) > 36 * 3600e3) continue;
+  const a = T[i], b = new Set(T[j]); const common = a.filter(w => b.has(w)).length;
+  const need = Math.min(a.length, b.size) <= 4 ? 2 : 3;
+  if (common >= need && common / Math.min(a.length, b.size || 1) >= .45) group[root(j)] = root(i);
+}
+const clusters = new Map();
+items.forEach((x, i) => { const r = root(i); (clusters.get(r) || clusters.set(r, []).get(r)).push(i); });
+items.forEach((x, i) => { x.c = root(i); });
+// importanza: quante testate diverse ne parlano, con un calo per le ore passate
+const top = [...clusters.values()].map(ix => {
+  const srcs = new Set(ix.map(i => items[i].s)), newest = Math.max(...ix.map(i => items[i].d));
+  const ageH = (now - newest) / 3600e3;
+  return { ix, n: srcs.size, score: srcs.size * 10 - ageH * .8 };
+}).filter(c => c.n >= 2).sort((a, b) => b.score - a.score).slice(0, 12)
+  .map(c => ({ c: items[c.ix[0]].c, n: c.n }));
+
+const out = { updated: new Date().toISOString(), sources: FEEDS.map(f => f[0]), top, items: items.slice(0, 400) };
+await writeFile('news.json', JSON.stringify(out));
+console.log('Notizie:', items.length, 'importanti:', top.length);

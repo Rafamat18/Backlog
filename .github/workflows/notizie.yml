@@ -1,0 +1,34 @@
+name: Notizie (feed delle testate di videogiochi)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+  push:
+    branches: [main]
+    paths: ['tools/news.mjs', '.github/workflows/notizie.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notizie
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Leggi i feed
+        run: node tools/news.mjs
+      - name: Salva nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news.json
+          git diff --cached --quiet || (git commit -m "Aggiorna le notizie" && git pull --rebase && git push)
