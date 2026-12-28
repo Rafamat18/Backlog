@@ -1246,7 +1246,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '9.1 · 28 dicembre 2026';
+const APP_VERSION = '9.2 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1359,19 +1359,24 @@ const store = {
 
 let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
 // ---------- Diagnostica dei blocchi (Impostazioni → Prestazioni) ----------
-// un orologio ogni 100 ms: se arriva molto in ritardo la pagina era bloccata; si annota quale lavoro stava girando
-const perfMarks = [], perfLog = [];
-const mark = n => { perfMarks.push([n, performance.now()]); if (perfMarks.length > 200) perfMarks.shift(); };
-let perfLast = performance.now();
+// un orologio ogni 100 ms: se arriva molto in ritardo la pagina era bloccata. Le funzioni principali misurano il proprio tempo
+// esatto (perfAcc), così si sa chi ha occupato la pagina; i periodi con l'app in sottofondo (iPad che sospende la pagina) non contano.
+const perfAcc = {}, perfLog = [];
+const mark = () => {};
+const timed = (name, fn) => function (...a) { const t = performance.now(); try { return fn.apply(this, a); } finally { perfAcc[name] = (perfAcc[name] || 0) + performance.now() - t; } };
+let perfLast = performance.now(), perfSkip = false;
+const perfReset = () => { perfSkip = true; perfLast = performance.now(); for (const k in perfAcc) delete perfAcc[k]; };
+document.addEventListener('visibilitychange', perfReset); addEventListener('pageshow', perfReset); addEventListener('pagehide', perfReset); addEventListener('focus', perfReset);
 setInterval(() => {
   const now = performance.now(), gap = now - perfLast - 100;
-  if (gap > 250) {
-    const ms = perfMarks.filter(m => m[1] >= perfLast - 5), by = {};
-    ms.forEach((m, k) => { const end = k + 1 < ms.length ? ms[k + 1][1] : now; by[m[0]] = (by[m[0]] || 0) + (end - m[1]); });
-    perfLog.unshift({ at: Date.now(), ms: Math.round(gap), tab, what: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${Math.round(v)}ms`).join(', ') || 'immagini / disegno della pagina' });
+  if (gap > 250 && !perfSkip && document.visibilityState === 'visible') {
+    const by = Object.entries(perfAcc).filter(([, v]) => v >= 5).sort((a, b) => b[1] - a[1]);
+    const js = by.reduce((a, [, v]) => a + v, 0);
+    perfLog.unshift({ at: Date.now(), ms: Math.round(gap), tab, what: (by.slice(0, 4).map(([k, v]) => `${k} ${Math.round(v)}ms`).join(', ') || '') + (gap - js > 200 ? `${by.length ? ', ' : ''}disegno/immagini ~${Math.round(gap - js)}ms` : '') });
     perfLog.length = Math.min(perfLog.length, 30);
   }
-  perfMarks.length = 0; perfLast = now;
+  for (const k in perfAcc) delete perfAcc[k];
+  perfSkip = false; perfLast = now;
 }, 100);
 let saveT;
 function saveNow() { mark('salvataggio'); clearTimeout(saveT); saveT = 0; const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }
@@ -3726,6 +3731,7 @@ async function ensureTimes(list) { mark('tempi');
   for (const g of todo) {
     g.ttbTried = 1;
     try { const i = await loadInfo({ wd: g.wd, rawgId: g.rawgId, name: g.origName || g.name, steamId: g.steamId }); if (applyInfo(g, i) !== false) { await fixTimes(g); if (timeOf(g)) got++; } } catch {}
+    await idle();
   }
   timesRunning = false; save();
   if (got && !cur && (tab === 'backlog' || tab === 'playing')) renderList({ noExit: true });
@@ -5292,6 +5298,7 @@ async function enrichLibrary() { mark('arricchimento libreria');
   for (const g of S.games) if (!g.mt && SAMPLES.some(([id, name, status, rating, hours]) => g.steamId === id && g.name === name && g.status === status && (g.rating || 0) === rating && (+g.hours || 0) === hours)) g.sample = true;
   for (const g of S.games) gameSigs.set(g.uid, sigOf(g));
   if (mergeDupes()) store.set('state', S);
+  for (const [n, f] of [['disegno pagina', 'render'], ['disegno lista', 'renderList'], ['tabella', 'tableViewHTML'], ['copertine', 'hydrate'], ['copertina', 'hydrateCover'], ['salvataggio', 'saveNow'], ['confronto modifiche', 'trackChanges'], ['doppioni', 'mergeDupes'], ['misure immagini', 'flushFit'], ['coste', 'refreshShelfItems'], ['tempi (dati)', 'timesFor'], ['scheda gioco', 'applyInfo'], ['scheda (disegno)', 'renderDetail'], ['scaffale', 'shelfHTML'], ['griglia', 'cardHTML']]) { try { const fn = eval(f); if (typeof fn === 'function') eval(`${f} = timed(n, ${f})`); } catch {} }
   applyTheme(false); applyFx();
   render({ stagger: true });
   if (syncOn()) setTimeout(() => syncNow(), 600);
