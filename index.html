@@ -1152,7 +1152,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.9 · 28 dicembre 2026';
+const APP_VERSION = '8.0 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1680,10 +1680,11 @@ async function estimateTimes(i) {
 }
 // Tempi di ripiego quando non c'è un dato affidabile: IGDB con pochi giocatori, poi la mediana della serie o del genere.
 // I campi mancanti si completano dalla stima, ma la storia resta quella vera se c'è.
-async function fallbackTimes(i, have) {
+async function fallbackTimes(i, have, floor = 0) {
   const y = +String(i.released || '').slice(0, 4) || 0;
   let ig = i._igRaw;
   if (!ig && i.igdb) { try { ig = await igdbData(i.igdb); } catch {} }
+  if (floor && ig && (!ig.year || ig.year < floor - 1)) ig = null;
   const few = ig ? igdbTimes(ig, y, true) : null;
   if (few?.main) return few;
   if (y && y > new Date().getFullYear()) return have || null;
@@ -2585,7 +2586,7 @@ function openShelfItem(g) {
 const timesShards = {};
 const tkey = s => fold(s).replace(/^the /, '');
 const tshard = k => (k.slice(0, 2) + '__').slice(0, 2).replace(/[^a-z0-9]/g, '_');
-async function timesFor(names, year) {
+async function timesFor(names, year, floor = 0) {
   const keys = [...new Set(names.filter(Boolean).flatMap(n => { const k = tkey(n); const a = k.split(' and ')[0]; const ok = a !== k && a.split(' ').length >= 2; return [k, k.replace(/ version$/, ''), k + ' version', ...(ok ? [a, a + ' version'] : [])]; }))].filter(k => k.length > 1);
   for (const k of keys) {
     const sk = tshard(k);
@@ -2595,6 +2596,7 @@ async function timesFor(names, year) {
     if (!list || !list.length) continue;
     // la raccolta si ferma a inizio 2024: per i giochi usciti dopo valgono solo i tempi aggiunti a mano
     if (year >= 2024) list = list.filter(e => !e[4]);
+    if (floor) list = list.filter(e => e[0] && e[0] >= floor - 1);
     list = list.filter(e => !e[4] || e[4] >= 5);
     if (!list.length) continue;
     // stesso titolo, giochi diversi (es. Silent Hill 2 del 2001 e il remake del 2024): conta l'anno. Le voci senza anno
@@ -3500,7 +3502,7 @@ async function ensureTimes(list) {
   let got = 0;
   for (const g of todo) {
     g.ttbTried = 1;
-    try { const i = await loadInfo({ wd: g.wd, rawgId: g.rawgId, name: g.origName || g.name, steamId: g.steamId }); if (applyInfo(g, i) !== false && timeOf(g)) got++; } catch {}
+    try { const i = await loadInfo({ wd: g.wd, rawgId: g.rawgId, name: g.origName || g.name, steamId: g.steamId }); if (applyInfo(g, i) !== false) { await fixTimes(g); if (timeOf(g)) got++; } } catch {}
   }
   timesRunning = false; save();
   if (got && !cur && (tab === 'backlog' || tab === 'playing')) renderList({ noExit: true });
@@ -3891,7 +3893,7 @@ function gameFromResult(r, status, platform) {
     art: r.art || '', released: r.released || '', platform });
   setStatus(g, status);
   S.games.push(g); save();
-  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(async i => { if (applyInfo(g, i) === false) return; await finishGame(g, i); save(); if (tab !== 'search' && !cur) render(); }).catch(() => {});
+  loadInfo({ wd: r.wd, rawgId: r.rawgId, name: r.name, steamId: r.steamId }).then(async i => { if (applyInfo(g, i) === false) return; await finishGame(g, i); await fixTimes(g); save(); if (tab !== 'search' && !cur) render(); }).catch(() => {});
   return g;
 }
 
@@ -3931,7 +3933,7 @@ async function fetchDetail() {
     if (cur !== me) return;
     me.info = i; me.err = '';
     if (g && applyInfo(g, i) === false) throw new Error('notfound');
-    if (g) { if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); await finishGame(g, i); save(); }
+    if (g) { if (!g.medals) g.medals = medalsFor(g, i).filter(m => m.ok).map(m => m.id); await finishGame(g, i); await fixTimes(g); me.info = g.info; save(); }
     else if (me.preview) { const pv = me.preview; pv.steamId = pv.steamId || i.steamId; pv.art = i.art || pv.art; pv.rawgId = i.rawgId || pv.rawgId; pv.wd = i.wd || pv.wd; pv.hltbId = i.hltbId || pv.hltbId; pv.wpCover = i.wpCover || pv.wpCover; pv.igdb = i.igdb || pv.igdb; pv.igdbCover = i.igdbCover || pv.igdbCover; if (i.platforms.length) pv.platforms = i.platforms; pv.platform = cur?.pplat || pv.platform || pv.platforms?.[0]; await finishGame(pv, i); }
     if (!me.tint) tintFor(me);
   } catch (e) { if (cur !== me) return; me.err = errText(e); }
@@ -4909,36 +4911,40 @@ let sx = null;
 D.addEventListener('touchstart', e => { const x = e.touches[0].clientX; sx = x < 30 ? x : null; }, { passive: true });
 D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx > 80) closeDetail(); sx = null; }, { passive: true });
 
+// Tempi "deboli" (stima, pochi giocatori, nessun dato): si ricontrollano ogni 3 giorni finché non arriva un dato vero,
+// così i giochi appena usciti prendono da soli i tempi HLTB/IGDB quando compaiono nei dati aggiornati ogni settimana
+const ttbWeak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.count || 0) < 20);
+// anno minimo sensato per la console: un gioco su PS5 non può essere quello del 2001 (es. Silent Hill 2 → il remake)
+const PLAT_FLOOR = { ps5: 2020, xsx: 2020, ps4: 2013, xone: 2013, switch: 2017 };
+async function fixTimes(g) {
+  if (!g.info) return;
+  g.ttbV = 5; g.ttbChk = Date.now();
+  const y0 = +String(g.info.released || g.released || '').slice(0, 4) || 0, floor = PLAT_FLOOR[g.platform] || 0;
+  const wrongEd = floor && y0 && y0 < floor - 1; // la scheda è dell'edizione vecchia, ma il gioco è su una console recente
+  try {
+    const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), wrongEd ? 0 : y0, wrongEd ? floor : 0);
+    const cur = g.info.ttb;
+    if (t && (wrongEd || !cur || ttbWeak(cur) || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && y0))) g.info.ttb = t;
+    else if (wrongEd && cur && !cur.est) g.info.ttb = null; // i tempi dell'originale non valgono per il remake
+    if (ttbWeak(g.info.ttb) && g.info.igdb && !wrongEd) {
+      const it = igdbTimes(await igdbData(g.info.igdb), y0);
+      if (it?.main && ((it.count || 0) > (g.info.ttb?.count || 0) || g.info.ttb?.est)) g.info.ttb = it;
+    }
+    if (!g.info.ttb?.main || g.info.ttb.est) { const f = await fallbackTimes(g.info, g.info.ttb?.est ? null : g.info.ttb, wrongEd ? floor : 0); if (f) g.info.ttb = f; }
+  } catch {}
+}
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
-  // v3: si ricontrollano anche i tempi aggiunti a mano (ora presi da HowLongToBeat) e quelli di giochi con un remake omonimo
-  const yr = g => +String(g.info.released || g.released || '').slice(0, 4) || 0;
-  // tempi "deboli" (stima, pochi giocatori, nessun dato): si ricontrollano ogni 3 giorni finché non arriva un dato vero,
-  // così i giochi appena usciti che aggiungi prendono da soli i tempi HLTB/IGDB quando compaiono nei dati aggiornati ogni settimana
-  const weak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.count || 0) < 20);
-  const due = g => Date.now() - (g.ttbChk || 0) > 3 * 864e5;
-  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 4 ? (!g.info.ttb || weak(g.info.ttb) || g.info.ttb.src === 'manual' || g.info.ttb.src === 'hltb') : (weak(g.info.ttb) && due(g)))).slice(0, 40);
-  for (const g of reT) {
-    g.ttbV = 4; g.ttbChk = Date.now();
-    try {
-      const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), yr(g));
-      const cur = g.info.ttb;
-      if (t && (!cur || weak(cur) || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && yr(g)))) g.info.ttb = t;
-      if (weak(g.info.ttb) && g.info.igdb) {
-        const it = igdbTimes(await igdbData(g.info.igdb), yr(g));
-        if (it?.main && (weak(g.info.ttb) && (it.count || 0) > (g.info.ttb?.count || 0) || g.info.ttb?.est)) g.info.ttb = it;
-      }
-      if (!g.info.ttb?.main || g.info.ttb.est) { const f = await fallbackTimes(g.info, g.info.ttb?.est ? null : g.info.ttb); if (f) g.info.ttb = f; }
-    } catch {}
-  }
+  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 5 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
+  for (const g of reT) await fixTimes(g);
   if (reT.length) { save(); render(); }
   // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
   const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && ((g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))) || (!hasCover(g) && (g.coverTry || 0) < 3))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
   for (const g of todo) {
     let ok = false, netErr = false;
-    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId, released: g.released }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); ok = true; } }
+    try { const i = await loadInfo({ wd: g.wd, name: g.origName || g.name, steamId: g.steamId, rawgId: g.rawgId, released: g.released }); if (applyInfo(g, i) !== false) { await finishGame(g, g.info); await fixTimes(g); ok = true; } }
     catch (e) { netErr = e?.message !== 'notfound'; }
     // anche senza scheda si cercano le foto vere della confezione per titolo (es. "PES 2011")
     if (!ok && !g.real) { try { await finishGame(g, g.info || null); } catch {} }
