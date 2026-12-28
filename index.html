@@ -358,6 +358,7 @@ body.covered #main,body.covered #top{visibility:hidden}
 .hs-story b{color:#2f8cff}.hs-full b{color:#ff9f0a}
 .tvpg{display:inline-block;vertical-align:middle;width:50px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.tvpg i{display:block;height:100%;background:var(--accent)}
 .tvst{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;padding:8px 26px 8px 12px;font:800 13px var(--round);color:#fff;background:#3a3a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
+.tvpl{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;padding:7px 24px 7px 10px;font:700 13px var(--round);color:var(--ink);background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;max-width:100%}
 .tvst.st-completed{background-color:#1fa36b}.tvst.st-playing{background-color:#d4870b}.tvst.st-backlog{background-color:#3b4a8c}
 .mcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px;text-decoration:none;color:inherit}
 .mct{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card2)}
@@ -1301,7 +1302,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.0 · 28 dicembre 2026';
+const APP_VERSION = '10.1 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1339,6 +1340,20 @@ function storesFor(k) {
 }
 const platSelect = (attrs, list, sel) => `<select ${attrs}>${list.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(platName(k))}</option>`).join('')}</select>`;
 const ALL_PLATS = PLATS.map(p => p[0]).concat('other');
+// Piattaforme proposte per un gioco: solo quelle su cui è davvero uscito (dai dati del gioco) più quella che hai già scelto;
+// in fondo "Altre console…" apre la lista completa (per retrocompatibilità, emulazione o dati mancanti)
+function platOptions(g, i, all) {
+  const rel = [...new Set((i?.platforms || g?.info?.platforms || []).filter(k => ALL_PLATS.includes(k)))];
+  if (all || !rel.length) return { list: [...new Set([g?.platform, ...ALL_PLATS].filter(Boolean))], more: false };
+  return { list: [...new Set([g?.platform, ...rel].filter(Boolean))], more: true };
+}
+const platSmart = (attrs, g, i, all) => { const o = platOptions(g, i, all); return `<select ${attrs}>${o.list.map(k => `<option value="${k}" ${k === g.platform ? 'selected' : ''}>${esc(platName(k))}</option>`).join('')}${o.more ? '<option value="__more">Altre console…</option>' : ''}</select>`; };
+// cambio di piattaforma: negozio, scatola e coste si ricalcolano per la nuova console
+function changePlatform(g, k) {
+  g.platform = k; if (!storesFor(k).includes(g.store)) g.store = '';
+  g.boxart = ''; g.shotsRetro = []; g.real = null; g.realChecked = 0; g.tint = null; g.tintTried = 0; g.mt = Date.now(); save();
+  return finishGame(g, g.info).then(() => save()).catch(() => {});
+}
 const RAWG_STORES = {1:'Steam',2:'Xbox Store',3:'PlayStation Store',5:'GOG',6:'Nintendo eShop',9:'itch.io',11:'Epic Games Store'};
 const STEAM_HOSTS = ['https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps','https://cdn.cloudflare.steamstatic.com/steam/apps'];
 const ICONS = {
@@ -4127,7 +4142,7 @@ function tableViewHTML(all, list) {
     const c4 = tab === 'playing' ? h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main') : h(g, 'main');
     return `<tr data-open="${esc(g.uid)}">
       <td class="tvg"><div class="tvgi"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></div></td>
-      <td>${platTag(g.platform || 'pc')}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
+      <td>${platSmart(`class="tvpl" data-pl="${esc(g.uid)}" aria-label="Piattaforma di ${esc(g.name)}"`, g, g.info)}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
       <td><select class="tvst st-${g.status}" data-st="${esc(g.uid)}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS_LBL).map(([k, l]) => `<option value="${k}" ${k === g.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`;
   };
   // righe a gruppi: prima 50, le altre quando ci si avvicina scorrendo (400 righe tutte insieme bloccavano Safari)
@@ -4719,7 +4734,7 @@ function renderDetail(fx = {}) {
       ${g.source === 'custom' ? `<input class="inp" style="background:var(--card2);margin-bottom:8px" data-field="name" value="${esc(g.name)}" aria-label="Nome del gioco">` : ''}
       <div class="line"><span>Voto</span><div class="stars">${[1,2,3,4,5].map(n => `<button class="${n <= g.rating ? 'on' : ''}" data-rate="${n}" aria-label="${n} stelle">★</button>`).join('')}</div></div>
       <div class="line"><span>Ore giocate</span><div class="step"><button data-hours="-1" aria-label="Meno un'ora">−</button><input type="number" inputmode="decimal" min="0" data-field="hours" value="${+g.hours || 0}" aria-label="Ore giocate"><button data-hours="1" aria-label="Più un'ora">+</button></div></div>
-      <div class="line"><span>Piattaforma</span>${platSelect('data-field="platform"', [...new Set([g.platform, ...(i?.platforms || []), ...ALL_PLATS])], g.platform)}</div>
+      <div class="line"><span>Piattaforma</span>${platSmart('data-field="platform"', g, i, cur.platAll)}</div>
       <div class="line"><span>Negozio</span><select data-field="store"><option value="">Non indicato</option>${storesFor(g.platform).map(s => `<option ${s === g.store ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
       ${g.startedAt ? `<div class="line"><span>Iniziato il</span><input type="date" data-field="startedAt" value="${esc(g.startedAt)}"></div>` : ''}
       ${g.finishedAt ? `<div class="line"><span>Finito il</span><input type="date" data-field="finishedAt" value="${esc(g.finishedAt)}"></div>` : ''}
@@ -5036,7 +5051,7 @@ $('#main').addEventListener('contextmenu', e => { if (e.target.closest('[data-op
 $('#main').onclick = e => {
   const t = e.target;
   if (lpFired) { lpFired = false; return; }
-  if (t.closest('select.tvst')) return;
+  if (t.closest('select.tvst, select.tvpl')) return;
   if (t.closest('[data-act=pick]')) { const l = S.games.filter(g => g.status === 'backlog'); const g = l[Math.floor(Math.random() * l.length)]; if (g) { toast('🎲 ' + g.name); openDetail({ uid: g.uid }); } return; }
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
@@ -5094,6 +5109,12 @@ $('#main').onchange = e => {
   const id = e.target.id;
   if (id === 'sort') { S.settings.sort[tab] = e.target.value; save(); renderList(); }
   if (e.target.dataset.nsrc !== undefined) { newsSrc = e.target.value; renderNews(); }
+  if (e.target.dataset.pl) {
+    const g = findGame(e.target.dataset.pl); if (!g) return;
+    if (e.target.value === '__more') { const o = platOptions(g, g.info, true); e.target.innerHTML = o.list.map(k => `<option value="${k}" ${k === g.platform ? 'selected' : ''}>${esc(platName(k))}</option>`).join(''); e.target.focus(); try { e.target.showPicker?.(); } catch {} return; }
+    changePlatform(g, e.target.value).then(() => { if (tab !== 'search' && gridSize() === 'table') renderList({ noExit: true }); });
+    toast(`${g.name}: ${platName(e.target.value)}`); return;
+  }
   if (e.target.dataset.st) { const g = findGame(e.target.dataset.st); if (g) { setStatus(g, e.target.value); save(); toast(`${g.name}: ${STATUS_LBL[e.target.value]}`); renderList({ noExit: true }); renderTabs?.(); } return; }
   if (id === 'shelfSort') { setShelfSort(e.target.value); renderList({ noExit: true }); }
   if (id === 'durKind') { durSet({ kind: e.target.value }); renderList(); }
@@ -5384,6 +5405,7 @@ D.addEventListener('change', async e => {
   const g = cur?.uid && findGame(cur.uid); if (!g) return;
   const f = e.target.dataset.field;
   if (f === 'store') { g.store = e.target.value; save(); }
+  if (f === 'platform' && e.target.value === '__more') { cur.platAll = true; renderDetail(); setTimeout(() => D.querySelector('[data-field="platform"]')?.focus(), 50); return; }
   if (f === 'platform') { g.platform = e.target.value; if (!storesFor(g.platform).includes(g.store)) g.store = ''; cur.flipped = 0; g.boxart = ''; g.shotsRetro = []; g.real = null; save(); renderDetail(); finishGame(g, cur.info).then(() => { save(); renderDetail(); }); }
   if (f === 'startedAt' || f === 'finishedAt') renderStatsOnly(checkMedals(g));
   if (e.target.dataset.hltb) { refreshHltb(); renderStatsOnly(checkMedals(g)); }
