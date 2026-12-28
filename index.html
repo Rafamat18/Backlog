@@ -244,6 +244,7 @@ img{display:block}
 .tvtimes>div{display:flex;align-items:center;gap:8px;margin-top:6px}.tvtimes em{font-style:normal;color:var(--sub);font-size:13px}
 .hr-main .hbar i{background:linear-gradient(90deg,#2f8cff,#7cb8ff)}.hr-extra .hbar i{background:linear-gradient(90deg,#ff9f0a,#ffc966)}.hr-comp .hbar i{background:linear-gradient(90deg,#af52de,#d49cf0)}
 .hrow.est .hbar i{opacity:.55;background-size:12px 12px}
+.tver{margin:2px 0 10px}.tver small{display:block;color:var(--sub);margin-bottom:6px}.tver .seg{display:flex;gap:6px}.tver .seg button{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#444);background:var(--card2);color:var(--ink);font:inherit;font-weight:600}.tver .seg button.on{background:var(--tint-btn);color:#fff;border-color:transparent}
 .hs-story b{color:#2f8cff}.hs-full b{color:#ff9f0a}
 .tvpg{display:inline-block;vertical-align:middle;width:50px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.tvpg i{display:block;height:100%;background:var(--accent)}
 .tvst{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;padding:8px 26px 8px 12px;font:800 13px var(--round);color:#fff;background:#3a3a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
@@ -1152,7 +1153,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.0 · 28 dicembre 2026';
+const APP_VERSION = '8.1 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1271,7 +1272,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
 const SYNC_FILE = 'backlog-sync.json';
 // campi che l'app calcola da sola o che servono solo a questo dispositivo (stato della schermata): non si sincronizzano
 // e non contano come modifiche, altrimenti due dispositivi si rimandano le stesse modifiche all'infinito
-const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt', 'coverTry', 'igdbGuess', 'ttbV', 'factOpen', 'plotOpen', 'pgN', 'pgKind', 'guide', 'flipped', 'expanded', 'preview', 'segFrom', 'pplat', 'ttbChk']);
+const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt', 'coverTry', 'igdbGuess', 'ttbV', 'factOpen', 'plotOpen', 'pgN', 'pgKind', 'guide', 'flipped', 'expanded', 'preview', 'segFrom', 'pplat', 'ttbChk', 'ttbAlts', 'ttbAuto']);
 const slimGame = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k)) o[k] = g[k]; o.mt = g.mt || 0; return o; };
 // solo i dati che cambia l'utente contano come modifica (stato, voto, ore, note…): quelli scaricati in automatico no
 const SYNC_AUTO = new Set(['rawgId', 'wd', 'hltbId', 'steamId', 'igdb', 'art', 'name', 'origName', 'developer', 'genres', 'released', 'medals']);
@@ -2612,6 +2613,24 @@ async function timesFor(names, year, floor = 0) {
   return null;
 }
 
+// Stesso titolo, edizioni lontane nel tempo (es. Silent Hill 2 del 2001 e il remake del 2024): elenco delle edizioni con tempi
+async function timesVariants(names) {
+  const out = [];
+  for (const n of names.filter(Boolean)) {
+    const k = tkey(n), sk = tshard(k);
+    timesShards[sk] ||= fetch(`times/${sk}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const list = (await timesShards[sk])[k];
+    if (!list?.length) continue;
+    for (const e of list) {
+      if (e[4] && e[4] < 5) continue;
+      const y = e[0] || 0, same = out.find(o => Math.abs((o.y || 2000) - (y || 2000)) <= 5);
+      if (!same) out.push({ y, main: e[1], extra: e[2], comp: e[3], count: e[4], src: e[5] ? 'manual' : 'hltb', label: e[5] || '' });
+      else if (!e[4] && same.count) Object.assign(same, { y, main: e[1], extra: e[2], comp: e[3], count: 0, src: 'manual', label: e[5] });
+    }
+    if (out.length) break;
+  }
+  return out.length > 1 ? out.sort((a, b) => (a.y || 0) - (b.y || 0)) : [];
+}
 // ---------- Immagini reali: scatole, coste, cartucce, dischi (LaunchBox Games Database) ----------
 const mediaIdx = {};
 const LB = 'https://images.launchbox-app.com/';
@@ -4192,7 +4211,10 @@ function hltbHTML(g, p, i) {
     : auto?.few ? `Stima: solo ${auto.count} ${auto.count === 1 ? 'giocatore ha' : 'giocatori hanno'} segnato i tempi su IGDB, quindi sono indicativi.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi dei giocatori su IGDB'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : g ? 'Per questo gioco non ci sono ancora tempi affidabili (niente stime: solo dati veri dei giocatori). Se li trovi su HowLongToBeat puoi scriverli qui sopra e restano salvati.' : 'Tempi non ancora disponibili per questo gioco.';
-  return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
+  const alts = g?.ttbAlts, ny = new Date().getFullYear();
+  const curY = g && (g.ttbYear !== undefined ? g.ttbYear : g.ttbAuto !== undefined ? g.ttbAuto : (alts || []).find(y => y && Math.abs(y - (+String(i?.released || '').slice(0, 4) || 0)) <= 5) ?? (alts || [])[0]);
+  const pick = alts?.length > 1 ? `<div class="tver"><small>Quale versione hai?</small><div class="seg">${alts.map((y, n) => `<button data-tver="${y}" class="${y === curY ? 'on' : ''}">${n === 0 ? 'Originale' : 'Remake'}${y ? ' ' + y : ''}</button>`).join('')}</div></div>` : '';
+  return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${pick}${rows}
     ${g && any && g.hours ? `<p class="small" style="margin-top:4px">La linea indica le tue ${Math.round(g.hours)} ore.</p>` : ''}
     ${i?.playtime ? `<p class="small">Media dei giocatori su RAWG: ~${i.playtime} ore.</p>` : ''}
     <p class="small">${src}</p>
@@ -4628,6 +4650,8 @@ D.onclick = e => {
   if (rt && g) { const v = +rt.dataset.rate; g.rating = g.rating === v ? 0 : v; save(); const m = checkMedals(g); return renderDetail({ stars: true, medals: m }); }
   const pgb = t.closest('[data-pg]');
   if (pgb && g) return progAction(g, pgb.dataset.pg);
+  const tv = t.closest('[data-tver]');
+  if (tv && g) { g.ttbYear = +tv.dataset.tver; g.mt = Date.now(); fixTimes(g).then(() => { save(); cur.info = g.info; refreshHltb(); renderDetail(); }); return; }
   const hr = t.closest('[data-hours]');
   if (hr && g) {
     g.hours = Math.max(0, (+g.hours || 0) + +hr.dataset.hours); save();
@@ -4918,10 +4942,22 @@ const ttbWeak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.
 const PLAT_FLOOR = { ps5: 2020, xsx: 2020, ps4: 2013, xone: 2013, switch: 2017 };
 async function fixTimes(g) {
   if (!g.info) return;
-  g.ttbV = 5; g.ttbChk = Date.now();
+  g.ttbV = 6; g.ttbChk = Date.now();
   const y0 = +String(g.info.released || g.released || '').slice(0, 4) || 0, floor = PLAT_FLOOR[g.platform] || 0;
   const wrongEd = floor && y0 && y0 < floor - 1; // la scheda è dell'edizione vecchia, ma il gioco è su una console recente
   try {
+    const alts = await timesVariants(lookupNames(g.info, { name: g.origName || g.name }));
+    g.ttbAlts = alts.length ? alts.map(a => a.y) : undefined;
+    // edizione scelta da te nella scheda (originale o remake): vince su tutto
+    // se non hai scelto: su PC e console recenti, quando esiste un remake degli ultimi anni, vale quello (l'originale di solito non si compra più)
+    const newest = alts[alts.length - 1];
+    const autoNew = alts.length && g.ttbYear === undefined && newest.y >= new Date().getFullYear() - 6 && ['pc', 'ps5', 'xsx', 'ps4', 'xone', 'switch'].includes(g.platform || 'pc');
+    g.ttbAuto = autoNew ? newest.y : undefined;
+    if ((g.ttbYear !== undefined || autoNew) && alts.length) {
+      const a = alts.find(x => x.y === (g.ttbYear ?? newest.y)) || newest;
+      g.info.ttb = { main: a.main, extra: a.extra, comp: a.comp, count: a.count, src: a.src, label: a.label };
+      return;
+    }
     const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), wrongEd ? 0 : y0, wrongEd ? floor : 0);
     const cur = g.info.ttb;
     if (t && (wrongEd || !cur || ttbWeak(cur) || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && y0))) g.info.ttb = t;
@@ -4936,7 +4972,7 @@ async function fixTimes(g) {
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
 async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
-  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 5 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
+  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 6 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
   for (const g of reT) await fixTimes(g);
   if (reT.length) { save(); render(); }
   // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
