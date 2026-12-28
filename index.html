@@ -1102,6 +1102,15 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 .gb-bar{flex:none;width:20cqw;background:#fff;border-radius:.8cqw;padding:1cqw 1.4cqw .6cqw;color:#111;text-align:center}
 .gb-bar>span{display:flex;height:7cqw;gap:.35cqw}.gb-bar i{background:#111}
 .gb-bar small{display:block;font:600 1.9cqw/1.2 ui-monospace,monospace;letter-spacing:.02em;white-space:nowrap}
+
+/* ===== custodie più fluide: niente filtri blur, niente fusioni di colore e niente sfocatura dello sfondo mentre si girano ===== */
+.spine.synth.k-big::before{filter:saturate(1.2) brightness(.82)!important;transform:none!important;inset:0!important}
+.sface.k-big::before,.cg-lie.k-big::before,.ibox.e-big .if.tp::before,.ibox.e-big .if.bt::before,.ibox.e-big .if.sr::before{filter:brightness(.72)!important}
+.insp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,8,6,.9)!important}
+.izoom button,.insp .ictl button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(255,255,255,.16)}
+.ibox .sheen,.ibox .k-case.clear .sheen{mix-blend-mode:normal!important;background:linear-gradient(118deg,rgba(255,255,255,.16),transparent 32%,transparent 62%,rgba(255,255,255,.06) 80%,transparent)!important;opacity:.6!important}
+.ibox,.box3d{will-change:transform}
+.gback .gb-bg{filter:none!important;opacity:.45!important;inset:0!important}
 /* cartucce, schede e floppy: fronte e retro, tocca per girarli */
 .flipm{background:none;padding:0}
 .m3d{position:relative;width:var(--mw);height:var(--mh);transform-style:preserve-3d;transition:transform .8s var(--spring)}
@@ -1227,7 +1236,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.7 · 28 dicembre 2026';
+const APP_VERSION = '8.8 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1839,7 +1848,7 @@ function backCoverHTML(g, i) {
   const bars = Array.from({ length: 34 }, (_, n) => ((code >> (n % 28)) & 1) + ((code >> ((n * 7) % 31)) & 1) + 1).map(w => `<i style="flex:${w}"></i>`).join('');
   const digits = String(8000000000000 + code % 1e12).replace(/(\d)(\d{6})(\d{6})/, '$1 $2 $3');
   return `<div class="gback" style="--gb:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 35)}% 22%)` : '#1d1d22'};--gb2:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 35)}% 40%)` : '#3a3a44'}">
-    <div class="gb-bg">${imgChainHTML(cov)}</div>${band}
+    <div class="gb-bg">${imgChainHTML(cov.map(blurArt))}</div>${band}
     <div class="gb-hero">${imgChainHTML(big)}<div class="gb-tit"><b>${esc(g.name)}</b>${tag ? `<span>${esc(tag)}</span>` : ''}</div></div>
     <div class="gb-shots">${shots.map(x => `<span>${x}</span>`).join('')}</div>
     ${body ? `<p class="gb-txt">${esc(body)}${desc.length > 300 ? '…' : ''}</p>` : ''}
@@ -1872,16 +1881,18 @@ function stStyle(g, it) {
   return `style="font-size:${fs.toFixed(1)}px"`;
 }
 // costa senza foto: come quelle vere, è il bordo sinistro della copertina che continua sul dorso, con la fascia ufficiale e il titolo
+// immagine già sfocata e piccolissima, fatta dal servizio delle miniature: niente filtro blur da calcolare a ogni fotogramma
+const blurArt = src => /^https?:/.test(src || '') ? `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=60&blur=3&output=webp&q=60&maxage=1y` : src;
 function spineArt(g) {
   const src = g.real?.front || coverSrcs(g)[0];
-  return src ? `;--art:url('${String(thumb(src, 140)).replace(/'/g, '%27')}')` : '';
+  return src ? `;--art:url('${String(blurArt(src)).replace(/'/g, '%27')}')` : '';
 }
 // Dorso della scatola 3D (scheda e ispezione): la foto vera della costa se c'è, altrimenti lo stesso dorso dello scaffale
 function spineFace(p, cs, cls) {
   const okReal = p.real?.spine && p.real.spineBad !== 2;
   const src = p.real?.front || coverSrcs(p)[0] || '';
   const col = p.tint ? `hsl(${p.tint.h} ${Math.max(p.tint.s, 30)}% 36%)` : '#555';
-  const st = `--sc:${cs.c || col};--pc:${col}${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}`;
+  const st = `--sc:${cs.c || col};--pc:${col}${src ? `;--art:url('${String(blurArt(src)).replace(/'/g, '%27')}')` : ''}`;
   return `<div class="${cls} sface k-${cs.kind} p-${p.platform}" style="${st}">${spineBand(p.platform)}<span class="sft">${esc(p.name)}</span>${okReal ? `<img alt="" class="sfimg" src="${esc(p.real.spine)}" onerror="this.remove()">` : ''}</div>`;
 }
 function spineBand(k) {
@@ -1948,7 +1959,7 @@ function cantinaHTML() {
     const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g)), col = g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555';
     const real = g.real?.spine && g.real.spineBad !== 2;
     const src = cgFront(g);
-    return `<button class="cg-lie k-${cs.kind} p-${g.platform}" data-cg="${esc(g.uid)}" style="--len:${Math.round(Math.min(cs.h, 175) * .9)}px;--th:${Math.max(14, Math.round(cs.d * 1.15))}px;--sc:${cs.c || col};--pc:${col};--dx:${(hash32(g.uid) % 14) - 7}px${src ? `;--art:url('${String(src).replace(/'/g, '%27')}')` : ''}" aria-label="${esc(g.name)}">
+    return `<button class="cg-lie k-${cs.kind} p-${g.platform}" data-cg="${esc(g.uid)}" style="--len:${Math.round(Math.min(cs.h, 175) * .9)}px;--th:${Math.max(14, Math.round(cs.d * 1.15))}px;--sc:${cs.c || col};--pc:${col};--dx:${(hash32(g.uid) % 14) - 7}px${src ? `;--art:url('${String(blurArt(src)).replace(/'/g, '%27')}')` : ''}" aria-label="${esc(g.name)}">
       ${real ? spineImg(g.real.spine, 160) : `<i class="lb">${esc((PLAT_BAND[g.platform] || [, , platName(g.platform)])[2].replace('NINTENDO ', ''))}</i><b>${esc(g.name)}</b>`}</button>`;
   };
 
@@ -2226,7 +2237,7 @@ function openInspector(g, fromEl, opts = {}) {
   const shot = g.shotsRetro?.[0] || (g.info?.shots?.[0] ? rawgImg(g.info.shots[0], 640) : '');
   const ov = document.createElement('div'); ov.className = 'insp'; ov.id = 'insp';
   const artSrc = real.front || front[0] || '';
-  ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''} e-${cs.kind} p-${pk}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc};--pc:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555'}${artSrc ? `;--art:url('${String(artSrc).replace(/'/g, '%27')}')` : ''}">
+  ov.innerHTML = `<div class="istage" id="istage"><div class="ibox ${cs.kind === 'big' ? 'big' : ''} e-${cs.kind} p-${pk}" id="ibox" style="--w:${W}px;--h:${H}px;--d:${D}px;--cc:${cc};--pc:${g.tint ? `hsl(${g.tint.h} ${Math.max(g.tint.s, 30)}% 36%)` : '#555'}${artSrc ? `;--art:url('${String(blurArt(artSrc)).replace(/'/g, '%27')}')` : ''}">
       <div class="if back">${real.back ? `<img alt="" src="${esc(real.back)}">` : backCoverHTML(g, g.info)}</div>
       ${spineFace(g, cs, 'if sl')}
       <div class="if sr"><i class="seam"></i><i class="notch"></i>${cs.kind === 'big' ? `<span class="et v">${esc(g.name)}</span>` : ''}</div><div class="if tp"><i class="seam"></i>${cs.kind === 'big' ? `${PLAT_BAND[pk] ? `<span class="eb" style="background:${PLAT_BAND[pk][0]};color:${PLAT_BAND[pk][1]}">${PLAT_BAND[pk][2]}</span>` : ''}<span class="et">${esc(g.name)}</span>` : ''}</div><div class="if bt"><i class="seam"></i></div>
@@ -2248,7 +2259,9 @@ function openInspector(g, fromEl, opts = {}) {
   }
   // zoom: pizzico con due dita (e spostamento), doppio tocco, rotella o pulsanti + / −
   let z = 1, px = 0, py = 0;
-  const set = () => { box.style.setProperty('--ry', ry + 'deg'); box.style.setProperty('--rx', rx + 'deg'); box.style.setProperty('--z', z.toFixed(3)); box.style.setProperty('--px', px + 'px'); box.style.setProperty('--py', py + 'px'); };
+  // trasformazione scritta direttamente (non con variabili CSS, che fanno ricalcolare tutta la custodia) e al massimo una volta per fotogramma
+  let setRAF = 0;
+  const set = () => { if (setRAF) return; setRAF = requestAnimationFrame(() => { setRAF = 0; box.style.transform = `translate(${px}px,${py}px) scale(${z.toFixed(3)}) rotateX(${rx}deg) rotateY(${ry}deg)`; }); };
   const zoomTo = v => { z = Math.max(.7, Math.min(3.5, v)); if (z <= 1.02) { px = 0; py = 0; } set(); };
   // apertura con un po' di slancio; chiusura precisa, senza che il coperchio passi dentro la scatola, con il "clic" finale
   let snapT = 0;
@@ -3735,7 +3748,7 @@ function lfPanelHTML(all, lf) {
   const n = lf.genres.length + lf.decades.length + (lf.rating !== 'all' ? 1 : 0);
   const chip = (attr, val, on, label, c) => `<button ${attr}="${esc(val)}" class="${on ? 'on' : ''}">${esc(label)}${c ? ` <small>${c}</small>` : ''}</button>`;
   return `<div class="lfbar"><button class="lfbtn ${lf.open ? 'open' : ''}" data-lf="toggle">Filtri${n ? ` <b>${n}</b>` : ''} <i>›</i></button>
-      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.map(([k, t]) => `<button data-gsize="${k}" class="${gridSize() === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
+      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.filter(([k]) => k !== 'table' || tab !== 'completed').map(([k, t]) => `<button data-gsize="${k}" class="${(gridSize() === 'table' && tab === 'completed' ? 'm' : gridSize()) === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
     ${lf.open ? `<div class="lfpanel">
       ${genres.length ? `<p class="lfh">Genere</p><div class="pf wrap">${genres.map(([x, c]) => chip('data-lfg', x, lf.genres.includes(x), cap(x), c)).join('')}</div>` : '<p class="small">I generi compaiono quando le schede dei giochi sono state caricate.</p>'}
       ${decs.length > 1 ? `<p class="lfh">Anno di uscita</p><div class="pf wrap">${decs.map(d => chip('data-lfd', d, lf.decades.includes(d), DECADE_NAME[d], dcnt.get(d))).join('')}</div>` : ''}
@@ -3815,7 +3828,7 @@ function renderList(opts = {}) { mark('disegno lista');
     ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
-    ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>`}
+    ${gridSize() === 'table' && tab !== 'completed' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize() === 'table' ? 'm' : gridSize()}">${list.map(cardHTML).join('')}</div>`}
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   flip(main, before);
@@ -4539,14 +4552,14 @@ function bindStage() {
     if (x0 === null) return;
     const dx = e.clientX - x0;
     if (Math.abs(dx) > 6) { moved = true; st.classList.add('drag'); }
-    if (moved) box.style.setProperty('--ry', (base + dx * .9) + 'deg');
+    if (moved) { const v = base + dx * .9; cancelAnimationFrame(box._r); box._r = requestAnimationFrame(() => { box.style.transform = `rotateY(${v}deg)`; }); }
   };
   const end = e => {
     if (x0 === null) return;
     const dx = e.clientX - x0; x0 = null; st.classList.remove('drag');
     if (!moved) { cur.flipped = base; return inspectCur(box); }
     cur.flipped = Math.round((base + dx * .9) / 180) * 180;
-    box.style.setProperty('--ry', cur.flipped + 'deg');
+    cancelAnimationFrame(box._r); box.style.transform = `rotateY(${cur.flipped}deg)`;
   };
   st.onpointerup = end; st.onpointercancel = end;
 }
