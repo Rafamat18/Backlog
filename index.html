@@ -212,6 +212,29 @@ img{display:block}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .factw .more small{color:var(--sub);font-weight:600}
 .fless{margin:0 0 8px}
+.tvstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.tvbox{position:relative;padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.tvbox small{display:block;font:700 13px var(--round);color:var(--sub)}.tvbox b{font:900 30px/1.15 var(--round);margin-right:6px}.tvbox span{font-size:13px;color:var(--sub)}
+.tvwide{grid-column:1/-1}.tvbar{display:block;height:7px;border-radius:4px;background:var(--card2);margin-top:8px;overflow:hidden}.tvbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#5ac8fa))}
+@media (min-width:700px){.tvstats{grid-template-columns:1fr 1fr 1.6fr}.tvwide{grid-column:auto}}
+.tvrecs{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.tvrecs h3{margin:0 0 2px;font:800 16px var(--round)}
+.tvrec{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:var(--card2);text-align:left;color:var(--ink)}
+.tvrec .cover{width:40px;flex:none;border-radius:6px}.tvrec .cover .pt{display:none}.tvrec>span{flex:1;min-width:0;display:flex;flex-direction:column}.tvrec em{font:800 11px var(--round);font-style:normal;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.tvrec b{font:800 15px var(--round);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvrec small{font-size:12px;color:var(--sub)}.tvrec>i{font-style:normal;font-size:20px;color:var(--sub)}
+.tvpick{height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 18%,var(--card2));color:var(--ink);font:800 15px var(--round)}
+.tvwrap{overflow-x:auto;margin:0 calc(-1 * var(--pad, 0px));border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);-webkit-overflow-scrolling:touch}
+.tv{width:100%;min-width:760px;border-collapse:collapse;font-size:14px}
+.tv th{position:sticky;top:0;padding:12px 10px;text-align:left;font:800 11px var(--round);letter-spacing:.08em;text-transform:uppercase;color:var(--sub);background:var(--card);border-bottom:1px solid var(--line);white-space:nowrap}
+.tv td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+.tv tbody tr{cursor:pointer;transition:background .15s}.tv tbody tr:active,.tv tbody tr:hover{background:var(--card2)}
+.tv tbody tr:last-child td{border-bottom:0}
+.tvg{display:flex;align-items:center;gap:10px;min-width:220px;max-width:300px;position:sticky;left:0;z-index:1;background:var(--card)}
+.tvc{width:64px;flex:none}.tvc .cover{aspect-ratio:16/10;border-radius:8px}.tvc .cover .pt{display:none}
+.tvg>span:last-child{min-width:0;display:flex;flex-direction:column;white-space:normal}.tvg b{font:800 15px/1.2 var(--round)}.tvg small{color:var(--sub);font-size:12px}
+.tvh{font-weight:700}.tvna{color:var(--sub)}.tvstar{color:#ffcc00;font-weight:800}
+.tvpg{display:inline-block;vertical-align:middle;width:50px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.tvpg i{display:block;height:100%;background:var(--accent)}
+.tvst{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;padding:8px 26px 8px 12px;font:800 13px var(--round);color:#fff;background:#3a3a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
+.tvst.st-completed{background-color:#1fa36b}.tvst.st-playing{background-color:#d4870b}.tvst.st-backlog{background-color:#3b4a8c}
 .mcrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px;text-decoration:none;color:inherit}
 .mct{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card2)}
 .mct small{font:700 14px/1.25 var(--round);color:var(--ink)}.mct small i{font:500 12px var(--font,inherit);font-style:normal;color:var(--sub)}
@@ -1116,7 +1139,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.4 · 28 dicembre 2026';
+const APP_VERSION = '7.5 · 28 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3437,7 +3460,7 @@ async function ensureTimes(list) {
 // ---------- Filtri avanzati e dimensione della griglia ----------
 const lfGet = () => Object.assign({ genres: [], decades: [], rating: 'all', open: false }, (S.settings.lf || {})[tab] || {});
 function lfSet(v) { S.settings.lf ||= {}; S.settings.lf[tab] = Object.assign(lfGet(), v); save(); }
-const GRID_SIZES = [['s', 'Piccole'], ['m', 'Medie'], ['l', 'Grandi'], ['list', 'Elenco']];
+const GRID_SIZES = [['s', 'Piccole'], ['m', 'Medie'], ['l', 'Grandi'], ['list', 'Elenco'], ['table', 'Tabella con riepilogo']];
 const gridSize = () => S.settings.gridSize || 'm';
 const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 function genresOf(g) {
@@ -3470,6 +3493,7 @@ function lfPanelHTML(all, lf) {
       ${n ? '<button class="lfreset" data-lf="reset">Azzera i filtri</button>' : ''}</div>` : ''}`;
 }
 const GS_ICON = {
+  table: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="1.5" width="18" height="4" rx="1"/><rect x="1" y="7.5" width="18" height="2.4" rx="1"/><rect x="1" y="11.8" width="18" height="2.4" rx="1"/><rect x="1" y="16.1" width="18" height="2.4" rx="1"/></g></svg>',
   s: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="7.5" y="1" width="5" height="5" rx="1"/><rect x="14" y="1" width="5" height="5" rx="1"/><rect x="1" y="7.5" width="5" height="5" rx="1"/><rect x="7.5" y="7.5" width="5" height="5" rx="1"/><rect x="14" y="7.5" width="5" height="5" rx="1"/><rect x="1" y="14" width="5" height="5" rx="1"/><rect x="7.5" y="14" width="5" height="5" rx="1"/><rect x="14" y="14" width="5" height="5" rx="1"/></g></svg>',
   m: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="1.5"/><rect x="11" y="1" width="8" height="8" rx="1.5"/><rect x="1" y="11" width="8" height="8" rx="1.5"/><rect x="11" y="11" width="8" height="8" rx="1.5"/></g></svg>',
   l: '<svg viewBox="0 0 20 20" width="18" height="18"><rect x="2" y="1" width="16" height="18" rx="2" fill="currentColor"/></svg>',
@@ -3540,7 +3564,7 @@ function renderList(opts = {}) {
     ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
-    <div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>
+    ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>`}
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   flip(main, before);
@@ -3552,6 +3576,50 @@ function durBarHTML(all, list, dur) {
   return `<div class="durbar"><div class="durhead"><span>Tempo per finirli</span><select id="durKind" aria-label="Tipo di durata">${DUR_KINDS.map(([k, t]) => `<option value="${k}" ${k === dur.kind ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="pf" role="group" aria-label="Durata">${DUR_RANGES.filter(([k]) => k === 'all' || counts[k]).map(([k, t]) => `<button data-dur="${k}" class="${dur.range === k ? 'on' : ''}">${t} <small>${counts[k]}</small></button>`).join('')}</div>
     ${tot ? `<p class="durtot">Ti servono circa <b>${roundH(tot)} ore</b> ${what}${miss ? ` (${miss} senza dati)` : ''}${dur.range !== 'all' ? ' tra quelli filtrati' : ''}.</p>` : ''}</div>`;
+}
+// ---------- Vista "Tabella con riepilogo": numeri in alto, consigli e un elenco orizzontale con tempi e stato ----------
+const STATUS_LBL = { backlog: 'Da giocare', playing: 'In corso', completed: 'Completato' };
+function tableViewHTML(all, list) {
+  const dk = durGet().kind;
+  const mine = S.games.filter(g => !g.sample);
+  const done = mine.filter(g => g.status === 'completed').length, tot = mine.length;
+  const need = all.reduce((a, g) => a + (needOf(g, dk) || 0), 0), withT = all.filter(g => needOf(g, dk)).length;
+  const pct = tot ? Math.round(done / tot * 100) : 0;
+  const kindLbl = { main: 'storia', extra: 'storia + extra', comp: 'completista' }[dk] || 'storia';
+  // consigli (solo nel backlog): il più breve e quello che aspetta da più tempo
+  let recs = '';
+  if (tab === 'backlog' && all.length) {
+    const short = all.filter(g => needOf(g, dk)).sort((a, b) => needOf(a, dk) - needOf(b, dk))[0];
+    const old = all.slice().sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0))[0];
+    const rec = (g, lab, why) => g ? `<button class="tvrec" data-open="${esc(g.uid)}">${coverHTML(g)}<span><em>${lab}</em><b>${esc(g.name)}</b><small>${why}</small></span><i aria-hidden="true">›</i></button>` : '';
+    recs = `<div class="tvbox tvrecs"><h3>✨ Cosa giocare dopo</h3>
+      ${rec(short, 'Breve e veloce', short ? `${fmtH(roundH(needOf(short, dk)))} di ${kindLbl}` : '')}
+      ${old && old !== short ? rec(old, 'Aspetta da più tempo', `in lista dal ${new Date(old.addedAt || Date.now()).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`) : ''}
+      <button class="tvpick" data-act="pick">🎲 Scegli tu per me</button></div>`;
+  }
+  const head = `<div class="tvstats">
+      <div class="tvbox"><small>${STATUS_LBL[tab] || 'Giochi'}</small><b>${all.length}</b><span>${all.length === 1 ? 'gioco' : 'giochi'}</span></div>
+      <div class="tvbox"><small>Tempo per finirli</small><b>${need ? fmtH(roundH(need)) : '—'}</b><span>${withT < all.length ? `${withT} su ${all.length} con i tempi` : kindLbl}</span></div>
+      <div class="tvbox tvwide"><small>Libreria completata</small><b>${pct}%</b><span>${done} di ${tot} giochi</span><i class="tvbar"><i style="width:${pct}%"></i></i></div>
+    </div>${recs}`;
+  const cols = tab === 'completed' ? ['Gioco', 'Piattaforma', 'Finito il', 'Durata', 'Ore giocate', 'Voto', 'Stato']
+    : tab === 'playing' ? ['Gioco', 'Piattaforma', 'Iniziato il', 'Tempo stimato', 'Trama', 'Mancano', 'Stato']
+    : ['Gioco', 'Piattaforma', 'Aggiunto il', 'Tempo stimato', 'Storia + extra', 'Completista', 'Stato'];
+  const d = x => x ? new Date(typeof x === 'number' ? x : parseDay(x)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const h = (g, k) => { const v = timeOf(g, k); return v ? `<span class="tvh">⏳ ${fmtH(roundH(v))}</span>` : '<span class="tvna">—</span>'; };
+  const rows = list.map(g => {
+    const gen = (g.genres || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ');
+    let c3, c5, c6;
+    if (tab === 'completed') { c3 = d(g.finishedAt); c5 = g.hours ? `${Math.round(g.hours)} h` : '—'; c6 = g.rating ? `<span class="tvstar">★ ${g.rating}</span>` : '—'; }
+    else if (tab === 'playing') { const pv = progOf(g); c3 = d(g.startedAt); c5 = pv !== null ? `<span class="tvpg"><i style="width:${Math.round(pv * 100)}%"></i></span> ${Math.round(pv * 100)}%` : g.hours ? `${Math.round(g.hours)} h giocate` : '—'; const nd = needOf(g, dk); c6 = nd ? `<span class="tvh">~${fmtH(roundH(nd))}</span>` : '—'; }
+    else { c3 = d(g.addedAt); c5 = h(g, 'extra'); c6 = h(g, 'comp'); }
+    const c4 = tab === 'completed' ? h(g, 'main') : h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main');
+    return `<tr data-open="${esc(g.uid)}">
+      <td class="tvg"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></td>
+      <td>${platTag(g.platform || 'pc')}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
+      <td><select class="tvst st-${g.status}" data-st="${esc(g.uid)}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS_LBL).map(([k, l]) => `<option value="${k}" ${k === g.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+  return `${head}${list.length ? `<div class="tvwrap"><table class="tv"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}`;
 }
 function cardHTML(g) {
   let sub;
@@ -4425,6 +4493,8 @@ $('#main').addEventListener('contextmenu', e => { if (e.target.closest('[data-op
 $('#main').onclick = e => {
   const t = e.target;
   if (lpFired) { lpFired = false; return; }
+  if (t.closest('select.tvst')) return;
+  if (t.closest('[data-act=pick]')) { const l = S.games.filter(g => g.status === 'backlog'); const g = l[Math.floor(Math.random() * l.length)]; if (g) { toast('🎲 ' + g.name); openDetail({ uid: g.uid }); } return; }
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
   const sb = t.closest('[data-shelf]');
@@ -4477,6 +4547,7 @@ $('#main').onclick = e => {
 $('#main').onchange = e => {
   const id = e.target.id;
   if (id === 'sort') { S.settings.sort[tab] = e.target.value; save(); renderList(); }
+  if (e.target.dataset.st) { const g = findGame(e.target.dataset.st); if (g) { setStatus(g, e.target.value); save(); toast(`${g.name}: ${STATUS_LBL[e.target.value]}`); renderList({ noExit: true }); renderTabs?.(); } return; }
   if (id === 'shelfSort') { setShelfSort(e.target.value); renderList({ noExit: true }); }
   if (id === 'durKind') { durSet({ kind: e.target.value }); renderList(); }
   if (id === 'fPlat') { sf.plat = e.target.value; renderSearch(); }
