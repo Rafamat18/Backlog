@@ -55,7 +55,7 @@ function parse(xml, src, lang) {
 }
 
 // parole che contano per riconoscere la stessa notizia in testate diverse (anche tra italiano e inglese: contano i nomi)
-const STOP = new Set('the and for with from that this your have will into about more than what when after over just their there here been says new news game games gaming video trailer release date review recensione nuovo nuova nuovi nuove gioco giochi della delle degli dello dalla dalle sono come anche ecco tutti tutte sulla sullo nella nelle negli prima dopo ancora fino sarà stato stata viene vengono annunciato annunciata arriva arrivano disponibile ufficiale ufficialmente update aggiornamento oggi today week settimana edition'.split(' '));
+const STOP = new Set('the and for with from that this your have will into about more than what when after over just their there here been says new news game games gaming video trailer release date review recensione nuovo nuova nuovi nuove gioco giochi della delle degli dello dalla dalle sono come anche ecco tutti tutte sulla sullo nella nelle negli prima dopo ancora fino sarà stato stata viene vengono annunciato annunciata arriva arrivano disponibile ufficiale ufficialmente update aggiornamento oggi today week settimana edition best deal deals sale sconto offerta offerte guide guida year anno 2024 2025 2026 2027 every ogni review reviews recensioni preview anteprima hands how why cosa perche quando players giocatori free gratis'.split(' '));
 const toks = t => [...new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(w => (w.length >= 4 || /^\d+$/.test(w) || /^[ivx]{2,4}$/.test(w)) && !STOP.has(w)))];
 
 async function get(url) {
@@ -77,16 +77,22 @@ console.log(report.sort().join('\n'));
 const seen = new Set(); items = items.filter(x => !seen.has(x.u) && seen.add(x.u));
 items.sort((a, b) => b.d - a.d);
 
-// gruppi: stessa notizia se condividono almeno 3 parole importanti (o 2 su titoli molto corti) e sono vicine nel tempo
+// gruppi: una notizia entra in un gruppo solo se somiglia alla notizia che lo ha aperto (niente catene di somiglianze
+// che unirebbero cose diverse), con almeno 3 parole importanti in comune e al massimo una notizia per testata
 const T = items.map(x => toks(x.t));
-const group = items.map((_, i) => i);
-const root = i => (group[i] === i ? i : (group[i] = root(group[i])));
-for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-  if (items[i].s === items[j].s || Math.abs(items[i].d - items[j].d) > 36 * 3600e3) continue;
-  const a = T[i], b = new Set(T[j]); const common = a.filter(w => b.has(w)).length;
-  const need = Math.min(a.length, b.size) <= 4 ? 2 : 3;
-  if (common >= need && common / Math.min(a.length, b.size || 1) >= .45) group[root(j)] = root(i);
+const heads = [], group = items.map((_, i) => i);
+for (let i = items.length - 1; i >= 0; i--) {
+  let best = -1, bestScore = 0;
+  for (const h of heads) {
+    if (Math.abs(items[i].d - items[h].d) > 36 * 3600e3) continue;
+    if (items.some((x, j) => group[j] === h && x.s === items[i].s)) continue;
+    const a = T[i], b = new Set(T[h]); const common = a.filter(w => b.has(w)).length;
+    const ratio = common / Math.max(1, Math.min(a.length, b.size));
+    if (common >= 3 && ratio >= .5 && ratio > bestScore) { best = h; bestScore = ratio; }
+  }
+  if (best >= 0) group[i] = best; else heads.push(i);
 }
+const root = i => group[i];
 const clusters = new Map();
 items.forEach((x, i) => { const r = root(i); (clusters.get(r) || clusters.set(r, []).get(r)).push(i); });
 items.forEach((x, i) => { x.c = root(i); });
