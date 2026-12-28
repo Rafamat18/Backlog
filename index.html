@@ -24,6 +24,35 @@
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);
   --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Skin RGB: LED da PC gaming ---------- */
+:root[data-theme=rgb]{color-scheme:dark;--bg:#05050a;--card:#0d0d16;--card2:#161624;--ink:#f2f4ff;--sub:#8f93b8;--line:#26263c;--bar:rgba(6,6,12,.82);
+  --accent:#ff2bd6;--blue:#00c3ff;--green:#00ff9d;--orange:#ffb800;--red:#ff004c;
+  --rgb:linear-gradient(90deg,#ff004c,#ff7a00,#ffe600,#00ff6a,#00e5ff,#2f5bff,#b300ff,#ff004c);
+  --glow:0 0 10px rgba(255,43,214,.45),0 0 28px rgba(0,195,255,.18)}
+:root[data-theme=rgb] body{background:radial-gradient(1200px 600px at 10% -10%,rgba(179,0,255,.18),transparent 60%),radial-gradient(900px 500px at 110% 20%,rgba(0,229,255,.12),transparent 60%),radial-gradient(900px 600px at 50% 120%,rgba(255,0,76,.14),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 28px,#05050a;background-attachment:fixed}
+@keyframes rgbflow{to{background-position:200% 0}}
+@keyframes rgbpulse{0%,100%{opacity:.75}50%{opacity:1}}
+:root[data-theme=rgb] .top::after,:root[data-theme=rgb] .tabs::before{content:"";position:absolute;left:0;right:0;height:2px;background:var(--rgb);background-size:200% 100%;animation:rgbflow 6s linear infinite;box-shadow:0 0 8px rgba(255,255,255,.35),0 0 16px rgba(179,0,255,.6);pointer-events:none}
+:root[data-theme=rgb] .top::after{bottom:0}:root[data-theme=rgb] .tabs::before{top:0}
+:root[data-theme=rgb] .top h1{background:var(--rgb);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rgbflow 8s linear infinite;filter:drop-shadow(0 0 10px rgba(255,43,214,.35))}
+:root[data-theme=rgb] .box,:root[data-theme=rgb] .sheet,:root[data-theme=rgb] .field{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,rgba(255,0,76,.7),rgba(255,184,0,.5),rgba(0,255,157,.5),rgba(0,195,255,.7),rgba(179,0,255,.7)) border-box;box-shadow:0 0 18px rgba(120,60,255,.12)}
+:root[data-theme=rgb] .field{background:linear-gradient(var(--card2),var(--card2)) padding-box,linear-gradient(120deg,rgba(255,0,76,.6),rgba(0,195,255,.6),rgba(179,0,255,.6)) border-box}
+:root[data-theme=rgb] .pill:not(.soft){background:linear-gradient(110deg,#ff2bd6,#7b2bff 50%,#00c3ff);box-shadow:0 0 14px rgba(255,43,214,.45),0 0 26px rgba(0,195,255,.2);color:#fff}
+:root[data-theme=rgb] .pill.soft{background:var(--card2);box-shadow:inset 0 0 0 1px rgba(0,229,255,.35);color:var(--ink)}
+:root[data-theme=rgb] .cover{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.6),0 0 14px rgba(123,43,255,.18)}
+:root[data-theme=rgb] .card:active .cover,:root[data-theme=rgb] .card:hover .cover{box-shadow:0 0 0 1px rgba(0,229,255,.7),0 0 18px rgba(0,229,255,.45),0 0 34px rgba(255,43,214,.3)}
+:root[data-theme=rgb] .tabs button[aria-selected=true]{color:#fff}
+:root[data-theme=rgb] .tabs button[aria-selected=true] svg{filter:drop-shadow(0 0 4px #ff2bd6) drop-shadow(0 0 10px #00e5ff);color:#ff7af0}
+:root[data-theme=rgb] .tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:2px;left:30%;right:30%;height:3px;border-radius:2px;background:var(--rgb);background-size:200% 100%;animation:rgbflow 3s linear infinite;box-shadow:0 0 8px rgba(255,43,214,.8)}
+:root[data-theme=rgb] .ibtn{color:#7af6ff;filter:drop-shadow(0 0 5px rgba(0,229,255,.6))}
+:root[data-theme=rgb] .seg,:root[data-theme=rgb] .tseg{box-shadow:inset 0 0 0 1px rgba(123,43,255,.35)}
+:root[data-theme=rgb] .seg .ind,:root[data-theme=rgb] .tseg button.on{background:linear-gradient(110deg,rgba(255,43,214,.35),rgba(0,195,255,.35));box-shadow:0 0 12px rgba(255,43,214,.35)}
+:root[data-theme=rgb] .pf button.on,:root[data-theme=rgb] .chip.on{background:linear-gradient(110deg,#ff2bd6,#00c3ff);color:#fff;box-shadow:0 0 12px rgba(255,43,214,.5)}
+:root[data-theme=rgb] .cab,:root[data-theme=rgb] .plank{box-shadow:0 0 22px rgba(0,229,255,.15)}
+:root[data-theme=rgb] .plank{position:relative}
+:root[data-theme=rgb] .plank::after{content:"";position:absolute;left:4%;right:4%;top:0;height:2px;background:var(--rgb);background-size:200% 100%;animation:rgbflow 7s linear infinite;box-shadow:0 0 10px rgba(255,255,255,.4),0 -6px 18px rgba(179,0,255,.55);opacity:.9}
+:root[data-theme=rgb] .badge,:root[data-theme=rgb] .tabs .n{box-shadow:0 0 10px rgba(255,0,76,.7)}
+@media (prefers-reduced-motion:reduce){:root[data-theme=rgb] *{animation-duration:0s!important}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1087,7 +1116,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.3 · 24 dicembre 2026';
+const APP_VERSION = '7.4 · 28 dicembre 2026';
 const INFO_V = 8;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1135,6 +1164,7 @@ const ICONS = {
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
   light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  rgb:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 8-8" stroke="#ff004c"/><path d="M12 4a8 8 0 0 1 8 8" stroke="#ffe600"/><path d="M20 12a8 8 0 0 1-8 8" stroke="#00e5ff"/><path d="M12 20a8 8 0 0 1-8-8" stroke="#b300ff"/><circle cx="12" cy="12" r="2.6" fill="#ff2bd6" stroke="none"/></svg>',
   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
 };
 const SAMPLES = [
@@ -1429,10 +1459,10 @@ function applyTheme(animate) {
   const t = S.settings.theme || 'auto';
   const go = () => {
     if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    $('#themeColor').content = dark ? '#000000' : '#f2f2f7';
+    const dark = t === 'dark' || t === 'rgb' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    $('#themeColor').content = t === 'rgb' ? '#05050a' : dark ? '#000000' : '#f2f2f7';
     $('#btnTheme').innerHTML = ICONS[t];
-    $('#btnTheme').setAttribute('aria-label', 'Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro' }[t]);
+    $('#btnTheme').setAttribute('aria-label', 'Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro', rgb: 'LED RGB' }[t]);
     if (cur) paintTint();
   };
   try { localStorage.setItem('backlog-theme', JSON.stringify(t)); } catch {}
@@ -3284,7 +3314,7 @@ function paintTint() {
   const el = $('#detail'), t = cur?.tint;
   if (!t) { for (const k of ['--tint','--tint-ink','--tint-soft','--tint-btn','--tint-bg']) el.style.removeProperty(k); return; }
   const s = Math.max(t.s, 35);
-  const isDark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  const isDark = ['dark', 'rgb'].includes(document.documentElement.dataset.theme) || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   el.style.setProperty('--tint', `hsl(${t.h} ${s}% 48%)`);
   el.style.setProperty('--tint-btn', `hsl(${t.h} ${Math.min(s, 80)}% 42%)`);
   el.style.setProperty('--tint-ink', isDark ? `hsl(${t.h} ${s}% 70%)` : `hsl(${t.h} ${s}% 36%)`);
@@ -4258,7 +4288,7 @@ function openSettings() {
   const n = S.games.length, t = S.settings.theme || 'auto';
   openSheet(`<header><span style="min-width:60px"></span><h3>Impostazioni</h3><button class="b" data-act="close">Fine</button></header>
     <label class="l">Aspetto</label>
-    <div class="tseg" id="themeSeg">${[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']].map(([k, l]) => `<button data-theme="${k}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="tseg" id="themeSeg">${[['auto','Auto'],['light','Chiaro'],['dark','Scuro'],['rgb','RGB']].map(([k, l]) => `<button data-theme="${k}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
     <label class="l" for="key">Chiave API di RAWG (facoltativa)</label>
     <p class="small" style="margin:0 4px 8px">La ricerca e le schede funzionano senza chiave (Wikidata e Wikipedia). Con RAWG aggiungi screenshot, voto degli utenti, tempo medio, link ai negozi e i giochi indie meno noti.</p>
     <input class="inp" id="key" value="${esc(S.settings.rawgKey)}" placeholder="Incolla qui la chiave" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -4367,7 +4397,7 @@ $('#btnCal').onclick = () => openCalendar();
 $('#btnAdd').onclick = () => { tab = 'search'; render(); setTimeout(() => $('#q').focus(), 50); };
 $('#btnSettings').onclick = openSettings;
 $('#btnTheme').onclick = () => {
-  const nx = { auto: 'light', light: 'dark', dark: 'auto' }[S.settings.theme || 'auto'];
+  const nx = { auto: 'light', light: 'dark', dark: 'rgb', rgb: 'auto' }[S.settings.theme || 'auto'];
   S.settings.theme = nx; save(); applyTheme(true);
   toast('Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro' }[nx]);
 };
