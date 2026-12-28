@@ -1227,7 +1227,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.6 · 28 dicembre 2026';
+const APP_VERSION = '8.7 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1339,8 +1339,23 @@ const store = {
 };
 
 let S = { games: [], settings: { rawgKey: '', sort: {}, plat: {}, theme: 'auto' } };
+// ---------- Diagnostica dei blocchi (Impostazioni → Prestazioni) ----------
+// un orologio ogni 100 ms: se arriva molto in ritardo la pagina era bloccata; si annota quale lavoro stava girando
+const perfMarks = [], perfLog = [];
+const mark = n => { perfMarks.push([n, performance.now()]); if (perfMarks.length > 200) perfMarks.shift(); };
+let perfLast = performance.now();
+setInterval(() => {
+  const now = performance.now(), gap = now - perfLast - 100;
+  if (gap > 250) {
+    const ms = perfMarks.filter(m => m[1] >= perfLast - 5), by = {};
+    ms.forEach((m, k) => { const end = k + 1 < ms.length ? ms[k + 1][1] : now; by[m[0]] = (by[m[0]] || 0) + (end - m[1]); });
+    perfLog.unshift({ at: Date.now(), ms: Math.round(gap), tab, what: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${Math.round(v)}ms`).join(', ') || 'immagini / disegno della pagina' });
+    perfLog.length = Math.min(perfLog.length, 30);
+  }
+  perfMarks.length = 0; perfLast = now;
+}, 100);
 let saveT;
-function saveNow() { clearTimeout(saveT); saveT = 0; const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }
+function saveNow() { mark('salvataggio'); clearTimeout(saveT); saveT = 0; const n = mergeDupes(); trackChanges(); store.set('state', S); if (n) { toast(n === 1 ? 'Ho unito un gioco doppio' : `Ho unito ${n} giochi doppi`); if (!cur) render({ noExit: true }); } }
 function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
 // ---------- Sincronizzazione automatica tra dispositivi (gist segreto su GitHub) ----------
 // Le liste vengono salvate in un gist non elencato dell'utente, con un codice di accesso che l'utente incolla su ogni dispositivo.
@@ -1356,7 +1371,7 @@ const sigOf = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k) && !
 const gameSigs = new Map();
 let syncT = 0, syncing = false, syncAgain = false;
 const syncOn = () => !!(S.settings.sync?.token && S.settings.sync?.gist);
-function trackChanges() {
+function trackChanges() { mark('confronto modifiche');
   const now = Date.now();
   for (const g of S.games) {
     const sg = sigOf(g), old = gameSigs.get(g.uid);
@@ -1446,7 +1461,7 @@ async function syncRecover() {
   sy.fix1 = true;
   return cand.size;
 }
-async function syncNow(manual) {
+async function syncNow(manual) { mark('sincronizzazione');
   if (!syncOn()) return;
   if (syncing) { syncAgain = true; return; }
   syncing = true;
@@ -2840,7 +2855,7 @@ async function retroArt(platform, names) {
   return null;
 }
 // Completa artwork e tempi di un gioco in libreria (o di un'anteprima)
-async function finishGame(p, i) {
+async function finishGame(p, i) { mark('copertine vere');
   const names = lookupNames(i, p);
   const [a, m] = await Promise.all([retroArt(p.platform, names), realMedia(p.platform, names)]);
   if (a) { p.boxart = a.box || p.boxart || ''; p.shotsRetro = [a.title, a.snap].filter(Boolean); }
@@ -3241,7 +3256,7 @@ function lookupNames(i, p) {
   const al = (i?.aliases || []).filter(a => { const A = sig(a); return A.size >= 1 && !ms.some(M => A.size < M.size && [...A].every(x => M.has(x))); });
   return [...main, ...al];
 }
-async function loadInfo(ref) {
+async function loadInfo(ref) { mark('scheda gioco');
   const ck = ref.wd || (ref.rawgId ? 'rawg:' + ref.rawgId : 'name:' + norm(ref.name));
   if (infoCache[ck]) return infoCache[ck];
   let wdId = ref.wd;
@@ -3445,10 +3460,22 @@ function fitCaseNow(im, tries, cw, ch) {
   else { im.style.objectFit = 'contain'; im.style.objectPosition = 'center'; box.classList.add('letter'); }
 }
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitCaseImg(e.target); }, true);
+// Con liste lunghe le copertine si preparano solo quando stanno per entrare nello schermo (prima: 400 immagini tutte insieme)
+const coverIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { coverIO.unobserve(e.target); hydrateCover(e.target); } }, { rootMargin: '800px 0px' }) : null;
 function hydrate(root) {
-  for (const c of root.querySelectorAll('.cover[data-srcs]')) {
+  const covers = root.querySelectorAll('.cover[data-srcs]');
+  const lazy = coverIO && covers.length > 60;
+  for (const c of covers) { if (lazy && !c.closest('.ibox, #insp, .insp, .layer')) coverIO.observe(c); else hydrateCover(c); }
+  for (const img of root.querySelectorAll('img[data-chain]')) {
+    const list = JSON.parse(img.dataset.chain); img.removeAttribute('data-chain');
+    chainImg(img, list);
+  }
+}
+function hydrateCover(c) { mark('copertine');
+  {
+    if (!c.dataset.srcs) return;
     let list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
-    if (!list.length) { c.classList.add('poster'); continue; }
+    if (!list.length) { c.classList.add('poster'); return; }
     // nelle griglie basta una miniatura (con l'originale come riserva); nelle scatole 3D da ingrandire resta l'originale
     const in3d = c.closest('.ibox, #insp, .insp');
     if (!in3d) list = list.flatMap(x => THUMB_HOSTS.test(x[0]) ? [[thumb(x[0], 260), x[1]], x] : [x]);
@@ -3467,10 +3494,6 @@ function hydrate(root) {
     };
     img.onerror = () => { failed.add(img.src); next(); };
     c.prepend(img); next();
-  }
-  for (const img of root.querySelectorAll('img[data-chain]')) {
-    const list = JSON.parse(img.dataset.chain); img.removeAttribute('data-chain');
-    chainImg(img, list);
   }
 }
 const failed = new Set();
@@ -3630,7 +3653,7 @@ function renderTabs() {
   }).join('');
 }
 
-function render(opts = {}) {
+function render(opts = {}) { mark('disegno pagina');
   renderTabs();
   const isSearch = tab === 'search';
   $('#title').textContent = isSearch ? 'Cerca' : STATUS[tab].title; $('#ctitle').textContent = $('#title').textContent;
@@ -3671,7 +3694,7 @@ function needOf(g, kind) {
 const roundH = x => x >= 10 ? Math.round(x) : Math.round(x * 2) / 2;
 const LIST_SORTS = [['recent', 'Aggiunti di recente'], ['name', 'Nome A–Z'], ['short', 'Durata: più brevi'], ['long', 'Durata: più lunghi'], ['rating', 'Voto'], ['hours', 'Ore giocate'], ['console', 'Console'], ['release', 'Anno di uscita'], ['finished', 'Data di fine'], ['color', 'Colore']];
 let timesRunning = false;
-async function ensureTimes(list) {
+async function ensureTimes(list) { mark('tempi');
   if (timesRunning) return;
   const todo = list.filter(g => !timeOf(g) && !g.ttbTried && g.source !== 'custom').slice(0, 12);
   if (!todo.length) return;
@@ -3726,7 +3749,7 @@ const GS_ICON = {
   l: '<svg viewBox="0 0 20 20" width="18" height="18"><rect x="2" y="1" width="16" height="18" rx="2" fill="currentColor"/></svg>',
   list: '<svg viewBox="0 0 20 20" width="18" height="18"><g fill="currentColor"><rect x="1" y="2" width="5" height="5" rx="1"/><rect x="8" y="3.5" width="11" height="2" rx="1"/><rect x="1" y="12" width="5" height="5" rx="1"/><rect x="8" y="13.5" width="11" height="2" rx="1"/></g></svg>'
 };
-function renderList(opts = {}) {
+function renderList(opts = {}) { mark('disegno lista');
   const main = $('#main');
   const all = S.games.filter(g => g.status === tab);
   const pf = S.settings.plat[tab] || 'all';
@@ -4181,7 +4204,7 @@ function discsOf(g) {
 const STATUS_RANK = { backlog: 1, playing: 2, completed: 3 };
 const dupKey = g => (g.wd ? 'wd:' + g.wd : 'nm:' + tkey(g.origName || g.name)) + '|' + (g.platform || 'pc');
 // stesso gioco sulla stessa console aggiunto due volte: diventa uno solo, tenendo il meglio di entrambi
-function mergeDupes() {
+function mergeDupes() { mark('doppioni');
   // indice per nome già "piegato": prima si confrontava ogni gioco con tutti gli altri (400 × 400 a ogni salvataggio) e l'app si bloccava
   const seen = new Map(), gone = new Set(), byName = new Map();
   const nameKeys = x => [...new Set([x.name, x.origName, x.info?.enName, x.info?.name].filter(Boolean).map(n => (x.platform || 'pc') + '|' + tkey(n)))];
@@ -4616,6 +4639,8 @@ function openSettings() {
       <li>Copia la chiave in fondo alla pagina e incollala qui sopra.</li></ol>
       <p class="small">Il piano gratuito basta per uso personale. La chiave resta solo su questo dispositivo.</p></div>
     ${syncBoxHTML()}
+    <div class="box"><h3>Prestazioni</h3><p class="small" style="margin:0 0 6px">Blocchi della pagina più lunghi di un quarto di secondo da quando hai aperto l'app. Se l'app si blocca, fai uno screenshot di questo riquadro.</p>
+      ${perfLog.length ? `<ol style="font-size:13px;padding-left:18px">${perfLog.slice(0, 12).map(x => `<li><b>${(x.ms / 1000).toFixed(1)} s</b> · ${esc(STATUS[x.tab]?.title || x.tab)} · ${new Date(x.at).toLocaleTimeString('it-IT')}<br><span style="color:var(--sub)">${esc(x.what)}</span></li>`).join('')}</ol>` : '<p class="small">Nessun blocco registrato.</p>'}</div>
     <div class="box"><h3>Backup e altri dispositivi</h3>
       <p style="margin:0 0 6px;font-size:15px">Le liste sono salvate su questo dispositivo (${n} giochi). Puoi anche farne una copia in un file, o spostarle a mano su un altro dispositivo.</p>
       <button class="btn" id="exp" style="color:var(--accent)">Esporta le liste</button>
@@ -5159,7 +5184,7 @@ D.addEventListener('touchend', e => { if (!fxOn() && sx !== null && e.changedTou
 const ttbWeak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.count || 0) < 20);
 // anno minimo sensato per la console: un gioco su PS5 non può essere quello del 2001 (es. Silent Hill 2 → il remake)
 const PLAT_FLOOR = { ps5: 2020, xsx: 2020, ps4: 2013, xone: 2013, switch: 2017 };
-async function fixTimes(g) {
+async function fixTimes(g) { mark('tempi');
   if (!g.info) return;
   g.ttbV = 6; g.ttbChk = Date.now();
   const y0 = +String(g.info.released || g.released || '').slice(0, 4) || 0, floor = PLAT_FLOOR[g.platform] || 0;
@@ -5189,9 +5214,9 @@ async function fixTimes(g) {
   } catch {}
 }
 // Completa copertine e dati dei giochi in libreria che non li hanno ancora
-async function enrichLibrary() {
+async function enrichLibrary() { mark('arricchimento libreria');
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
-  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 6 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
+  const reT = S.games.filter(g => g.info && !g.sample && g.status !== 'completed' && (g.ttbV !== 6 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
   // prima i giochi da giocare e in corso (lì i tempi si vedono subito), i completati dopo e pochi alla volta
   reT.sort((a, b) => (a.status === 'completed') - (b.status === 'completed'));
   for (const g of reT.slice(0, 20)) { await fixTimes(g); await new Promise(r => setTimeout(r, 0)); }
