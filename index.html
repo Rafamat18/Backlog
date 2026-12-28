@@ -232,6 +232,19 @@ img{display:block}
 .tvc{width:64px;flex:none}.tvc .cover{aspect-ratio:16/10;border-radius:8px}.tvc .cover .pt{display:none}
 .tvg>span:last-child{min-width:0;display:flex;flex-direction:column;white-space:normal}.tvg b{font:800 15px/1.2 var(--round)}.tvg small{color:var(--sub);font-size:12px}
 .tvh{font-weight:700}.tvna{color:var(--sub)}.tvstar{color:#ffcc00;font-weight:800}
+.tchip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;border:1.5px solid transparent}
+.tchip i{font-style:normal;font-size:11px}
+.tchip.story{background:color-mix(in srgb,#2f8cff 16%,transparent);color:color-mix(in srgb,#2f8cff 75%,var(--ink))}
+.tchip.full{background:color-mix(in srgb,#ff9f0a 18%,transparent);color:color-mix(in srgb,#e07800 80%,var(--ink))}
+.tchip.comp{background:color-mix(in srgb,#af52de 16%,transparent);color:color-mix(in srgb,#af52de 75%,var(--ink))}
+.tchip.none{background:var(--card2);color:var(--sub);font-weight:600}
+.tchip.est{background:transparent;border-style:dashed;border-color:currentColor;opacity:.85}
+.tchip.big{font-size:18px;padding:3px 10px}
+.card .sub.tsub{display:flex;gap:4px;flex-wrap:wrap;white-space:normal;overflow:visible;margin-top:-2px}
+.tvtimes>div{display:flex;align-items:center;gap:8px;margin-top:6px}.tvtimes em{font-style:normal;color:var(--sub);font-size:13px}
+.hr-main .hbar i{background:linear-gradient(90deg,#2f8cff,#7cb8ff)}.hr-extra .hbar i{background:linear-gradient(90deg,#ff9f0a,#ffc966)}.hr-comp .hbar i{background:linear-gradient(90deg,#af52de,#d49cf0)}
+.hrow.est .hbar i{opacity:.55;background-size:12px 12px}
+.hs-story b{color:#2f8cff}.hs-full b{color:#ff9f0a}
 .tvpg{display:inline-block;vertical-align:middle;width:50px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.tvpg i{display:block;height:100%;background:var(--accent)}
 .tvst{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;padding:8px 26px 8px 12px;font:800 13px var(--round);color:#fff;background:#3a3a55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
 .tvst.st-completed{background-color:#1fa36b}.tvst.st-playing{background-color:#d4870b}.tvst.st-backlog{background-color:#3b4a8c}
@@ -1139,7 +1152,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.7 · 28 dicembre 2026';
+const APP_VERSION = '7.8 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1664,6 +1677,20 @@ async function estimateTimes(i) {
   }
   if (gm.all) return { main: gm.all[0], extra: gm.all[1], comp: gm.all[2], count: 0, est: 'all', basis: gm.all[3], label: '' };
   return null;
+}
+// Tempi di ripiego quando non c'è un dato affidabile: IGDB con pochi giocatori, poi la mediana della serie o del genere.
+// I campi mancanti si completano dalla stima, ma la storia resta quella vera se c'è.
+async function fallbackTimes(i, have) {
+  const y = +String(i.released || '').slice(0, 4) || 0;
+  let ig = i._igRaw;
+  if (!ig && i.igdb) { try { ig = await igdbData(i.igdb); } catch {} }
+  const few = ig ? igdbTimes(ig, y, true) : null;
+  if (few?.main) return few;
+  if (y && y > new Date().getFullYear()) return have || null;
+  let est = null; try { est = await estimateTimes(i); } catch {}
+  const base = have || few;
+  if (base && est) return { ...est, main: base.main || est.main, extra: base.extra || est.extra, comp: base.comp || est.comp };
+  return est || base || null;
 }
 const fmtH = x => (x % 1 ? String(x).replace('.5', '½') : String(x)) + ' h';
 
@@ -2687,8 +2714,8 @@ async function igdbData(slug) {
 const igdbSlug = name => fold(name).replace(/ and /g, ' ').trim().replace(/ +/g, '-');
 // I tempi di IGDB arrivano da pochi giocatori e a volte sono assurdi (es. GTA VI non ancora uscito con 1000 ore):
 // si usano solo se abbastanza giocatori, il gioco è uscito e i valori hanno senso.
-function igdbTimes(d, relYear) {
-  const t = d?.ttb; if (!t || (t.count || 0) < 5) return null;
+function igdbTimes(d, relYear, loose) {
+  const t = d?.ttb; if (!t || (t.count || 0) < (loose ? 1 : 5)) return null;
   const nowY = new Date().getFullYear(), y = relYear || d.year;
   if (y && y > nowY) return null;
   const v = [t.main, t.extra, t.comp].map(x => +x || 0);
@@ -2696,7 +2723,7 @@ function igdbTimes(d, relYear) {
   const nz = v.filter(Boolean);
   for (let k = 1; k < nz.length; k++) if (nz[k] < nz[k - 1] * .95) return null;
   if (v[0] && v[2] && v[2] > v[0] * 12) return null;
-  return { main: v[0], extra: v[1], comp: v[2], count: t.count, src: 'igdb' };
+  return { main: v[0], extra: v[1], comp: v[2], count: t.count, src: 'igdb', ...(t.count < 5 ? { few: 1 } : {}) };
 }
 // Ricerca per titolo dentro i dati IGDB, quando Wikidata non trova il gioco: tollera "Version", sottotitoli,
 // numeri arabi/romani, "Remastered"/"Remaster" e un refuso; scarta hack e randomizer; a parità vince il più votato.
@@ -3094,7 +3121,7 @@ async function loadInfo(ref) {
       const guess = await igdbData(igdbSlug(w.enName || w.name));
       if (guess && (!guess.year || !relY || Math.abs(guess.year - relY) <= 1)) ig = guess;
     }
-    if (ig) { i.igdbCover = ig.cover; i.ttb = igdbTimes(ig, relY); i.ratings = ig.ratings; }
+    if (ig) { i.igdbCover = ig.cover; i.ttb = igdbTimes(ig, relY); i.ratings = ig.ratings; i._igRaw = ig; }
   }
   if (S.settings.rawgKey.trim()) {
     try {
@@ -3127,8 +3154,10 @@ async function loadInfo(ref) {
     const far = Math.max(ig.main, ht.main) / Math.min(ig.main, ht.main) > 1.6;
     if ((ht.count < 20 && ig.count > ht.count * 1.5) || (far && ig.count >= 30 && ig.count > ht.count)) pick = ig;
   }
+  // nessun dato vero: prima IGDB anche con pochi giocatori, poi una stima dichiarata (serie o genere), così un tempo c'è sempre
+  if (!pick || !pick.main) pick = await fallbackTimes(i, pick);
+  delete i._igRaw;
   i.ttb = pick;
-  // niente stime: se nessuna fonte ha i tempi del gioco, restano vuoti
   i.fetched = Date.now(); i.v = INFO_V;
   infoCache[ck] = i;
   return i;
@@ -3439,10 +3468,17 @@ const DUR_RANGES = [['all', 'Tutte', 0, Infinity], ['s', 'Fino a 10 h', 0, 10], 
 const durGet = () => Object.assign({ kind: 'main', range: 'all' }, (S.settings.dur || {})[tab] || {});
 function durSet(v) { S.settings.dur ||= {}; S.settings.dur[tab] = Object.assign(durGet(), v); save(); }
 function timeOf(g, kind = 'main') {
-  const mine = +(g.hltb?.[kind]) || 0, auto = g.info?.ttb?.est ? 0 : +(g.info?.ttb?.[kind]) || 0;
-  let t = mine || auto;
-  if (!t && kind !== 'main') t = 0;
-  return t;
+  return +(g.hltb?.[kind]) || +(g.info?.ttb?.[kind]) || 0;
+}
+// vero se il tempo mostrato non è un dato dei giocatori ma una stima (serie/genere) o arriva da pochissimi giocatori
+const timeIsEst = (g, kind = 'main') => !+(g.hltb?.[kind]) && !!(g.info?.ttb?.est || g.info?.ttb?.few);
+// "per finirlo": storia + extra, cioè il tempo medio di chi lo finisce facendo anche un po' del resto
+const FULL = 'extra';
+function timeChips(g, opts = {}) {
+  const st = needOf(g, 'main'), fu = needOf(g, FULL);
+  if (!st && !fu) return opts.empty ? '<span class="tchip none">⏱ senza tempi</span>' : '';
+  const c = (k, cls, ic, lbl, v) => v ? `<span class="tchip ${cls}${timeIsEst(g, k) ? ' est' : ''}" title="${lbl}${timeIsEst(g, k) ? ' (stima)' : ''}"><i>${ic}</i>${timeIsEst(g, k) ? '~' : ''}${fmtH(roundH(v))}</span>` : '';
+  return c('main', 'story', '📖', 'Storia', st) + (fu && fu !== st ? c(FULL, 'full', '🏁', 'Per finirlo (storia + extra)', fu) : '');
 }
 // ore che servono ancora: per i giochi in corso si tolgono quelle già giocate
 // avanzamento della trama segnato a tappe: se c'è, il tempo che manca si calcola da lì invece che dalle ore giocate
@@ -3611,21 +3647,24 @@ function tableViewHTML(all, list) {
   }
   const head = `<div class="tvstats">
       <div class="tvbox"><small>${STATUS_LBL[tab] || 'Giochi'}</small><b>${all.length}</b><span>${all.length === 1 ? 'gioco' : 'giochi'}</span></div>
-      <div class="tvbox"><small>Tempo per finirli</small><b>${need ? fmtH(roundH(need)) : '—'}</b><span>${withT < all.length ? `${withT} su ${all.length} con i tempi` : kindLbl}</span></div>
+      ${tab === 'completed' ? `<div class="tvbox"><small>Tempo per finirli</small><b>${need ? fmtH(roundH(need)) : '—'}</b><span>${withT < all.length ? `${withT} su ${all.length} con i tempi` : kindLbl}</span></div>`
+        : `<div class="tvbox tvtimes"><small>Tempo che serve</small><div><span class="tchip story big"><i>📖</i>${fmtH(roundH(all.reduce((a, g) => a + needOf(g, 'main'), 0)))}</span><em>solo storia</em></div><div><span class="tchip full big"><i>🏁</i>${fmtH(roundH(all.reduce((a, g) => a + (needOf(g, FULL) || needOf(g, 'main')), 0)))}</span><em>per finirli</em></div>${all.some(g => timeIsEst(g)) ? (n => `<span>~ = stima per ${n} ${n === 1 ? 'gioco' : 'giochi'}</span>`)(all.filter(g => timeIsEst(g)).length) : ''}</div>`}
       <div class="tvbox tvwide"><small>Libreria completata</small><b>${pct}%</b><span>${done} di ${tot} giochi</span><i class="tvbar"><i style="width:${pct}%"></i></i></div>
     </div>${recs}`;
   const cols = tab === 'completed' ? ['Gioco', 'Piattaforma', 'Finito il', 'Durata', 'Ore giocate', 'Voto', 'Stato']
     : tab === 'playing' ? ['Gioco', 'Piattaforma', 'Iniziato il', 'Tempo stimato', 'Trama', 'Mancano', 'Stato']
-    : ['Gioco', 'Piattaforma', 'Aggiunto il', 'Tempo stimato', 'Storia + extra', 'Completista', 'Stato'];
+    : ['Gioco', 'Piattaforma', 'Aggiunto il', '📖 Storia', '🏁 Per finirlo', 'Completista', 'Stato'];
   const d = x => x ? new Date(typeof x === 'number' ? x : parseDay(x)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-  const h = (g, k) => { const v = timeOf(g, k); return v ? `<span class="tvh">⏳ ${fmtH(roundH(v))}</span>` : '<span class="tvna">—</span>'; };
+  const h = (g, k) => { const v = timeOf(g, k); if (!v) return '<span class="tvna">—</span>'; const e = timeIsEst(g, k);
+    const cls = k === 'main' ? 'story' : k === FULL ? 'full' : 'comp';
+    return `<span class="tchip ${cls}${e ? ' est' : ''}" title="${e ? 'Stima' : 'Dato dei giocatori'}">${e ? '~' : ''}${fmtH(roundH(v))}</span>`; };
   const rows = list.map(g => {
     const gen = (g.genres || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ');
     let c3, c5, c6;
     if (tab === 'completed') { c3 = d(g.finishedAt); c5 = g.hours ? `${Math.round(g.hours)} h` : '—'; c6 = g.rating ? `<span class="tvstar">★ ${g.rating}</span>` : '—'; }
     else if (tab === 'playing') { const pv = progOf(g); c3 = d(g.startedAt); c5 = pv !== null ? `<span class="tvpg"><i style="width:${Math.round(pv * 100)}%"></i></span> ${Math.round(pv * 100)}%` : g.hours ? `${Math.round(g.hours)} h giocate` : '—'; const nd = needOf(g, dk); c6 = nd ? `<span class="tvh">~${fmtH(roundH(nd))}</span>` : '—'; }
     else { c3 = d(g.addedAt); c5 = h(g, 'extra'); c6 = h(g, 'comp'); }
-    const c4 = tab === 'completed' ? h(g, 'main') : h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main');
+    const c4 = tab === 'playing' ? h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main') : h(g, 'main');
     return `<tr data-open="${esc(g.uid)}">
       <td class="tvg"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></td>
       <td>${platTag(g.platform || 'pc')}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
@@ -3635,16 +3674,17 @@ function tableViewHTML(all, list) {
 }
 function cardHTML(g) {
   let sub;
-  const dk = durGet().kind, need = needOf(g, dk), est = !+(g.hltb?.[dk]) && g.info?.ttb?.est ? '~' : '';
+  const dk = durGet().kind, need = needOf(g, dk), est = timeIsEst(g, dk) ? '~' : '';
   const pgv = g.status === 'playing' ? progOf(g) : null;
   if (g.status === 'playing') sub = (pgv !== null ? `Trama al ${Math.round(pgv * 100)}%` : g.hours ? `${Math.round(g.hours)} ore giocate` : 'Appena iniziato') + (need ? ` · ne mancano ${pgv !== null ? '~' : est}${roundH(need)}` : '');
-  else if (g.status === 'backlog' && need) sub = `⏱ ${est}${fmtH(roundH(need))}` + (g.genres ? ' · ' + g.genres.split(',')[0] : '');
+  else if (g.status === 'backlog') sub = null;
   else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
   else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
   const star = g.rating ? `<span class="star">★ ${g.rating}</span>` : '';
   const plat = g.platform && g.platform !== 'pc' ? platTag(g.platform, 'plat') : '';
   const bar = pgv !== null ? `<span class="cpg"><i style="width:${Math.round(pgv * 100)}%"></i></span>` : '';
-  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat + bar)}<span class="name">${esc(g.name)}</span><span class="sub">${esc(sub) || '&nbsp;'}</span></button>`;
+  const subH = sub === null ? `<span class="sub tsub">${timeChips(g, { empty: 1 })}</span>` : `<span class="sub">${esc(sub) || '&nbsp;'}</span>`;
+  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat + bar)}<span class="name">${esc(g.name)}</span>${subH}</button>`;
 }
 
 // ---------- Ricerca ----------
@@ -4131,22 +4171,23 @@ function statsHTML(g, i) {
 }
 
 // ---------- HowLongToBeat ----------
-const HLTB_ROWS = [['main', 'Storia principale'], ['extra', 'Storia + extra'], ['comp', 'Completista']];
+const HLTB_ROWS = [['main', '📖 Storia principale'], ['extra', '🏁 Per finirlo (storia + extra)'], ['comp', '💯 Completista']];
 function hltbHTML(g, p, i) {
-  const auto0 = i?.ttb || p.ttb || null, mine = (g && g.hltb) || {}, auto = auto0?.est ? null : auto0;
+  const auto0 = i?.ttb || p.ttb || null, mine = (g && g.hltb) || {}, auto = auto0;
   const val = k => +mine[k] || +(auto && auto[k]) || 0;
   const hid = (g && g.hltbId) || p.hltbId || i?.hltbId;
   const url = hid ? `https://howlongtobeat.com/game/${encodeURIComponent(hid)}` : `https://howlongtobeat.com/?q=${encodeURIComponent(i?.enName || p.name)}`;
   const max = Math.max(1, ...HLTB_ROWS.map(([k]) => val(k)), g ? +g.hours || 0 : 0);
   const rows = HLTB_ROWS.map(([k, l]) => {
     const v = val(k), a = auto && +auto[k];
-    return `<div class="hrow"><div class="hl"><span>${l}</span>${g
-      ? `<input type="number" inputmode="decimal" min="0" step="0.5" data-hltb="${k}" value="${+mine[k] || ''}" placeholder="${a ? (auto.est ? '~' : '') + a : '–'}" aria-label="${l}, ore"><small>ore</small>`
-      : `<b>${v ? (auto?.est && !+mine[k] ? '~' : '') + fmtH(v) : '–'}</b>`}</div><div class="hbar"><i data-w="${v ? v / max * 100 : 0}"></i>${g && v && g.hours ? `<em style="left:${Math.min(100, g.hours / max * 100)}%" title="Le tue ore"></em>` : ''}</div></div>`;
+    return `<div class="hrow hr-${k}${auto?.est || auto?.few ? ' est' : ''}"><div class="hl"><span>${l}</span>${g
+      ? `<input type="number" inputmode="decimal" min="0" step="0.5" data-hltb="${k}" value="${+mine[k] || ''}" placeholder="${a ? (auto.est || auto.few ? '~' : '') + a : '–'}" aria-label="${l}, ore"><small>ore</small>`
+      : `<b>${v ? ((auto?.est || auto?.few) && !+mine[k] ? '~' : '') + fmtH(v) : '–'}</b>`}</div><div class="hbar"><i data-w="${v ? v / max * 100 : 0}"></i>${g && v && g.hours ? `<em style="left:${Math.min(100, g.hours / max * 100)}%" title="Le tue ore"></em>` : ''}</div></div>`;
   }).join('');
   const any = HLTB_ROWS.some(([k]) => val(k));
   const src = auto?.est ? `Stima: mediana di ${auto.basis ? auto.basis.toLocaleString('it-IT') + ' ' : ''}giochi ${auto.est === 'series' ? 'della serie ' + esc(auto.label) : auto.est === 'genre' ? 'del genere ' + esc(auto.label) : 'di ogni genere'} su HowLongToBeat. Il gioco non è ancora nella raccolta: puoi scrivere i tempi esatti qui sopra.`
     : auto?.src === 'manual' ? `Tempi da ${esc(auto.label)}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
+    : auto?.few ? `Stima: solo ${auto.count} ${auto.count === 1 ? 'giocatore ha' : 'giocatori hanno'} segnato i tempi su IGDB, quindi sono indicativi.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : auto ? `${auto.src === 'hltb' ? 'Tempi di HowLongToBeat (raccolta PlayMyData, CC BY 4.0)' : 'Tempi medi dei giocatori su IGDB'}${auto.count ? `, ${auto.count.toLocaleString('it-IT')} ${auto.count === 1 ? 'giocatore' : 'giocatori'}` : ''}.${g ? ' Puoi correggerli scrivendo valori tuoi.' : ''}`
     : g ? 'Per questo gioco non ci sono ancora tempi affidabili (niente stime: solo dati veri dei giocatori). Se li trovi su HowLongToBeat puoi scriverli qui sopra e restano salvati.' : 'Tempi non ancora disponibili per questo gioco.';
   return `<div class="box hltb" id="hltbBox"><h3>Quanto dura</h3>${rows}
@@ -4183,10 +4224,11 @@ function renderDetail(fx = {}) {
   const plats = i?.platforms?.length ? i.platforms : (cur.preview?.platforms?.length ? cur.preview.platforms : ['pc']);
 
   const pk = p.platform || 'pc', yy = yearOf(p, i), hcs = caseFor(pk, yy, discsOf(p));
-  const mainT = +(g?.hltb?.main) || (i?.ttb?.est ? 0 : i?.ttb?.main);
+  const mainT = +(g?.hltb?.main) || i?.ttb?.main, fullT = +(g?.hltb?.extra) || i?.ttb?.extra, tEst = !+(g?.hltb?.main) && (i?.ttb?.est || i?.ttb?.few) ? '~' : '';
   const hstats = [
     i?.metacritic ? `<span class="hs"><b>${i.metacritic}</b><small>Metacritic</small></span>` : '',
-    mainT ? `<span class="hs"><b>${fmtH(mainT)}</b><small>per la storia</small></span>` : '',
+    mainT ? `<span class="hs hs-story"><b>${tEst}${fmtH(mainT)}</b><small>📖 storia</small></span>` : '',
+    fullT && fullT !== mainT ? `<span class="hs hs-full"><b>${tEst}${fmtH(fullT)}</b><small>🏁 per finirlo</small></span>` : '',
     yy ? `<span class="hs"><b>${yy}</b><small>uscita</small></span>` : '',
     i?.genres?.[0] ? `<span class="hs"><b>${esc(i.genres[0])}</b><small>genere</small></span>` : '',
     i?.series ? `<span class="hs"><b>${esc(i.series)}</b><small>serie</small></span>` : ''
@@ -4872,14 +4914,14 @@ async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
   // v3: si ricontrollano anche i tempi aggiunti a mano (ora presi da HowLongToBeat) e quelli di giochi con un remake omonimo
   const yr = g => +String(g.info.released || g.released || '').slice(0, 4) || 0;
-  const reT = S.games.filter(g => g.info && g.ttbV !== 3 && (!g.info.ttb || g.info.ttb.est || g.info.ttb.src === 'manual' || g.info.ttb.src === 'hltb'));
+  const reT = S.games.filter(g => g.info && g.ttbV !== 4 && (!g.info.ttb || !g.info.ttb.main || g.info.ttb.est || g.info.ttb.few || g.info.ttb.src === 'manual' || g.info.ttb.src === 'hltb'));
   for (const g of reT) {
-    g.ttbV = 3;
+    g.ttbV = 4;
     try {
       const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), yr(g));
       const cur = g.info.ttb;
       if (t && (!cur || cur.est || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && yr(g)))) g.info.ttb = t;
-      else if (!t && cur?.est) g.info.ttb = null;
+      if (!g.info.ttb?.main || g.info.ttb.est) { const f = await fallbackTimes(g.info, g.info.ttb?.est ? null : g.info.ttb); if (f) g.info.ttb = f; }
     } catch {}
   }
   if (reT.length) { save(); render(); }
