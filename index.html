@@ -285,6 +285,8 @@ body.covered #main,body.covered #top{visibility:hidden}
 .ncard.big{flex-direction:column;padding:0;overflow:hidden}
 .ncard.big .nimg{width:100%;border-radius:0;aspect-ratio:16/9}
 .ncard.big .ntx{padding:4px 14px 14px}.ncard.big strong{font-size:17px}
+.nk{font-style:normal;font-weight:800;font-size:11px;padding:1px 6px;border-radius:6px;margin-right:6px;text-transform:uppercase;letter-spacing:.03em}.nk.a{background:color-mix(in srgb,#2f8cff 18%,transparent);color:#2f8cff}.nk.r{background:color-mix(in srgb,#ffcc00 22%,transparent);color:#c99700}
+.nkind{margin-bottom:6px}.nkind button span{opacity:.6;font-weight:600;margin-left:2px}
 .nsrc{flex:none;height:32px;border-radius:16px;border:0;padding:0 12px;background:var(--card2);color:var(--ink);font:600 14px var(--round)}
 .tvstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 .tvbox{position:relative;padding:14px 16px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1267,7 +1269,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '9.6 · 28 dicembre 2026';
+const APP_VERSION = '9.7 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3721,7 +3723,8 @@ function render(opts = {}) { mark('disegno pagina');
 
 
 // ---------- Notizie (feed delle testate, aggiornati ogni 30 minuti da GitHub) ----------
-let news = null, newsBusy = false, newsErr = '', newsLang = null, newsSrc = 'all';
+let news = null, newsBusy = false, newsErr = '', newsLang = null, newsSrc = 'all', newsKind = 'all';
+const NEWS_KIND = { all: ['Tutto', ''], n: ['Notizie', '📰'], a: ['Approfondimenti', '📖'], r: ['Recensioni', '⭐'] };
 const NEWS_READ_KEY = 'newsSeen';
 async function loadNews(force) {
   if (newsBusy) return; newsBusy = true; newsErr = '';
@@ -3754,7 +3757,7 @@ const newsImg = u => u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${Math
 function newsCard(x, big, mine, others) {
   return `<a class="ncard${big ? ' big' : ''}" href="${esc(x.u)}" target="_blank" rel="noopener">
     <span class="nimg">${x.img ? `<img alt="" loading="lazy" decoding="async" src="${esc(newsImg(x.img))}" onerror="if(this.dataset.o!=='1'){this.dataset.o='1';this.src=${esc(JSON.stringify(x.img))}}else this.remove()">` : `<i>${ICONS.news}</i>`}</span>
-    <span class="ntx"><small><b>${esc(x.s)}</b> · ${agoIt(x.d)}${x.l === 'en' ? ' · EN' : ''}${others ? ` · <em>anche su ${others} ${others === 1 ? 'altra testata' : 'altre testate'}</em>` : ''}</small>
+    <span class="ntx"><small>${x.k === 'a' ? '<i class="nk a">Approfondimento</i>' : x.k === 'r' ? '<i class="nk r">Recensione</i>' : ''}<b>${esc(x.s)}</b> · ${agoIt(x.d)}${x.l === 'en' ? ' · EN' : ''}${others ? ` · <em>anche su ${others} ${others === 1 ? 'altra testata' : 'altre testate'}</em>` : ''}</small>
       <strong>${esc(x.t)}</strong>${big && x.sum ? `<span class="nsum">${esc(x.sum)}</span>` : ''}${mine ? `<span class="nmine">🎮 ${esc(mine.name)} · ${esc(STATUS[mine.status]?.title || '')}</span>` : ''}</span></a>`;
 }
 function renderNews() {
@@ -3763,11 +3766,14 @@ function renderNews() {
   newsLang ??= S.settings.newsLang || 'all';
   const f = fold(filter);
   const names = libNames();
-  let items = news.items.filter(x => (newsLang === 'all' || x.l === newsLang) && (newsSrc === 'all' || x.s === newsSrc) && (!f || fold(x.t + ' ' + x.s).includes(f)));
+  newsKind = S.settings.newsKind || newsKind;
+  const base = news.items.filter(x => (newsLang === 'all' || x.l === newsLang) && (newsSrc === 'all' || x.s === newsSrc) && (!f || fold(x.t + ' ' + x.s).includes(f)));
+  const kindCount = k => base.filter(x => (x.k || 'n') === k).length;
+  let items = base.filter(x => newsKind === 'all' || (x.k || 'n') === newsKind);
   const byC = new Map(); for (const x of news.items) (byC.get(x.c) || byC.set(x.c, []).get(x.c)).push(x);
   // le più importanti: la stessa notizia data da più testate; si mostra la versione nella lingua scelta se c'è
   const pick = c => { const l = byC.get(c) || []; return l.find(x => (newsLang === 'all' ? x.l === 'it' : x.l === newsLang) && x.img) || l.find(x => newsLang === 'all' || x.l === newsLang) || null; };
-  const top = f || newsSrc !== 'all' ? [] : (news.top || []).map(t => [pick(t.c), new Set((byC.get(t.c) || []).map(x => x.s)).size]).filter(([x]) => x).slice(0, 6);
+  const top = f || newsSrc !== 'all' || (newsKind !== 'all' && newsKind !== 'n') ? [] : (news.top || []).map(t => [pick(t.c), new Set((byC.get(t.c) || []).map(x => x.s)).size]).filter(([x]) => x).slice(0, 6);
   const topC = new Set(top.map(([x]) => x.c));
   const mine = items.map(x => [x, newsMine(x, names)]).filter(([, g]) => g);
   const seenC = new Set();
@@ -3776,11 +3782,12 @@ function renderNews() {
   const srcs = [...new Set(news.items.map(x => x.s))].sort();
   const upd = news.updated ? agoIt(Date.parse(news.updated)) : '';
   main.innerHTML = `<div class="meta"><span>Aggiornate ${upd} · ${srcs.length} testate</span><button class="lfbtn" data-act="newsReload">↻ Aggiorna</button></div>
+    <div class="pf nkind" role="group" aria-label="Tipo">${Object.entries(NEWS_KIND).map(([k, [t, ic]]) => `<button data-nkind="${k}" class="${newsKind === k ? 'on' : ''}">${ic ? ic + ' ' : ''}${t}${k !== 'all' ? ` <span>${kindCount(k)}</span>` : ''}</button>`).join('')}</div>
     <div class="pf" role="group" aria-label="Lingua">${[['all', 'Tutte'], ['it', 'Italiano'], ['en', 'Inglese']].map(([k, t]) => `<button data-nlang="${k}" class="${newsLang === k ? 'on' : ''}">${t}</button>`).join('')}
       <select class="nsrc" data-nsrc aria-label="Testata"><option value="all">Tutte le testate</option>${srcs.map(x => `<option ${x === newsSrc ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
     ${top.length ? `<h3 class="nsec">🔥 Le più importanti</h3><div class="ntop">${top.map(([x, n]) => newsCard(x, true, newsMine(x, names), n - 1)).join('')}</div>` : ''}
     ${mine.length ? `<h3 class="nsec">🎮 Sui tuoi giochi</h3><div class="nlist">${mine.slice(0, 8).map(([x, g]) => newsCard(x, false, g, 0)).join('')}</div>` : ''}
-    <h3 class="nsec">🕒 Ultime notizie</h3><div class="nlist">${rest.map(x => newsCard(x, false, null, new Set((byC.get(x.c) || []).map(y => y.s)).size - 1)).join('') || '<p class="empty" style="padding:30px">Nessuna notizia con questo filtro.</p>'}</div>
+    <h3 class="nsec">${newsKind === 'a' ? '📖 Approfondimenti ed editoriali' : newsKind === 'r' ? '⭐ Recensioni' : newsKind === 'n' ? '🕒 Ultime notizie' : '🕒 Le ultime'}</h3><div class="nlist">${rest.map(x => newsCard(x, false, null, new Set((byC.get(x.c) || []).map(y => y.s)).size - 1)).join('') || '<p class="empty" style="padding:30px">Nessuna notizia con questo filtro.</p>'}</div>
     <p class="note">Notizie dai feed RSS pubblici delle testate, aggiornati ogni 30 minuti. Tocca una notizia per leggerla sul sito originale.</p>`;
   // aperta la sezione: le notizie fin qui sono "viste"
   const newest = Math.max(0, ...news.items.map(x => x.d));
@@ -4930,6 +4937,7 @@ $('#main').onclick = e => {
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
   const sb = t.closest('[data-shelf]');
   if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openInspector(g, sb); }
+  const nkb = t.closest('[data-nkind]'); if (nkb) { newsKind = nkb.dataset.nkind; S.settings.newsKind = newsKind; save(); haptic(); return renderNews(); }
   const nlb = t.closest('[data-nlang]'); if (nlb) { newsLang = nlb.dataset.nlang; S.settings.newsLang = newsLang; save(); return renderNews(); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const dub = t.closest('[data-dur]'); if (dub) { durSet({ range: dub.dataset.dur }); return renderList(); }
