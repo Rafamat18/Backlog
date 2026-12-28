@@ -136,11 +136,12 @@ body.covered #main,body.covered #top{visibility:hidden}
 .fx .toast{top:calc(var(--st) + 8px);bottom:auto;background:#000;color:#fff;border-radius:999px;padding:11px 20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);transform:translate(-50%,-14px) scale(.55);transition:transform .6s var(--ios-spring),opacity .25s}
 .fx .toast.on{transform:translate(-50%,0) scale(1)}
 /* cambio di sezione: dissolvenza con una leggera salita */
-::view-transition-old(fxmain){animation:fxout .18s ease-in both}
-::view-transition-new(fxmain){animation:fxin .42s var(--ios) both}
+:root.fx::view-transition-old(root){animation:fxout .18s ease-in both}
+:root.fx::view-transition-new(root){animation:fxin .42s var(--ios) both}
+.fx .tabs{view-transition-name:fxtabs}
 @keyframes fxout{to{opacity:0;transform:scale(.985)}}
 @keyframes fxin{from{opacity:0;transform:translateY(10px)}}
-.fx .tabs,.fx .top{view-transition-name:none}
+
 /* immagine grande della scheda che si allunga tirando giù */
 .fx .hero2 img{transform-origin:50% 100%;will-change:transform}
 @media (prefers-reduced-motion:reduce){.fx body.pushed #main,.fx body.pushed #top,.fx body.sheeted #main,.fx body.sheeted #top{transform:none;filter:none}}
@@ -281,11 +282,13 @@ body.covered #main,body.covered #top{visibility:hidden}
 .tv{width:100%;min-width:760px;border-collapse:collapse;font-size:14px}
 .tv th{position:sticky;top:0;padding:12px 10px;text-align:left;font:800 11px var(--round);letter-spacing:.08em;text-transform:uppercase;color:var(--sub);background:var(--card);border-bottom:1px solid var(--line);white-space:nowrap}
 .tv td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-.tv tbody tr{cursor:pointer;transition:background .15s}.tv tbody tr:active,.tv tbody tr:hover{background:var(--card2)}
+.tv tbody tr{cursor:pointer}.tv tbody tr:active,.tv tbody tr:hover{background:var(--card2)}
 .tv tbody tr:last-child td{border-bottom:0}
-.tvg{display:flex;align-items:center;gap:10px;min-width:220px;max-width:300px;position:sticky;left:0;z-index:1;background:var(--card)}
+.tvg{min-width:220px;max-width:300px;width:300px}.tvgi{display:flex;align-items:center;gap:10px;min-width:0}
+.tv{table-layout:fixed}.tv th:nth-child(1){width:300px}.tv th:nth-child(2){width:96px}.tv th:nth-child(3){width:120px}.tv th:nth-child(n+4):nth-child(-n+6){width:110px}.tv th:nth-child(7){width:150px}
+.tv td{overflow:hidden;text-overflow:ellipsis}.tvmore td{text-align:center;color:var(--sub);padding:18px}
 .tvc{width:64px;flex:none}.tvc .cover{aspect-ratio:16/10;border-radius:8px}.tvc .cover .pt{display:none}
-.tvg>span:last-child{min-width:0;display:flex;flex-direction:column;white-space:normal}.tvg b{font:800 15px/1.2 var(--round)}.tvg small{color:var(--sub);font-size:12px}
+.tvgi>span:last-child{min-width:0;display:flex;flex-direction:column;white-space:normal}.tvg b{font:800 15px/1.2 var(--round)}.tvg small{color:var(--sub);font-size:12px}
 .tvh{font-weight:700}.tvna{color:var(--sub)}.tvstar{color:#ffcc00;font-weight:800}
 .tchip{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap;border:1.5px solid transparent}
 .tchip i{font-style:normal;font-size:11px}
@@ -1246,7 +1249,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '9.3 · 28 dicembre 2026';
+const APP_VERSION = '9.5 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3490,11 +3493,15 @@ function fitCaseNow(im, tries, cw, ch) {
 }
 document.addEventListener('load', e => { if (e.target.tagName === 'IMG') fitCaseImg(e.target); }, true);
 // Con liste lunghe le copertine si preparano solo quando stanno per entrare nello schermo (prima: 400 immagini tutte insieme)
-const coverIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { coverIO.unobserve(e.target); hydrateCover(e.target); } }, { rootMargin: '800px 0px' }) : null;
+// un osservatore per contenitore, chiuso a ogni nuovo disegno: prima restavano osservate anche le copertine già tolte
+// (migliaia dopo qualche cambio di sezione) e Safari le ricontrollava tutte a ogni fotogramma
 function hydrate(root) {
   const covers = root.querySelectorAll('.cover[data-srcs]');
-  const lazy = coverIO && covers.length > 60;
-  for (const c of covers) { if (lazy && !c.closest('.ibox, #insp, .insp, .layer')) coverIO.observe(c); else hydrateCover(c); }
+  const lazy = 'IntersectionObserver' in window && covers.length > 60;
+  if (root._io && (root.id === 'main' || lazy)) { root._io.disconnect(); root._io = null; }
+  let io = null;
+  if (lazy) io = root._io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); hydrateCover(e.target); } }, { rootMargin: '800px 0px' });
+  for (const c of covers) { if (io && !c.closest('.ibox, #insp, .insp, .layer')) io.observe(c); else hydrateCover(c); }
   for (const img of root.querySelectorAll('img[data-chain]')) {
     const list = JSON.parse(img.dataset.chain); img.removeAttribute('data-chain');
     chainImg(img, list);
@@ -3850,6 +3857,7 @@ function renderList(opts = {}) { mark('disegno lista');
     ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>`}
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
+  if (gridSize() === 'table') tvMore(main); else { tvIO?.disconnect(); tvRest = []; }
   flip(main, before);
 }
 function durBarHTML(all, list, dur) {
@@ -3862,6 +3870,20 @@ function durBarHTML(all, list, dur) {
 }
 // ---------- Vista "Tabella con riepilogo": numeri in alto, consigli e un elenco orizzontale con tempi e stato ----------
 const STATUS_LBL = { backlog: 'Da giocare', playing: 'In corso', completed: 'Completato' };
+let tvRest = [], tvIO = null;
+function tvMore(main) {
+  tvIO?.disconnect();
+  const more = main.querySelector('.tvmore'); if (!more || !('IntersectionObserver' in window)) { if (more) { more.insertAdjacentHTML('beforebegin', tvRest.splice(0).map(f => f()).join('')); more.remove(); hydrate(main); } return; }
+  tvIO = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    const m = main.querySelector('.tvmore'); if (!m) return tvIO.disconnect();
+    const tmp = document.createElement('tbody'); tmp.innerHTML = tvRest.splice(0, 60).map(f => f()).join('');
+    const rowsN = [...tmp.children]; m.before(...rowsN);
+    for (const r of rowsN) hydrate(r);
+    if (!tvRest.length) { m.remove(); tvIO.disconnect(); } else m.firstElementChild.textContent = `Carico gli altri ${tvRest.length} giochi…`;
+  }, { rootMargin: '900px 0px' });
+  tvIO.observe(more);
+}
 function tableViewHTML(all, list) {
   const dk = durGet().kind;
   const mine = S.games.filter(g => !g.sample);
@@ -3893,7 +3915,7 @@ function tableViewHTML(all, list) {
   const h = (g, k) => { const v = timeOf(g, k); if (!v) return '<span class="tvna">—</span>'; const e = timeIsEst(g, k);
     const cls = k === 'main' ? 'story' : k === FULL ? 'full' : 'comp';
     return `<span class="tchip ${cls}${e ? ' est' : ''}" title="${e ? 'Stima' : 'Dato dei giocatori'}">${e ? '~' : ''}${fmtH(roundH(v))}</span>`; };
-  const rows = list.map(g => {
+  const rowHTML = g => {
     const gen = (g.genres || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' · ');
     let c3, c5, c6;
     if (tab === 'completed') { c3 = d(g.finishedAt); c5 = g.hours ? `${Math.round(g.hours)} h` : '—'; c6 = g.rating ? `<span class="tvstar">★ ${g.rating}</span>` : '—'; }
@@ -3901,10 +3923,13 @@ function tableViewHTML(all, list) {
     else { c3 = d(g.addedAt); c5 = h(g, 'extra'); c6 = h(g, 'comp'); }
     const c4 = tab === 'playing' ? h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main') : h(g, 'main');
     return `<tr data-open="${esc(g.uid)}">
-      <td class="tvg"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></td>
+      <td class="tvg"><div class="tvgi"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></div></td>
       <td>${platTag(g.platform || 'pc')}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
       <td><select class="tvst st-${g.status}" data-st="${esc(g.uid)}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS_LBL).map(([k, l]) => `<option value="${k}" ${k === g.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`;
-  }).join('');
+  };
+  // righe a gruppi: prima 50, le altre quando ci si avvicina scorrendo (400 righe tutte insieme bloccavano Safari)
+  tvRest = list.slice(50).map(g => () => rowHTML(g));
+  const rows = list.slice(0, 50).map(rowHTML).join('') + (list.length > 50 ? `<tr class="tvmore"><td colspan="${cols.length}">Carico gli altri ${list.length - 50} giochi…</td></tr>` : '');
   return `${head}${list.length ? `<div class="tvwrap"><table class="tv"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}`;
 }
 function cardHTML(g) {
@@ -4769,8 +4794,10 @@ $('#tabs').onclick = e => {
   haptic();
   const go = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: !fxOn() }); if (tab === 'search') runSearch(); };
   // con liste molto lunghe (es. 400 completati) la dissolvenza terrebbe bloccati i tocchi finché la pagina non è pronta: si salta
-  const big = S.games.filter(g => g.status === b.dataset.tab).length > 120;
-  if (fxOn() && document.startViewTransition && !big) { $('#main').style.viewTransitionName = 'fxmain'; const vt = document.startViewTransition(go); vt.finished.finally(() => { $('#main').style.viewTransitionName = ''; }); } else go();
+  // la dissolvenza fotografa solo lo schermo (root), mai tutta la lista: fotografare l'intera lista dei completati
+  // (decine di migliaia di pixel di altezza) bloccava l'iPad per 15-20 secondi
+  const big = n => S.games.filter(g => g.status === n).length > 120;
+  if (fxOn() && document.startViewTransition && !big(tab) && !big(b.dataset.tab)) document.startViewTransition(go); else go();
 };
 $('#q').oninput = e => { if (tab === 'search') { searchQ = e.target.value; runSearch(); } else { filter = e.target.value; renderList({ noExit: true }); } };
 $('#btnCal').onclick = () => openCalendar();
