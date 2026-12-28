@@ -11,6 +11,8 @@ const FEEDS = [
   ['Eurogamer.it', 'it', 'https://www.eurogamer.it/feed'],
   ['SpazioGames', 'it', 'https://www.spaziogames.it/feed'],
   ['Game Division', 'it', 'https://www.gamedivision.it/feed/'],
+  // Final Round: l'indirizzo del feed si prova in più forme e, se serve, si cerca nella pagina iniziale
+  ['Final Round', 'it', ['https://www.finalround.it/rss', 'https://www.finalround.it/feed', 'https://www.finalround.it/rss.xml', 'https://www.finalround.it/feed.xml', 'https://www.finalround.it/']],
   ['Nintendo Life', 'en', 'https://www.nintendolife.com/feeds/latest'],
   ['Push Square', 'en', 'https://www.pushsquare.com/feeds/latest'],
   ['Pure Xbox', 'en', 'https://www.purexbox.com/feeds/latest'],
@@ -57,6 +59,19 @@ function offTopic(t, u, cats, sum, gamesFeed) {
   if (m && !(/\b(gioco|videogioco|game)\b/i.test(t) && /^(film|movie|anime|manga)$/i.test(m[1]))) return 'titolo «' + m[1] + '»';
   return '';
 }
+// Tipo di articolo: n = notizia, a = approfondimento (speciali, editoriali, anteprime, guide, interviste, classifiche), r = recensione
+const REV_PATH = /\/(recensioni|recensione|reviews?)\//i;
+const ART_PATH = /\/(articoli|speciali|speciale|editoriali|editoriale|approfondimenti?|anteprime|anteprima|monografie|rubriche|features?|opinion|opinioni|guides?|guide|interviews?|interviste|columns?|previews?|longform|retro|talking-point)\//i;
+const REV_CAT = /^(recensioni?|reviews?|review)$/i;
+const ART_CAT = /^(features?|opinion|opinioni|speciali?|editoriali?|anteprim[ae]|previews?|approfondiment[oi]|guides?|guide|interviews?|interviste?|rubriche|monografie|retro|talking point|longform|column)$/i;
+const REV_TITLE = /\b(recensione|review)\b(?! (bomb|score|embargo|roundup))|\brecensito\b/i;
+const ART_TITLE = /^(talking point|feature|soapbox|opinion|editoriale|speciale|anteprima|preview|hands[- ]on|interview|intervista|guide|guida)\b|\b(talking point|soapbox|hands[- ]on|abbiamo provato|ho giocato|ho provato|provato|i \d+ (migliori|giochi)|the \d+ best|best .* of 20\d\d|ranked|classifica|retrospettiva|retrospective|perch[eé] |why .* (is|are|was|should)|what we'?re playing|games of the year|gioco dell'anno|most anticipated|più attesi)\b/i;
+function kindOf(t, u, cats) {
+  let path = ''; try { path = new URL(u).pathname + '/'; } catch {}
+  if (REV_PATH.test(path) || cats.some(c => REV_CAT.test(c.trim())) || REV_TITLE.test(t)) return 'r';
+  if (ART_PATH.test(path) || cats.some(c => ART_CAT.test(c.trim())) || ART_TITLE.test(t)) return 'a';
+  return 'n';
+}
 function parse(xml, src, lang) {
   const out = [];
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
@@ -74,7 +89,7 @@ function parse(xml, src, lang) {
     const cats = (b.match(/<category[^>]*>[\s\S]*?<\/category>/gi) || []).map(c => strip(c)).concat((b.match(/<category[^>]+term=["']([^"']+)["']/gi) || []).map(c => dec(c.replace(/.*term=["']/, '').replace(/["'].*/, ''))));
     const why = offTopic(t, u, cats, sum, GAMES_FEEDS.has(src));
     if (why) { skipped.push(`${src} · ${why} · ${t}`); continue; }
-    out.push({ t, u, s: src, l: lang, d, img: /^https?:\/\//.test(img) ? img : '', sum });
+    out.push({ t, u, s: src, l: lang, d, img: /^https?:\/\//.test(img) ? img : '', sum, k: kindOf(t, u, cats) });
   }
   return out;
 }
@@ -92,8 +107,23 @@ async function get(url) {
 const now = Date.now();
 let items = [];
 const report = [];
+// prova gli indirizzi uno dopo l'altro; da una pagina HTML prende il feed indicato in <link rel="alternate">
+async function getFeed(urls) {
+  let last;
+  for (const u of [].concat(urls)) {
+    try {
+      const txt = await get(u);
+      if (/<(rss|feed|rdf:RDF)[\s>]/i.test(txt.slice(0, 2000))) return txt;
+      const m = txt.match(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/i);
+      const href = m && (m[0].match(/href=["']([^"']+)["']/i) || [])[1];
+      if (href) { const fu = new URL(dec(href), u).href; const f = await get(fu); if (/<(rss|feed|rdf:RDF)[\s>]/i.test(f.slice(0, 2000))) { console.log('feed trovato:', fu); return f; } }
+      last = new Error('non è un feed');
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('nessun indirizzo');
+}
 await Promise.all(FEEDS.map(async ([src, lang, url]) => {
-  try { const got = parse(await get(url), src, lang).filter(x => now - x.d < MAX_AGE && x.d < now + 3600e3); items.push(...got); report.push(`${src}: ${got.length}`); }
+  try { const got = parse(await getFeed(url), src, lang).filter(x => now - x.d < MAX_AGE && x.d < now + 3600e3); items.push(...got); report.push(`${src}: ${got.length}`); }
   catch (e) { report.push(`${src}: ERRORE ${e.message}`); }
 }));
 console.log(report.sort().join('\n'));
@@ -109,8 +139,8 @@ const T = items.map(x => toks(x.t));
 const heads = [], group = items.map((_, i) => i);
 for (let i = items.length - 1; i >= 0; i--) {
   let best = -1, bestScore = 0;
-  for (const h of heads) {
-    if (Math.abs(items[i].d - items[h].d) > 36 * 3600e3) continue;
+  for (const h of (items[i].k === 'n' ? heads : [])) {
+    if (items[h].k !== 'n' || Math.abs(items[i].d - items[h].d) > 36 * 3600e3) continue;
     if (items.some((x, j) => group[j] === h && x.s === items[i].s)) continue;
     const a = T[i], b = new Set(T[h]); const common = a.filter(w => b.has(w)).length;
     const ratio = common / Math.max(1, Math.min(a.length, b.size));
@@ -132,4 +162,5 @@ const top = [...clusters.values()].map(ix => {
 
 const out = { updated: new Date().toISOString(), sources: FEEDS.map(f => f[0]), top, items: items.slice(0, 400) };
 await writeFile('news.json', JSON.stringify(out));
-console.log('Notizie:', items.length, 'importanti:', top.length);
+console.log('Notizie:', items.length, 'importanti:', top.length, 'tipi:', JSON.stringify(items.reduce((a, x) => (a[x.k] = (a[x.k] || 0) + 1, a), {})));
+for (const x of items.filter(x => x.k !== 'n').slice(0, 40)) console.log(x.k, x.s, '·', x.t);
