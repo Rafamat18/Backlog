@@ -61,7 +61,10 @@ function offTopic(t, u, cats, sum, gamesFeed) {
   if (m && !(/\b(gioco|videogioco|game)\b/i.test(t) && /^(film|movie|anime|manga)$/i.test(m[1]))) return 'titolo «' + m[1] + '»';
   return '';
 }
-// Tipo di articolo: n = notizia, a = approfondimento (speciali, editoriali, anteprime, guide, interviste, classifiche), r = recensione
+// Tipo di articolo: n = notizia, a = approfondimento (speciali, editoriali, guide, interviste, classifiche), p = anteprima / provato, r = recensione
+const PRE_PATH = /\/(anteprime|anteprima|previews?|provati|provato|hands-on)\//i;
+const PRE_CAT = /^(anteprim[ae]|previews?|provat[oi]|hands[- ]on)$/i;
+const PRE_TITLE = /\b(anteprima|preview|hands[- ]on|il provato|provato|abbiamo provato|ho provato|ho giocato|abbiamo giocato|we played|i played|impressions|prime impressioni|first look)\b/i;
 const REV_PATH = /\/(recensioni|recensione|reviews?)\//i;
 const ART_PATH = /\/(articoli|speciali|speciale|editoriali|editoriale|approfondimenti?|anteprime|anteprima|monografie|rubriche|features?|opinion|opinioni|guides?|guide|interviews?|interviste|columns?|previews?|longform|retro|talking-point)\//i;
 const REV_CAT = /^(recensioni?|reviews?|review)$/i;
@@ -71,6 +74,7 @@ const ART_TITLE = /^(talking point|feature|soapbox|opinion|editoriale|speciale|a
 function kindOf(t, u, cats) {
   let path = ''; try { path = new URL(u).pathname + '/'; } catch {}
   if (REV_PATH.test(path) || cats.some(c => REV_CAT.test(c.trim())) || REV_TITLE.test(t)) return 'r';
+  if (PRE_PATH.test(path) || cats.some(c => PRE_CAT.test(c.trim())) || PRE_TITLE.test(t)) return 'p';
   if (ART_PATH.test(path) || cats.some(c => ART_CAT.test(c.trim())) || ART_TITLE.test(t)) return 'a';
   return 'n';
 }
