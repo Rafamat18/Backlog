@@ -91,6 +91,49 @@ img{display:block}
 .durtot{margin:0 2px 4px;font-size:14px;color:var(--sub)}.durtot b{color:var(--ink)}
 .shelfmeta select{max-width:46%}
 </style>
+<style>
+/* ===== Stile Apple: animazioni a molla, navigazione a pila, fogli che fanno arretrare la pagina (si spegne dalle Impostazioni) ===== */
+:root{--ios:cubic-bezier(.32,.72,0,1);--ios-spring:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.1%,1)}
+:root.fx:has(body.sheeted){background:#000}
+.fx body{background:var(--bg)}
+/* barra in alto: trasparente quando la pagina è in cima, vetro sfocato appena si scorre; titolo piccolo al centro */
+.fx .top{transition:background-color .25s,box-shadow .25s}
+.fx .top:not(.scrolled){background:color-mix(in srgb,var(--bg) 0%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+.fx .top.scrolled{box-shadow:0 .5px 0 var(--line)}
+.ctitle{position:absolute;left:50%;top:calc(var(--st) + 6px);height:44px;display:flex;align-items:center;transform:translate(-50%,6px);font:600 17px/1 -apple-system,system-ui;opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--ios)}
+.fx .top.compact .ctitle{opacity:1;transform:translate(-50%,0)}
+.fx .top h1{transform-origin:left bottom;transition:opacity .2s}
+.fx .top.compact h1{opacity:0}
+/* tocchi: si rimpicciolisce con una molla, come le icone e le schede su iOS */
+.fx .card .cover{transition:transform .45s var(--ios-spring),box-shadow .3s}
+.fx .card:active .cover{transform:scale(.95);transition-duration:.12s}
+.fx .btn:active,.fx .linkrow:active,.fx .lfbtn:active,.fx .tvrec:active,.fx .sheet header button:active{opacity:.55;transition:opacity 0s}
+.fx .btn,.fx .linkrow,.fx .lfbtn,.fx .tvrec{transition:opacity .25s,transform .4s var(--ios-spring)}
+/* navigazione a pila: la scheda entra da destra e la lista arretra un po' scurendosi */
+.fx .layer{transition:transform .5s var(--ios);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
+.fx #main,.fx #top{transition:transform .5s var(--ios),filter .5s var(--ios),border-radius .5s var(--ios)}
+.fx body.pushed #main,.fx body.pushed #top{transform:translateX(-26%);filter:brightness(.78)}
+.fx body.dragging #main,.fx body.dragging #top,.fx .layer.dragging{transition:none}
+/* fogli: la pagina dietro rimpicciolisce con gli angoli arrotondati, come le schede modali di iOS */
+.fx .sheet{transition:transform .5s var(--ios);border-radius:12px 12px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+.fx .sheet.dragging{transition:none}
+.fx .scrim{transition:opacity .45s var(--ios)}
+.fx body.sheeted #main{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px;overflow:hidden;filter:brightness(.85)}
+.fx body.sheeted #top{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px 12px 0 0;filter:brightness(.85)}
+.fx .sheet .grab{width:36px;height:5px;background:color-mix(in srgb,var(--sub) 45%,transparent);margin:0 auto 8px;cursor:grab}
+/* avviso in alto, a forma di pillola come la Dynamic Island */
+.fx .toast{top:calc(var(--st) + 8px);bottom:auto;background:#000;color:#fff;border-radius:999px;padding:11px 20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);transform:translate(-50%,-14px) scale(.55);transition:transform .6s var(--ios-spring),opacity .25s}
+.fx .toast.on{transform:translate(-50%,0) scale(1)}
+/* cambio di sezione: dissolvenza con una leggera salita */
+::view-transition-old(fxmain){animation:fxout .18s ease-in both}
+::view-transition-new(fxmain){animation:fxin .42s var(--ios) both}
+@keyframes fxout{to{opacity:0;transform:scale(.985)}}
+@keyframes fxin{from{opacity:0;transform:translateY(10px)}}
+.fx .tabs,.fx .top{view-transition-name:none}
+/* immagine grande della scheda che si allunga tirando giù */
+.fx .hero2 img{transform-origin:50% 100%;will-change:transform}
+@media (prefers-reduced-motion:reduce){.fx body.pushed #main,.fx body.pushed #top,.fx body.sheeted #main,.fx body.sheeted #top{transform:none;filter:none}}
+</style>
 <header class="top" id="top">
   <div class="row">
     <button class="ibtn" id="btnTheme" aria-label="Tema"></button>
@@ -98,6 +141,7 @@ img{display:block}
     <button class="ibtn" id="btnCal" aria-label="Calendario delle uscite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg></button>
     <button class="ibtn" id="btnAdd" aria-label="Aggiungi gioco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
+  <span class="ctitle" id="ctitle" aria-hidden="true">Backlog</span>
   <h1 id="title">Backlog</h1>
   <label class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Filtra per nome, genere o negozio" autocomplete="off" autocorrect="off" spellcheck="false"></label>
 </header>
@@ -1180,7 +1224,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.2 · 28 dicembre 2026';
+const APP_VERSION = '8.3 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1265,7 +1309,7 @@ const rawgImg = (url, w) => url ? url.replace('/media/games/', `/media/resize/${
 const rawgThumb = url => url ? url.replace('/media/games/', '/media/crop/600/400/games/') : '';
 const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+function toast(msg) { haptic(); const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 
 // ---------- Salvataggio (IndexedDB, con riserva localStorage) ----------
 const store = {
@@ -3543,7 +3587,7 @@ function renderTabs() {
 function render(opts = {}) {
   renderTabs();
   const isSearch = tab === 'search';
-  $('#title').textContent = isSearch ? 'Cerca' : STATUS[tab].title;
+  $('#title').textContent = isSearch ? 'Cerca' : STATUS[tab].title; $('#ctitle').textContent = $('#title').textContent;
   const q = $('#q');
   q.placeholder = isSearch ? 'Cerca un gioco PC o Switch' : 'Filtra per nome, genere o negozio';
   q.value = isSearch ? searchQ : filter;
@@ -3997,7 +4041,7 @@ function openDetail(ref) {
   el.hidden = false; el.scrollTop = 0; el.classList.remove('still');
   paintTint();
   renderDetail();
-  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); $('#dnav').hidden = false; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); $('#dnav').hidden = false; document.body.classList.add('pushed'); }));
   setTimeout(() => el.classList.add('still'), 900);
   if (!cur.tint) tintFor(cur);
   if (g && g.source === 'custom' && !g.rawgId && !g.wd) return;
@@ -4027,8 +4071,8 @@ async function fetchDetail() {
   renderDetail();
 }
 function closeDetail() {
-  const el = $('#detail'); el.classList.remove('open'); $('#dnav').hidden = true;
-  setTimeout(() => { if (!el.classList.contains('open')) { el.hidden = true; el.innerHTML = ''; } }, 400);
+  const el = $('#detail'); el.classList.remove('open'); $('#dnav').hidden = true; document.body.classList.remove('pushed');
+  setTimeout(() => { if (!el.classList.contains('open')) { el.hidden = true; el.innerHTML = ''; } }, 520);
   cur = null; render();
 }
 function medalsFor(g, i) { return MEDALS.map(([id, sym, name, test]) => ({ id, sym, name, ok: !!test(g, i) })); }
@@ -4449,13 +4493,13 @@ function openSheet(html, onMount) {
   const sh = $('#sheet'), sc = $('#scrim');
   sh.onclick = null;
   sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
-  requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.add('open'); sc.classList.add('open'); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.add('open'); sc.classList.add('open'); if (!$('#detail').classList.contains('open')) document.body.classList.add('sheeted'); }));
   onMount && onMount(sh);
 }
 function closeSheet() {
   const sh = $('#sheet'), sc = $('#scrim');
-  sh.classList.remove('open'); sc.classList.remove('open');
-  setTimeout(() => { if (!sh.classList.contains('open')) { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; } }, 320);
+  sh.classList.remove('open'); sc.classList.remove('open'); document.body.classList.remove('sheeted');
+  setTimeout(() => { if (!sh.classList.contains('open')) { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; } }, 480);
 }
 
 function openAddMenu(r, fromEl) {
@@ -4503,6 +4547,9 @@ function openSettings() {
   openSheet(`<header><span style="min-width:60px"></span><h3>Impostazioni</h3><button class="b" data-act="close">Fine</button></header>
     <label class="l">Aspetto</label>
     <div class="tseg" id="themeSeg">${[['auto','Auto'],['light','Chiaro'],['dark','Scuro'],['rgb','RGB']].map(([k, l]) => `<button data-theme="${k}" class="${k === t ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <label class="l">Animazioni</label>
+    <div class="tseg" id="fxSeg"><button data-fx="1" class="${S.settings.fx !== false ? 'on' : ''}">Stile Apple</button><button data-fx="0" class="${S.settings.fx === false ? 'on' : ''}">Classiche</button></div>
+    <p class="small" style="margin:6px 4px 0">Stile Apple: schede che scorrono come su iPhone (anche col dito dal bordo), fogli che fanno arretrare la pagina, molle, avvisi in alto e vibrazioni leggere.</p>
     <label class="l" for="key">Chiave API di RAWG (facoltativa)</label>
     <p class="small" style="margin:0 4px 8px">La ricerca e le schede funzionano senza chiave (Wikidata e Wikipedia). Con RAWG aggiungi screenshot, voto degli utenti, tempo medio, link ai negozi e i giochi indie meno noti.</p>
     <input class="inp" id="key" value="${esc(S.settings.rawgKey)}" placeholder="Incolla qui la chiave" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -4523,6 +4570,11 @@ function openSettings() {
       <button class="btn" id="exp" style="color:var(--accent)">Esporta le liste</button>
       <label class="btn" style="cursor:pointer;color:var(--accent)">Importa da file<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
     <p class="note">Giochi da Wikidata e Wikipedia · tempi da HowLongToBeat (PlayMyData, CC BY 4.0) · artwork da Steam, Wikipedia e libretro-thumbnails${S.settings.rawgKey ? ' · extra da RAWG' : ''}.<br>Versione ${APP_VERSION}</p>`, sh => {
+    $('#fxSeg', sh).onclick = e => {
+      const b = e.target.closest('[data-fx]'); if (!b) return;
+      S.settings.fx = b.dataset.fx === '1'; save(); applyFx(); haptic();
+      sh.querySelectorAll('[data-fx]').forEach(x => x.classList.toggle('on', x === b));
+    };
     $('#themeSeg', sh).onclick = e => {
       const b = e.target.closest('[data-theme]'); if (!b) return;
       S.settings.theme = b.dataset.theme; save(); applyTheme(true);
@@ -4603,8 +4655,11 @@ function openManual(name = '') {
 
 // ---------- Eventi ----------
 $('#tabs').onclick = e => {
-  const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === tab) return;
-  tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: true }); if (tab === 'search') runSearch();
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (b.dataset.tab === tab) { scrollTo({ top: 0, behavior: fxOn() ? 'smooth' : 'auto' }); return; }
+  haptic();
+  const go = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: !fxOn() }); if (tab === 'search') runSearch(); };
+  if (fxOn() && document.startViewTransition) { $('#main').style.viewTransitionName = 'fxmain'; const vt = document.startViewTransition(go); vt.finished.finally(() => { $('#main').style.viewTransitionName = ''; }); } else go();
 };
 $('#q').oninput = e => { if (tab === 'search') { searchQ = e.target.value; runSearch(); } else { filter = e.target.value; renderList({ noExit: true }); } };
 $('#btnCal').onclick = () => openCalendar();
@@ -4707,7 +4762,7 @@ D.onclick = e => {
   const t = e.target, g = cur?.uid && findGame(cur.uid);
   const st = t.closest('[data-status]');
   if (st && g) {
-    const prev = g.status, s = st.dataset.status; if (prev === s) return;
+    const prev = g.status, s = st.dataset.status; if (prev === s) return; haptic();
     cur.segFrom = ORDER.indexOf(prev);
     setStatus(g, s); const m = checkMedals(g);
     if (s === 'completed') confetti();
@@ -4998,10 +5053,53 @@ document.addEventListener('keydown', e => {
   else if (cur) closeDetail();
 });
 
+
+// ---------- Stile Apple (si spegne dalle Impostazioni) ----------
+const fxOn = () => S.settings.fx !== false && motionOK();
+function applyFx() { document.documentElement.classList.toggle('fx', S.settings.fx !== false); }
+// vibrazione leggera: su iPhone (iOS 18+) toccare l'etichetta di un interruttore nativo dà il "tic" del Taptic Engine
+const hapEl = (() => { const l = document.createElement('label'); l.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none'; l.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(l); return l; })();
+function haptic() { if (S.settings.fx === false) return; try { if (navigator.vibrate) navigator.vibrate(8); else hapEl.click(); } catch {} }
+// barra in alto: vetro quando si scorre, titolo piccolo quando il titolo grande esce
+addEventListener('scroll', () => {
+  const y = scrollY, top = $('#top'); top.classList.toggle('scrolled', y > 4); top.classList.toggle('compact', y > 52);
+}, { passive: true });
+// scheda: trascinamento dal bordo sinistro che segue il dito, come "Indietro" su iOS
+(() => {
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, lock = null;
+  const el = $('#detail'), W = () => innerWidth;
+  el.addEventListener('touchstart', e => { if (!fxOn() || !el.classList.contains('open')) return; const t = e.touches[0]; if (t.clientX > 28) return; x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = performance.now(); lock = null; }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (x0 === null) return; const t = e.touches[0];
+    if (lock === null) { const ax = Math.abs(t.clientX - x0), ay = Math.abs(t.clientY - y0); if (ax < 6 && ay < 6) return; lock = ax > ay; if (!lock) { x0 = null; return; } el.classList.add('dragging'); document.body.classList.add('dragging'); }
+    dx = Math.max(0, t.clientX - x0); const p = dx / W();
+    el.style.transform = `translateX(${dx}px)`;
+    for (const n of [$('#main'), $('#top')]) { n.style.transform = `translateX(${-26 * (1 - p)}%)`; n.style.filter = `brightness(${.78 + .22 * p})`; }
+  }, { passive: true });
+  const end = () => {
+    if (x0 === null) return; x0 = null; if (!lock) return;
+    const v = dx / Math.max(1, performance.now() - t0);
+    el.classList.remove('dragging'); document.body.classList.remove('dragging');
+    el.style.transform = ''; for (const n of [$('#main'), $('#top')]) { n.style.transform = ''; n.style.filter = ''; }
+    if (dx > W() * .33 || v > .5) { haptic(); closeDetail(); }
+  };
+  el.addEventListener('touchend', end, { passive: true }); el.addEventListener('touchcancel', end, { passive: true });
+  // immagine in alto che si allunga quando si tira giù la scheda
+  el.addEventListener('scroll', () => { if (!fxOn()) return; const im = $('#heroImg'); if (!im) return; const st = el.scrollTop; im.style.transform = st < 0 ? `scale(${1 + -st / 260})` : st < 300 ? `translateY(${st * .35}px)` : ''; }, { passive: true });
+})();
+// foglio: si chiude trascinandolo giù dalla maniglia o dall'intestazione
+(() => {
+  let y0 = null, dy = 0, t0 = 0;
+  const sh = $('#sheet');
+  sh.addEventListener('touchstart', e => { if (!fxOn()) return; const t = e.touches[0]; if (sh.scrollTop > 0 && !e.target.closest('.grab, header')) return; y0 = t.clientY; dy = 0; t0 = performance.now(); }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy <= 0 || (sh.scrollTop > 0)) { dy = 0; sh.style.transform = ''; return; } sh.classList.add('dragging'); sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; sh.classList.remove('dragging'); const v = dy / Math.max(1, performance.now() - t0); sh.style.transform = ''; if (dy > 120 || v > .6) { haptic(); closeSheet(); } }, { passive: true });
+})();
+
 // Scorrimento dal bordo sinistro per tornare indietro dalla scheda
 let sx = null;
 D.addEventListener('touchstart', e => { const x = e.touches[0].clientX; sx = x < 30 ? x : null; }, { passive: true });
-D.addEventListener('touchend', e => { if (sx !== null && e.changedTouches[0].clientX - sx > 80) closeDetail(); sx = null; }, { passive: true });
+D.addEventListener('touchend', e => { if (!fxOn() && sx !== null && e.changedTouches[0].clientX - sx > 80) closeDetail(); sx = null; }, { passive: true });
 
 // Tempi "deboli" (stima, pochi giocatori, nessun dato): si ricontrollano ogni 3 giorni finché non arriva un dato vero,
 // così i giochi appena usciti prendono da soli i tempi HLTB/IGDB quando compaiono nei dati aggiornati ogni settimana
@@ -5089,7 +5187,7 @@ async function enrichLibrary() {
   for (const g of S.games) if (!g.mt && SAMPLES.some(([id, name, status, rating, hours]) => g.steamId === id && g.name === name && g.status === status && (g.rating || 0) === rating && (+g.hours || 0) === hours)) g.sample = true;
   for (const g of S.games) gameSigs.set(g.uid, sigOf(g));
   if (mergeDupes()) store.set('state', S);
-  applyTheme(false);
+  applyTheme(false); applyFx();
   render({ stagger: true });
   if (syncOn()) setTimeout(() => syncNow(), 600);
   setTimeout(enrichLibrary, 1200);
