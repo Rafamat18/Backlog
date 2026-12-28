@@ -54,6 +54,8 @@ function offTopic(t, u, cats, sum, gamesFeed) {
   if (bp && !gamesFeed && !(/hardware|tech/i.test(bp[1]) && CONSOLE_HW.test(t) && !/\b(mouse|monitor|tastiera|keyboard|headset|cuffie|gpu|cpu|laptop|nas)\b/i.test(t))) return 'sezione ' + bp[0];
   const bc = cats.find(c => BAD_CAT.test(c.trim()));
   if (bc && !cats.some(c => /videogioc|games?|gaming|ps5|xbox|nintendo|switch|pc/i.test(c))) return 'categoria ' + bc;
+  // offerte con il prezzo nel titolo (LEGO, giochi da tavolo, accessori a "29,90€")
+  if (/\d+(?:[.,]\d+)?\s?€|€\s?\d|\$\d+(?:\.\d\d)?\b|\b\d+% (?:di sconto|off)\b|-\d+%/.test(t)) return 'prezzo nel titolo';
   const m = t.match(BAD_TITLE);
   // "film"/"anime" nel titolo: fuori, a meno che sia chiaramente un gioco tratto da un film o un anime (es. "il gioco di …")
   if (m && !(/\b(gioco|videogioco|game)\b/i.test(t) && /^(film|movie|anime|manga)$/i.test(m[1]))) return 'titolo «' + m[1] + '»';
@@ -114,9 +116,10 @@ async function getFeed(urls) {
     try {
       const txt = await get(u);
       if (/<(rss|feed|rdf:RDF)[\s>]/i.test(txt.slice(0, 2000))) return txt;
+      if (!Array.isArray(urls)) throw new Error('non è un feed'); // la ricerca nella pagina solo per le fonti che la chiedono
       const m = txt.match(/<link[^>]+type=["']application\/(?:rss|atom)\+xml["'][^>]*>/i);
       const href = m && (m[0].match(/href=["']([^"']+)["']/i) || [])[1];
-      if (href) { const fu = new URL(dec(href), u).href; const f = await get(fu); if (/<(rss|feed|rdf:RDF)[\s>]/i.test(f.slice(0, 2000))) { console.log('feed trovato:', fu); return f; } }
+      if (href && new URL(dec(href), u).hostname.replace(/^www\./, '') === new URL(u).hostname.replace(/^www\./, '')) { const fu = new URL(dec(href), u).href; const f = await get(fu); if (/<(rss|feed|rdf:RDF)[\s>]/i.test(f.slice(0, 2000))) { console.log('feed trovato:', fu); return f; } }
       last = new Error('non è un feed');
     } catch (e) { last = e; }
   }
