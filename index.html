@@ -53,6 +53,16 @@
 :root[data-theme=rgb] .plank::after{content:"";position:absolute;left:4%;right:4%;top:0;height:2px;background:var(--rgb);background-size:200% 100%;animation:rgbflow 7s linear infinite;box-shadow:0 0 10px rgba(255,255,255,.4),0 -6px 18px rgba(179,0,255,.55);opacity:.9}
 :root[data-theme=rgb] .badge,:root[data-theme=rgb] .tabs .n{box-shadow:0 0 10px rgba(255,0,76,.7)}
 @media (prefers-reduced-motion:reduce){:root[data-theme=rgb] *{animation-duration:0s!important}}
+/* skin RGB leggera: le strisce non scorrono più (facevano ridisegnare a ogni fotogramma le barre sfocate in alto e in basso,
+   il titolo con l'ombra e ogni ripiano dello scaffale); lo sfondo è uno strato fisso disegnato una volta sola; ombre più semplici */
+:root[data-theme=rgb] .top::after,:root[data-theme=rgb] .tabs::before,:root[data-theme=rgb] .top h1,:root[data-theme=rgb] .tabs button[aria-selected=true]::after,:root[data-theme=rgb] .plank::after{animation:none!important;background-size:100% 100%!important}
+:root[data-theme=rgb] .top h1{filter:none!important;text-shadow:none}
+:root[data-theme=rgb] .plank::after{box-shadow:0 0 6px rgba(255,255,255,.3)!important}
+:root[data-theme=rgb] body{background:#05050a!important}
+:root[data-theme=rgb] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:radial-gradient(1200px 600px at 10% -10%,rgba(179,0,255,.18),transparent 60%),radial-gradient(900px 500px at 110% 20%,rgba(0,229,255,.12),transparent 60%),radial-gradient(900px 600px at 50% 120%,rgba(255,0,76,.14),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 28px}
+:root[data-theme=rgb] .cover{box-shadow:0 0 0 1px rgba(123,43,255,.35),0 6px 14px rgba(0,0,0,.55)!important}
+:root[data-theme=rgb] .cab,:root[data-theme=rgb] .plank{box-shadow:0 6px 12px rgba(0,0,0,.4)!important}
+:root[data-theme=rgb] .ibtn{filter:none!important;text-shadow:0 0 6px rgba(0,229,255,.6)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1236,7 +1246,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.9 · 28 dicembre 2026';
+const APP_VERSION = '9.0 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
