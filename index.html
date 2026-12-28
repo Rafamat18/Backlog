@@ -1152,7 +1152,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '7.8 · 28 dicembre 2026';
+const APP_VERSION = '7.9 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1271,7 +1271,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
 const SYNC_FILE = 'backlog-sync.json';
 // campi che l'app calcola da sola o che servono solo a questo dispositivo (stato della schermata): non si sincronizzano
 // e non contano come modifiche, altrimenti due dispositivi si rimandano le stesse modifiche all'infinito
-const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt', 'coverTry', 'igdbGuess', 'ttbV', 'factOpen', 'plotOpen', 'pgN', 'pgKind', 'guide', 'flipped', 'expanded', 'preview', 'segFrom', 'pplat']);
+const SYNC_SKIP = new Set(['info', 'real', 'realChecked', 'enrichV', 'shotsRetro', 'boxart', 'artChecked', 'tint', 'tintTried', 'ttbTried', 'igdbCover', 'wpCover', 'mt', 'coverTry', 'igdbGuess', 'ttbV', 'factOpen', 'plotOpen', 'pgN', 'pgKind', 'guide', 'flipped', 'expanded', 'preview', 'segFrom', 'pplat', 'ttbChk']);
 const slimGame = g => { const o = {}; for (const k in g) if (!SYNC_SKIP.has(k)) o[k] = g[k]; o.mt = g.mt || 0; return o; };
 // solo i dati che cambia l'utente contano come modifica (stato, voto, ore, note…): quelli scaricati in automatico no
 const SYNC_AUTO = new Set(['rawgId', 'wd', 'hltbId', 'steamId', 'igdb', 'art', 'name', 'origName', 'developer', 'genres', 'released', 'medals']);
@@ -4914,13 +4914,21 @@ async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
   // v3: si ricontrollano anche i tempi aggiunti a mano (ora presi da HowLongToBeat) e quelli di giochi con un remake omonimo
   const yr = g => +String(g.info.released || g.released || '').slice(0, 4) || 0;
-  const reT = S.games.filter(g => g.info && g.ttbV !== 4 && (!g.info.ttb || !g.info.ttb.main || g.info.ttb.est || g.info.ttb.few || g.info.ttb.src === 'manual' || g.info.ttb.src === 'hltb'));
+  // tempi "deboli" (stima, pochi giocatori, nessun dato): si ricontrollano ogni 3 giorni finché non arriva un dato vero,
+  // così i giochi appena usciti che aggiungi prendono da soli i tempi HLTB/IGDB quando compaiono nei dati aggiornati ogni settimana
+  const weak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.count || 0) < 20);
+  const due = g => Date.now() - (g.ttbChk || 0) > 3 * 864e5;
+  const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 4 ? (!g.info.ttb || weak(g.info.ttb) || g.info.ttb.src === 'manual' || g.info.ttb.src === 'hltb') : (weak(g.info.ttb) && due(g)))).slice(0, 40);
   for (const g of reT) {
-    g.ttbV = 4;
+    g.ttbV = 4; g.ttbChk = Date.now();
     try {
       const t = await timesFor(lookupNames(g.info, { name: g.origName || g.name }), yr(g));
       const cur = g.info.ttb;
-      if (t && (!cur || cur.est || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && yr(g)))) g.info.ttb = t;
+      if (t && (!cur || weak(cur) || cur.src === 'manual' || t.src === 'manual' || (cur.src === 'hltb' && yr(g)))) g.info.ttb = t;
+      if (weak(g.info.ttb) && g.info.igdb) {
+        const it = igdbTimes(await igdbData(g.info.igdb), yr(g));
+        if (it?.main && (weak(g.info.ttb) && (it.count || 0) > (g.info.ttb?.count || 0) || g.info.ttb?.est)) g.info.ttb = it;
+      }
       if (!g.info.ttb?.main || g.info.ttb.est) { const f = await fallbackTimes(g.info, g.info.ttb?.est ? null : g.info.ttb); if (f) g.info.ttb = f; }
     } catch {}
   }
