@@ -297,6 +297,10 @@ body.covered #main,body.covered #top{visibility:hidden}
 .fless{margin:0 0 8px}
 
 /* notizie */
+.about .abintro{margin:0 0 10px;font-size:16px;line-height:1.5}
+.about .abpart{margin-top:12px}.about .abpart h4{margin:0 0 4px;font:700 14px var(--round);color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
+.about .abpart p{margin:0;line-height:1.5}.about .abpart small{display:block;margin-top:4px;color:var(--sub);font-size:12px}
+.about .abmore{margin-top:12px}.about .abmore summary{cursor:pointer;color:var(--tint-ink);font-weight:600}.about .abmore p{line-height:1.5;color:var(--sub)}
 .nsec{font:800 19px var(--round);margin:18px 2px 10px}
 .ntop{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .nlist{display:flex;flex-direction:column;gap:8px}
@@ -1297,7 +1301,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '9.9 · 28 dicembre 2026';
+const APP_VERSION = '10.0 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2434,6 +2438,77 @@ async function plotFor(i) {
     const en = enw ? await wikiPlot('en', enw).catch(() => null) : null;
     return plotWords(en) > plotWords(it) * 2 ? en : it || en;
   })();
+}
+
+// ---------- "Di cosa parla": premessa della storia e come si gioca, senza spoiler (da Wikipedia) ----------
+const aboutCache = {};
+const PREMISE_RE = /^(premessa|ambientazione|sinossi|soggetto|setting|premise|synopsis|setting and characters|setting e personaggi)$/i;
+const STORY_RE = /^(trama|storia|plot|story|storyline|setting e trama|trama e ambientazione|ambientazione e trama|plot and setting|setting and plot|narrative)$/i;
+const PLAY_RE = /^(modalit[aà] di gioco|gameplay|sistema di gioco|meccaniche di gioco|meccaniche|giocabilit[aà]|struttura|gameplay and setting|gameplay e trama|gameplay e ambientazione)$/i;
+const sentencesOf = t => (t.match(/[^.!?]+(?:[.!?]+(?=\s+[A-ZÀ-Ý"“«(]|\s*$)|$)/g) || []).map(x => x.trim()).filter(Boolean);
+// le prime frasi utili di una sezione, fermandosi prima di qualsiasi cosa sembri uno spoiler
+function firstSentences(paras, max) {
+  let out = '';
+  for (const p of paras) for (const x of sentencesOf(p)) {
+    if (SPOIL_RE.test(x)) return out.trim();
+    if (out && (out + ' ' + x).length > max) return out.trim();
+    out += (out ? ' ' : '') + x;
+    if (out.length > max * .7) return out.trim();
+  }
+  return out.trim();
+}
+async function wikiSection(lang, title, re) {
+  const api = `https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&page=${encodeURIComponent(title)}`;
+  const list = (await (await fetch(api + '&action=parse&prop=sections')).json())?.parse?.sections || [];
+  const clean = x => x.line.replace(/<[^>]+>/g, '').trim();
+  const res = [];
+  for (const r of [].concat(re)) {
+    const hit = list.find(x => r.test(clean(x)));
+    if (!hit) { res.push(null); continue; }
+    const d = await (await fetch(api + `&action=parse&prop=text&section=${hit.index}&disableeditsection=1`)).json().catch(() => null);
+    const doc = new DOMParser().parseFromString(d?.parse?.text?.['*'] || '', 'text/html');
+    doc.querySelectorAll('sup, .reference, .mw-editsection, table, style, .hatnote, .thumb, figure, .noprint, ul, ol, dl, .mw-heading, h2, h3, h4').forEach(n => n.remove());
+    const paras = [...doc.querySelectorAll('p')].map(n => n.textContent.replace(/\[\d+\]|\[[a-z ]+\]|\[citation needed\]|\[senza fonte\]/gi, '').replace(/\s+/g, ' ').trim()).filter(t => t.length > 40);
+    res.push(paras.length ? { paras, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}#${encodeURIComponent(hit.anchor || '')}` } : null);
+  }
+  return res;
+}
+async function aboutFor(i) {
+  const k = i.wd || i.enw || i.itw || i.name;
+  return aboutCache[k] ||= (async () => {
+    const name = i.enName || i.name;
+    const itw = i.itw || (i.enw ? '' : await wikiFind('it', i.name || name).catch(() => ''));
+    const enw = i.enw || await wikiFind('en', name).catch(() => '');
+    const pick = async (lang, title) => {
+      if (!title) return {};
+      const [pre, story, play] = await wikiSection(lang, title, [PREMISE_RE, STORY_RE, PLAY_RE]).catch(() => []);
+      // della storia solo l'inizio (la premessa): 2-3 frasi, mai oltre il primo paragrafo
+      const st = pre || story;
+      return { story: st ? firstSentences(st.paras.slice(0, 1), 420) : '', storyUrl: st?.url, play: play ? firstSentences(play.paras.slice(0, 2), 520) : '', playUrl: play?.url, lang };
+    };
+    const it = await pick('it', itw);
+    const en = (!it.story || !it.play) ? await pick('en', enw) : {};
+    return {
+      story: it.story || en.story || '', storyLang: it.story ? 'it' : en.story ? 'en' : '', storyUrl: it.story ? it.storyUrl : en.storyUrl,
+      play: it.play || en.play || '', playLang: it.play ? 'it' : en.play ? 'en' : '', playUrl: it.play ? it.playUrl : en.playUrl,
+    };
+  })();
+}
+function aboutBoxHTML(i) {
+  const intro = firstSentences([String(i?.description || '')], 300);
+  if (!intro && !(i?.itw || i?.enw || i?.name)) return '';
+  return `<div class="box about" id="aboutBox"><h3>Di cosa parla</h3>${intro ? `<p class="abintro">${esc(intro)}</p>` : ''}<div class="abparts"><p class="small">Cerco storia e gameplay…</p></div></div>`;
+}
+async function loadAbout(me) {
+  const i = me.info; if (!i) return;
+  const a = await aboutFor(i).catch(() => null);
+  if (cur !== me) return;
+  const box = $('#aboutBox .abparts'); if (!box) return;
+  const part = (ic, t, txt, lang, url) => txt ? `<div class="abpart"><h4>${ic} ${t}</h4><p>${esc(txt)}</p>${lang === 'en' ? '<small>In inglese: la voce italiana non ne parla</small>' : ''}</div>` : '';
+  const html = a ? part('🎭', 'La storia, senza spoiler', a.story, a.storyLang) + part('🎮', 'Come si gioca', a.play, a.playLang) : '';
+  const full = String(i.description || '');
+  box.innerHTML = (html || '') + (full.length > 320 ? `<details class="abmore"><summary>Leggi la descrizione completa</summary><p>${esc(full)}</p></details>` : '')
+    + `<p class="small">${html ? 'Solo l’inizio della storia, per non rovinare nulla · ' : ''}Da Wikipedia${a?.storyLang === 'en' || a?.playLang === 'en' || i.descLang === 'en' ? ' (in parte in inglese)' : ''}, licenza CC BY-SA${i.wikiUrl ? ` · <a href="${esc(i.wikiUrl)}" target="_blank" rel="noopener">apri la voce</a>` : ''}</p>`;
 }
 // ---------- Curiosità senza spoiler (sviluppo, uscita, dopo l'uscita) da Wikipedia ----------
 const factCache = {};
@@ -4634,6 +4709,7 @@ function renderDetail(fx = {}) {
       <div class="dtit"><h2>${esc(title)}</h2><p>${esc([i?.developers?.[0] || p.developer, i?.publishers?.[0] && i.publishers[0] !== i?.developers?.[0] ? i.publishers[0] : ''].filter(Boolean).join(' · ') || g?.store || '')}</p>
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
+  if (i) h += aboutBoxHTML(i);
 
   if (g) {
     const idx = ORDER.indexOf(g.status), from = cur.segFrom ?? idx;
@@ -4667,8 +4743,7 @@ function renderDetail(fx = {}) {
   if (i) {
     h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
-    if (i.description) h += `<div class="box"><h3>Descrizione</h3><div class="desc ${cur.expanded ? '' : 'clip'}">${esc(i.description)}</div>
-      ${i.description.length > 380 ? `<button class="more" data-act="more">${cur.expanded ? 'Mostra meno' : 'Leggi tutto'}</button>` : ''}<p class="small">${i.descLang === 'it' ? 'Da Wikipedia in italiano' : i.descLang === 'en' ? 'Da Wikipedia in inglese (non c’è una voce in italiano)' : 'Descrizione in inglese da RAWG'}${i.wikiUrl ? ` · <a href="${esc(i.wikiUrl)}" target="_blank" rel="noopener">leggi la voce completa</a>` : ''}.</p></div>`;
+    // la descrizione ora è in alto, nel riquadro "Di cosa parla"
     const shotsAll = i.shots.length ? i.shots.map(x => rawgImg(x, 640)) : (p.shotsRetro || []);
     if (shotsAll.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${shotsAll.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
     const links = (Array.isArray(i.links) ? i.links : []).map(([t, u]) => ['Apri su ' + t, u]);
@@ -4693,6 +4768,7 @@ function renderDetail(fx = {}) {
   hydrate(el);
   bindStage();
   loadPrices(cur);
+  if ($('#aboutBox', el)) loadAbout(cur);
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
   if ($('#trailBox', el)) loadTrailer(cur);
