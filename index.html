@@ -452,6 +452,9 @@ mark{background:none;color:var(--accent);font-weight:800}
 /* ---- Scaffale dei completati ---- */
 .cab{border-radius:14px;padding:16px 12px 6px;background:linear-gradient(180deg,light-dark(#efe3d2,#2a1e14),light-dark(#e2d2bc,#1d140d));box-shadow:inset 0 0 0 8px light-dark(#c9a57d,#4a331f),inset 0 14px 24px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.2)}
 .shelf{margin:0 0 22px}
+/* liste lunghe: le file di scaffali e le copertine fuori dallo schermo non si impaginano finché non servono (niente blocchi aprendo i completati) */
+#main .shelf{content-visibility:auto;contain-intrinsic-size:auto 250px;padding:16px 6px 24px;margin:-16px -6px -2px}
+#main .grid .card{content-visibility:auto;contain-intrinsic-size:auto 300px}
 .books{display:flex;align-items:flex-end;gap:2px;padding:0 6px;min-height:40px}
 .plank{height:15px;margin:0 -4px;border-radius:2px;background:linear-gradient(180deg,#b88a5a,#8a5f36 55%,#6a4626);box-shadow:0 9px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
 .spine{position:relative;flex:none;width:var(--w);height:var(--h);border-radius:2px;background:var(--cc);box-shadow:inset 2px 0 0 rgba(255,255,255,.28),inset -2px 0 0 rgba(0,0,0,.32);transform-origin:bottom center;transition:transform .35s var(--spring),filter .2s;cursor:pointer}
@@ -1224,7 +1227,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.4 · 28 dicembre 2026';
+const APP_VERSION = '8.6 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1303,7 +1306,9 @@ const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const uidNew = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const parseDay = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
-const itDate = s => { if (!s) return ''; const [y,m] = s.split('-'); if (!m) return y; return parseDay(s).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'}); };
+// formattatore creato una volta sola e risultati in memoria: toLocaleDateString ricreava tutto a ogni chiamata (centinaia nei completati)
+const IT_DF = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }), IT_DFS = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }), itDateC = new Map();
+const itDate = s => { if (!s) return ''; const [y,m] = s.split('-'); if (!m) return y; let r = itDateC.get(s); if (!r) { r = IT_DF.format(parseDay(s)); itDateC.set(s, r); } return r; };
 const daysBetween = (a, b) => Math.max(0, Math.round((parseDay(b) - parseDay(a)) / 864e5));
 const rawgImg = (url, w) => url ? url.replace('/media/games/', `/media/resize/${w}/-/games/`).replace('/media/screenshots/', `/media/resize/${w}/-/screenshots/`) : '';
 const rawgThumb = url => url ? url.replace('/media/games/', '/media/crop/600/400/games/') : '';
@@ -2678,9 +2683,20 @@ async function ensureTints(list) {
   const todo = list.filter(x => !x.tint && !x.tintTried).slice(0, 12);
   if (tintQueue || !todo.length) return; tintQueue = true;
   let found = 0;
-  for (const g of todo) { g.tintTried = 1; const t = await findTint(g); if (t) { g.tint = t; found++; } }
+  for (const g of todo) { g.tintTried = 1; const t = await findTint(g); if (t) { g.tint = t; found++; refreshShelfItems([g]); } await idle(); }
   tintQueue = false;
-  if (found) { save(); if (tab === 'completed' && S.settings.shelf && !cur) renderList({ noExit: true }); }
+  if (found) save();
+  // il resto a piccoli gruppi in sottofondo, senza ridisegnare lo scaffale (prima: 35 ridisegni completi di fila con 400 giochi)
+  if (list.some(x => !x.tint && !x.tintTried) && tab === 'completed') setTimeout(() => ensureTints(list), 400);
+}
+const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)));
+// aggiorna sul posto le coste dello scaffale di questi giochi (colore, costa vera) invece di ridisegnare tutto
+function refreshShelfItems(games) {
+  const main = $('#main'); if (!main || cur || room) return;
+  for (const g of games) for (const btn of main.querySelectorAll(`.books [data-room="${CSS.escape(g.uid)}"]`)) {
+    const tmp = document.createElement('div'); tmp.innerHTML = spineEl(shelfItem(g), btn.classList.contains('ghost') ? 'ghost' : '');
+    const nb = tmp.firstElementChild; if (!nb) continue; btn.replaceWith(nb); hydrate(nb);
+  }
 }
 function openShelfItem(g) {
   const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g));
@@ -2796,8 +2812,9 @@ async function ensureReal(list) {
   const todo = list.filter(g => !g.realChecked && g.source !== 'custom').slice(0, 20);
   if (!todo.length) return 0;
   let found = 0;
-  await Promise.all(todo.map(async g => { const m = await finishGame(g, g.info); g.realChecked = 1; if (m) found++; }));
+  await Promise.all(todo.map(async g => { const m = await finishGame(g, g.info); g.realChecked = 1; if (m) { found++; refreshShelfItems([g]); } }));
   save();
+  if (list.some(g => !g.realChecked && g.source !== 'custom') && tab === 'completed' && S.settings.shelf) setTimeout(() => ensureReal(list).then(() => ensureTints(list)), 600);
   return found;
 }
 
@@ -3357,6 +3374,16 @@ function spineBad(btn) {
   const uid = btn.dataset.room || btn.dataset.shelf, g = uid && findGame(uid);
   if (!g?.real || g.real.spineBad === 2) return;
   g.real.spineBad = 2; save();
+  // si sostituisce solo questa costa con quella disegnata: ridisegnare tutto lo scaffale a ogni costa sbagliata
+  // (succede con decine di coste mentre si caricano) teneva la pagina bloccata
+  try {
+    const st = btn.getAttribute('style') || '', W = +(st.match(/--w:([\d.]+)px/) || [])[1], H = +(st.match(/--h:([\d.]+)px/) || [])[1], col = (st.match(/--pc:([^;]+)/) || [])[1];
+    if (W && H && btn.matches('.spine')) {
+      const cs = caseFor(g.platform || 'pc', yearOf(g, g.info), discsOf(g));
+      const tmp = document.createElement('div'); tmp.innerHTML = spineEl({ g, W, H, cs, col: col || '#555' }, btn.classList.contains('ghost') ? 'ghost' : '');
+      const nb = tmp.firstElementChild; btn.replaceWith(nb); hydrate(nb); return;
+    }
+  } catch {}
   clearTimeout(spineRerender);
   spineRerender = setTimeout(() => { if (room) renderRoom(); else if (tab === 'completed' && !cur) renderList({ noExit: true }); }, 300);
 }
@@ -3520,7 +3547,8 @@ function dominant(src) {
 }
 async function findTint(g) {
   const srcs = [...coverSrcs(g).map(x => x[0]).filter(s => !failed.has(s)), g.art && rawgImg(g.art, 420)].filter(Boolean);
-  for (const s of srcs.slice(0, 4)) { const t = await dominant(s); if (t) return t; }
+  // per il colore basta una miniatura minuscola: decodificare la scansione originale (anche 2-4 MB) bloccava la pagina
+  for (const s of srcs.slice(0, 4)) { const t = (THUMB_HOSTS.test(s) && await dominant(`https://wsrv.nl/?url=${encodeURIComponent(s)}&w=48&output=png`)) || await dominant(s); if (t) return t; }
   return null;
 }
 function paintTint() {
@@ -3538,10 +3566,12 @@ function paintTint() {
 // ---------- Animazioni ----------
 function flip(container, before) {
   if (!motionOK()) return;
-  let k = 0;
+  let k = 0, n = 0;
   for (const el of container.querySelectorAll('[data-open]')) {
+    if (n++ > 60) break;
     const old = before.get(el.dataset.open);
     const now = el.getBoundingClientRect();
+    if (now.top > innerHeight + 200) break;
     if (old) {
       const dx = old.left - now.left, dy = old.top - now.top;
       if (dx || dy) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.3,.64,1)' });
@@ -3735,7 +3765,8 @@ function renderList(opts = {}) {
     return;
   }
   const before = new Map();
-  if (!opts.stagger) for (const el of main.querySelectorAll('[data-open]')) before.set(el.dataset.open, el.getBoundingClientRect());
+  // si misurano solo le copertine visibili (le prime): misurarle tutte su liste lunghe bloccava la pagina
+  if (!opts.stagger) { let k = 0; for (const el of main.querySelectorAll('[data-open]')) { if (k++ > 60) break; const r = el.getBoundingClientRect(); if (r.top > innerHeight + 200) break; before.set(el.dataset.open, r); } }
   if (opts.stagger) before.stagger = true;
 
   if (!all.length) {
@@ -3752,7 +3783,7 @@ function renderList(opts = {}) {
       ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
       ${shelfHTML(list, main.clientWidth || 360)}`;
     hydrate(main); animateShelf(main);
-    ensureReal(list).then(n => { if (n && tab === 'completed' && S.settings.shelf && !cur) renderList({ noExit: true }); else ensureTints(list); });
+    ensureReal(list).then(() => ensureTints(list));
     return;
   }
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
@@ -3803,7 +3834,7 @@ function tableViewHTML(all, list) {
   const cols = tab === 'completed' ? ['Gioco', 'Piattaforma', 'Finito il', 'Durata', 'Ore giocate', 'Voto', 'Stato']
     : tab === 'playing' ? ['Gioco', 'Piattaforma', 'Iniziato il', 'Tempo stimato', 'Trama', 'Mancano', 'Stato']
     : ['Gioco', 'Piattaforma', 'Aggiunto il', '📖 Storia', '🏁 Per finirlo', 'Completista', 'Stato'];
-  const d = x => x ? new Date(typeof x === 'number' ? x : parseDay(x)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const d = x => x ? IT_DFS.format(new Date(typeof x === 'number' ? x : parseDay(x))) : '—';
   const h = (g, k) => { const v = timeOf(g, k); if (!v) return '<span class="tvna">—</span>'; const e = timeIsEst(g, k);
     const cls = k === 'main' ? 'story' : k === FULL ? 'full' : 'comp';
     return `<span class="tchip ${cls}${e ? ' est' : ''}" title="${e ? 'Stima' : 'Dato dei giocatori'}">${e ? '~' : ''}${fmtH(roundH(v))}</span>`; };
