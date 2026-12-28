@@ -1224,7 +1224,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '8.3 · 28 dicembre 2026';
+const APP_VERSION = '8.4 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3360,12 +3360,27 @@ function spineBad(btn) {
   clearTimeout(spineRerender);
   spineRerender = setTimeout(() => { if (room) renderRoom(); else if (tab === 'completed' && !cur) renderList({ noExit: true }); }, 300);
 }
+// Le immagini delle custodie arrivano a centinaia (scaffale dei completati): misurarle una alla volta forzava un ricalcolo
+// della pagina per ogni immagine e bloccava i tocchi per secondi. Ora si raccolgono e si misurano tutte insieme una volta per fotogramma.
+const fitQ = new Map(); let fitRAF = 0;
 function fitCaseImg(im, tries = 0) {
   const box = im.parentElement;
   if (!box || !im.naturalWidth) return;
+  if (!box.matches(CASE_SPINE) && !box.matches(CASE_FACE)) return;
+  fitQ.set(im, tries);
+  if (!fitRAF) fitRAF = requestAnimationFrame(flushFit);
+}
+function flushFit() {
+  fitRAF = 0;
+  const jobs = [...fitQ]; fitQ.clear();
+  // prima tutte le letture (una sola impaginazione), poi tutte le scritture
+  const sized = jobs.map(([im, tries]) => { const box = im.parentElement; return box ? [im, tries, box.offsetWidth, box.offsetHeight] : null; }).filter(Boolean);
+  for (const [im, tries, cw, ch] of sized) fitCaseNow(im, tries, cw, ch);
+}
+function fitCaseNow(im, tries, cw, ch) {
+  const box = im.parentElement;
+  if (!box) return;
   const spine = box.matches(CASE_SPINE);
-  if (!spine && !box.matches(CASE_FACE)) return;
-  const cw = box.offsetWidth, ch = box.offsetHeight;
   if (!cw || !ch) { if (tries < 8) setTimeout(() => fitCaseImg(im, tries + 1), 250); return; }
   im.classList.add('fitted'); box.classList.remove('letter');
   if (spine) {
@@ -3408,8 +3423,9 @@ function hydrate(root) {
     let list = JSON.parse(c.dataset.srcs); c.removeAttribute('data-srcs');
     if (!list.length) { c.classList.add('poster'); continue; }
     // nelle griglie basta una miniatura (con l'originale come riserva); nelle scatole 3D da ingrandire resta l'originale
-    if (!c.closest('.ibox, #insp, .insp')) list = list.flatMap(x => THUMB_HOSTS.test(x[0]) ? [[thumb(x[0], 260), x[1]], x] : [x]);
-    const img = document.createElement('img'); img.alt = ''; img.decoding = 'async';
+    const in3d = c.closest('.ibox, #insp, .insp');
+    if (!in3d) list = list.flatMap(x => THUMB_HOSTS.test(x[0]) ? [[thumb(x[0], 260), x[1]], x] : [x]);
+    const img = document.createElement('img'); img.alt = ''; img.decoding = 'async'; if (!in3d) img.loading = 'lazy';
     let i = 0;
     const next = () => {
       while (i < list.length && failed.has(list[i][0])) i++;
@@ -4135,11 +4151,15 @@ const STATUS_RANK = { backlog: 1, playing: 2, completed: 3 };
 const dupKey = g => (g.wd ? 'wd:' + g.wd : 'nm:' + tkey(g.origName || g.name)) + '|' + (g.platform || 'pc');
 // stesso gioco sulla stessa console aggiunto due volte: diventa uno solo, tenendo il meglio di entrambi
 function mergeDupes() {
-  const seen = new Map(), gone = [];
+  // indice per nome già "piegato": prima si confrontava ogni gioco con tutti gli altri (400 × 400 a ogni salvataggio) e l'app si bloccava
+  const seen = new Map(), gone = new Set(), byName = new Map();
+  const nameKeys = x => [...new Set([x.name, x.origName, x.info?.enName, x.info?.name].filter(Boolean).map(n => (x.platform || 'pc') + '|' + tkey(n)))];
   for (const g of S.games) {
     const k = dupKey(g), nm = g.origName || g.name;
-    const a0 = seen.get(k), a = (a0 && !gone.includes(a0) ? a0 : null) || [...seen.values()].find(x => !gone.includes(x) && x.platform === g.platform && (!g.wd || !x.wd) && [x.name, x.origName, x.info?.enName, x.info?.name].some(n => n && tkey(n) === tkey(nm)));
-    if (!a) { seen.set(k, g); continue; }
+    const a0 = seen.get(k);
+    let a = a0 && !gone.has(a0) ? a0 : null;
+    if (!a) for (const x of byName.get((g.platform || 'pc') + '|' + tkey(nm)) || []) if (!gone.has(x) && (!g.wd || !x.wd)) { a = x; break; }
+    if (!a) { seen.set(k, g); for (const nk of nameKeys(g)) { const l = byName.get(nk); if (l) l.push(g); else byName.set(nk, [g]); } continue; }
     const [keep, drop] = (STATUS_RANK[g.status] || 0) > (STATUS_RANK[a.status] || 0) ? [g, a] : [a, g];
     keep.rating = Math.max(keep.rating || 0, drop.rating || 0);
     keep.hours = Math.max(+keep.hours || 0, +drop.hours || 0);
@@ -4150,12 +4170,12 @@ function mergeDupes() {
     keep.discs = Math.max(+keep.discs || 0, +drop.discs || 0) || undefined;
     for (const f of ['info', 'real', 'boxart', 'customCover', 'store', 'steamId', 'wd', 'igdb', 'art', 'tint']) if (!keep[f] && drop[f]) keep[f] = drop[f];
     keep.mt = Date.now();
-    seen.set(dupKey(keep), keep); gone.push(drop);
+    seen.set(dupKey(keep), keep); gone.add(drop); for (const nk of nameKeys(keep)) { const l = byName.get(nk); if (l) { if (!l.includes(keep)) l.push(keep); } else byName.set(nk, [keep]); }
   }
-  if (!gone.length) return 0;
+  if (!gone.size) return 0;
   for (const d of gone) markDeleted(d);
-  S.games = S.games.filter(g => !gone.includes(g));
-  return gone.length;
+  S.games = S.games.filter(g => !gone.has(g));
+  return gone.size;
 }
 function caseFor(k, y, n = 1) {
   const C = (w, h, d, c, kind) => ({ w, h, d, c, kind });
@@ -4659,7 +4679,9 @@ $('#tabs').onclick = e => {
   if (b.dataset.tab === tab) { scrollTo({ top: 0, behavior: fxOn() ? 'smooth' : 'auto' }); return; }
   haptic();
   const go = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render({ stagger: !fxOn() }); if (tab === 'search') runSearch(); };
-  if (fxOn() && document.startViewTransition) { $('#main').style.viewTransitionName = 'fxmain'; const vt = document.startViewTransition(go); vt.finished.finally(() => { $('#main').style.viewTransitionName = ''; }); } else go();
+  // con liste molto lunghe (es. 400 completati) la dissolvenza terrebbe bloccati i tocchi finché la pagina non è pronta: si salta
+  const big = S.games.filter(g => g.status === b.dataset.tab).length > 120;
+  if (fxOn() && document.startViewTransition && !big) { $('#main').style.viewTransitionName = 'fxmain'; const vt = document.startViewTransition(go); vt.finished.finally(() => { $('#main').style.viewTransitionName = ''; }); } else go();
 };
 $('#q').oninput = e => { if (tab === 'search') { searchQ = e.target.value; runSearch(); } else { filter = e.target.value; renderList({ noExit: true }); } };
 $('#btnCal').onclick = () => openCalendar();
@@ -5139,8 +5161,10 @@ async function fixTimes(g) {
 async function enrichLibrary() {
   // tempi: le vecchie stime si tolgono e si cercano di nuovo i tempi veri (anche quelli aggiunti di recente)
   const reT = S.games.filter(g => g.info && !g.sample && (g.ttbV !== 6 || (ttbWeak(g.info.ttb) && Date.now() - (g.ttbChk || 0) > 3 * 864e5))).slice(0, 40);
-  for (const g of reT) await fixTimes(g);
-  if (reT.length) { save(); render(); }
+  // prima i giochi da giocare e in corso (lì i tempi si vedono subito), i completati dopo e pochi alla volta
+  reT.sort((a, b) => (a.status === 'completed') - (b.status === 'completed'));
+  for (const g of reT.slice(0, 20)) { await fixTimes(g); await new Promise(r => setTimeout(r, 0)); }
+  if (reT.length) { save(); if (!cur && (tab === 'backlog' || tab === 'playing')) renderList({ noExit: true }); }
   // ogni gioco si riprova una volta per versione dei dati, così quelli introvabili non bloccano gli altri
   const todo = S.games.filter(g => g.source !== 'custom' && !g.customCover && ((g.enrichV !== INFO_V && (!g.wd || !g.realChecked || !g.real || (g.info && g.info.v !== INFO_V) || (RETRO_ART.includes(g.platform) && !g.boxart && !g.artChecked))) || (!hasCover(g) && (g.coverTry || 0) < 3))).slice(0, 15);
   todo.forEach(g => { g.artChecked = 1; g.enrichV = INFO_V; });
