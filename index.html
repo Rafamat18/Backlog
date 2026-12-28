@@ -1246,7 +1246,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '9.0 · 28 dicembre 2026';
+const APP_VERSION = '9.1 · 28 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3758,7 +3758,7 @@ function lfPanelHTML(all, lf) {
   const n = lf.genres.length + lf.decades.length + (lf.rating !== 'all' ? 1 : 0);
   const chip = (attr, val, on, label, c) => `<button ${attr}="${esc(val)}" class="${on ? 'on' : ''}">${esc(label)}${c ? ` <small>${c}</small>` : ''}</button>`;
   return `<div class="lfbar"><button class="lfbtn ${lf.open ? 'open' : ''}" data-lf="toggle">Filtri${n ? ` <b>${n}</b>` : ''} <i>›</i></button>
-      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.filter(([k]) => k !== 'table' || tab !== 'completed').map(([k, t]) => `<button data-gsize="${k}" class="${(gridSize() === 'table' && tab === 'completed' ? 'm' : gridSize()) === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
+      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.map(([k, t]) => `<button data-gsize="${k}" class="${gridSize() === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
     ${lf.open ? `<div class="lfpanel">
       ${genres.length ? `<p class="lfh">Genere</p><div class="pf wrap">${genres.map(([x, c]) => chip('data-lfg', x, lf.genres.includes(x), cap(x), c)).join('')}</div>` : '<p class="small">I generi compaiono quando le schede dei giochi sono state caricate.</p>'}
       ${decs.length > 1 ? `<p class="lfh">Anno di uscita</p><div class="pf wrap">${decs.map(d => chip('data-lfd', d, lf.decades.includes(d), DECADE_NAME[d], dcnt.get(d))).join('')}</div>` : ''}
@@ -3838,7 +3838,7 @@ function renderList(opts = {}) { mark('disegno lista');
     ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
-    ${gridSize() === 'table' && tab !== 'completed' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize() === 'table' ? 'm' : gridSize()}">${list.map(cardHTML).join('')}</div>`}
+    ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>`}
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   flip(main, before);
