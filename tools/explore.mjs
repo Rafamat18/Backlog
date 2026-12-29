@@ -108,7 +108,7 @@ console.log('Generi:', genreOut.length);
 // raccolte (se contengono almeno due giochi della saga): affiancano gli originali, non li sostituiscono
 const SF = GF + ',game_type,remakes,remasters,bundles,expanded_games,standalone_expansions,ports';
 const gtOf = g => g.game_type ?? 0;
-const KIND = { 3: 'raccolta', 4: 'espansione', 8: 'remake', 9: 'remaster', 10: 'versione ampliata', 11: 'porting' };
+const KIND = { 3: 'raccolta', 4: 'espansione', 8: 'remake', 9: 'remaster', 10: 'versione ampliata' };
 const sagaRaw = [];
 let last = 0;
 for (;;) {
@@ -117,12 +117,12 @@ for (;;) {
   last = cs[cs.length - 1].id;
   for (const c of cs) {
     const all = (c.games || []).filter(g => g.name);
-    const main = all.filter(g => isMain(g) && [0, 8, 9, 10, 11, 4].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
+    const main = all.filter(g => isMain(g) && [0, 8, 9, 10, 4].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
     if (main.filter(g => gtOf(g) === 0).length < 2 && main.length < 2) continue;
     const pop = main.reduce((s, g) => s + (g.total_rating_count || 0), 0);
     if (pop < 40) continue;
     // remake, remaster ecc. dentro la collection anche se hanno un "genitore" (sono versioni di un altro gioco)
-    const extra = all.filter(g => !main.includes(g) && [4, 8, 9, 10, 11].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
+    const extra = all.filter(g => !main.includes(g) && [4, 8, 9, 10].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
     sagaRaw.push({ name: c.name, slug: c.slug, pop, games: [...main, ...extra] });
   }
 }
@@ -149,7 +149,8 @@ for (const s of sagaRaw) {
     for (const k of ['remakes', 'remasters', 'expanded_games', 'standalone_expansions']) for (const x of g[k] || []) { const e = extraById.get(x); if (e && !have.has(x)) have.set(x, e); }
     for (const x of g.bundles || []) { const e = extraById.get(x); if (e && !have.has(x) && (bundleCount.get(s.slug + ':' + x) || 0) >= 2) have.set(x, e); }
   }
-  const rows = [...have.values()].map(g => { const r = row(g), kd = KIND[gtOf(g)]; return kd ? { ...r, k: kd } : r; });
+  // i semplici porting no (stesso gioco su un'altra console); le raccolte solo se qualcuno le ha votate (niente pacchetti regionali sconosciuti)
+  const rows = [...have.values()].filter(g => gtOf(g) !== 11 && (gtOf(g) !== 3 || (g.total_rating_count || 0) > 0)).map(g => { const r = row(g), kd = KIND[gtOf(g)]; return kd ? { ...r, k: kd } : r; });
   sagas.push({ name: s.name, slug: s.slug, pop: s.pop, games: rows.sort((a, b) => (a.y || 9999) - (b.y || 9999) || (a.k ? 1 : 0) - (b.k ? 1 : 0)) });
 }
 sagas.sort((a, b) => b.pop - a.pop);
