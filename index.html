@@ -176,6 +176,7 @@ body.covered #main,body.covered #top{visibility:hidden}
 <header class="top" id="top">
   <div class="row">
     <button class="askbtn" id="btnAsk" aria-label="Chiedi a Claude"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.4 0 .7.3.8.7l.9 3.6a4.3 4.3 0 0 0 3.1 3.1l3.6.9a.8.8 0 0 1 0 1.6l-3.6.9a4.3 4.3 0 0 0-3.1 3.1l-.9 3.6a.8.8 0 0 1-1.6 0l-.9-3.6a4.3 4.3 0 0 0-3.1-3.1l-3.6-.9a.8.8 0 0 1 0-1.6l3.6-.9a4.3 4.3 0 0 0 3.1-3.1l.9-3.6c.1-.4.4-.7.8-.7Z"/><path d="M19 1.8c.2 0 .4.1.4.3l.3 1.1c.1.4.4.7.8.8l1.1.3a.4.4 0 0 1 0 .8l-1.1.3c-.4.1-.7.4-.8.8l-.3 1.1a.4.4 0 0 1-.8 0l-.3-1.1a1.2 1.2 0 0 0-.8-.8l-1.1-.3a.4.4 0 0 1 0-.8l1.1-.3c.4-.1.7-.4.8-.8l.3-1.1c0-.2.2-.3.4-.3Z" opacity=".7"/></svg><span>Chiedi a Claude</span></button>
+    <button class="ibtn" id="btnDiary" aria-label="Diario di gioco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></button>
     <button class="ibtn" id="btnTheme" aria-label="Tema"></button>
     <button class="ibtn" id="btnSettings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="ibtn" id="btnCal" aria-label="Calendario delle uscite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"/></svg></button>
@@ -304,6 +305,42 @@ body.covered #main,body.covered #top{visibility:hidden}
 @media (max-width:380px){.askbtn span{display:none}.askbtn{padding:0 9px}}
 .dnav .dask{margin:0 0 0 auto;pointer-events:auto}
 :root[data-theme=horror] .askbtn{background:linear-gradient(135deg,#8e0f14,#5a0a0d);box-shadow:0 0 0 1px #6b1a16}
+
+/* Diario di gioco */
+.dy .nav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}
+.dy .nav b{font:800 20px var(--round);text-transform:capitalize}
+.dy .nav button{width:40px;height:40px;border-radius:20px;background:var(--card2);color:var(--ink);font-size:20px}
+.dy .nav button:disabled{opacity:.3}
+.dy .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.dy .tiles div{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center}
+.dy .tiles b{display:block;font:800 22px var(--round)}.dy .tiles span{font-size:11.5px;color:var(--sub)}
+.dy .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border-radius:16px;padding:10px}
+.dy .cal .wd{font-size:11px;color:var(--sub);text-align:center;font-weight:700;padding-bottom:2px}
+.dy .cal button{position:relative;aspect-ratio:1/1.05;border-radius:10px;background:transparent;color:var(--ink);font:600 13px var(--round);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;overflow:hidden}
+.dy .cal button.out{visibility:hidden}.dy .cal button.td{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dy .cal button.play{background:color-mix(in srgb,var(--orange) 13%,transparent)}
+.dy .cal button.sel{background:var(--accent);color:#fff}
+.dy .cal button i{display:flex;gap:2px;margin-top:3px}.dy .cal button i u{width:6px;height:6px;border-radius:3px;text-decoration:none}
+.dy .cal img{position:absolute;inset:auto 0 0 0;height:56%;width:100%;object-fit:cover;opacity:.95}
+.dy .cal button.sel img{opacity:.5}
+.dy .yr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dy .yr button{background:var(--card);border-radius:14px;padding:10px;text-align:left;color:var(--ink)}
+.dy .yr button b{display:block;text-transform:capitalize;font:700 15px var(--round)}.dy .yr button span{font-size:12px;color:var(--sub)}
+.dy .yr button.now{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dy h4{margin:18px 2px 8px;font:800 17px var(--round)}
+.dy .gantt{background:var(--card);border-radius:16px;padding:10px 12px}
+.dy .gr{display:grid;grid-template-columns:minmax(0,38%) 1fr;gap:10px;align-items:center;min-height:28px}
+.dy .gr span{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dy .gr div{position:relative;height:12px;border-radius:6px;background:var(--card2)}
+.dy .gr div i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--orange);min-width:6px}
+.dy .gr div i.done{background:var(--green)}.dy .gr div i.open{border-radius:6px 2px 2px 6px;background:linear-gradient(90deg,var(--orange),color-mix(in srgb,var(--orange) 40%,transparent))}
+.dy .ev{display:flex;gap:11px;align-items:center;background:var(--card);border-radius:14px;padding:8px 10px;margin-bottom:6px;width:100%;text-align:left;color:var(--ink)}
+.dy .ev img,.dy .ev .ph{flex:none;width:36px;height:48px;border-radius:6px;object-fit:cover;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--sub)}
+.dy .ev b{display:block;font-size:15px}.dy .ev small{color:var(--sub);font-size:12.5px}
+.dy .ev .k{margin-left:auto;flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:10px}
+.dy .day{font-size:12.5px;font-weight:700;color:var(--sub);margin:12px 4px 6px;text-transform:capitalize}
+.dy .empty{background:var(--card);border-radius:16px;padding:18px;text-align:center;color:var(--sub);font-size:14px;line-height:1.5}
+.dylink{color:var(--accent);font-weight:600;font-size:15px;text-align:right}
 /* notizie */
 .about .abintro{margin:0 0 10px;font-size:16px;line-height:1.5}
 .about .abpart{margin-top:12px}.about .abpart h4{margin:0 0 4px;font:700 14px var(--round);color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
@@ -1311,7 +1348,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.3 · 29 dicembre 2026';
+const APP_VERSION = '10.4 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1680,7 +1717,9 @@ function newGame(p) {
   return Object.assign({ uid: uidNew(), name: '', status: 'backlog', platform: 'pc', addedAt: Date.now(), startedAt: '', finishedAt: '', rating: 0, hours: 0,
     notes: '', store: '', steamId: 0, rawgId: 0, wd: '', hltbId: '', igdb: '', igdbCover: '', wpCover: '', boxart: '', shotsRetro: [], real: null, art: '', customCover: '', developer: '', genres: '', released: '', info: null, tint: null, medals: null }, p);
 }
-function setStatus(g, s) {
+function setStatus(g, s, opt = {}) {
+  const prev = g.status, isNew = !S.games.includes(g);
+  if (!opt.nolog && (prev !== s || isNew)) diaryLog(g, isNew ? null : prev, s);
   g.status = s;
   if (s === 'playing') { g.startedAt ||= today(); g.finishedAt = ''; }
   if (s === 'completed') { g.startedAt ||= today(); g.finishedAt ||= today(); }
@@ -3851,6 +3890,154 @@ function render(opts = {}) { mark('disegno pagina');
 
 
 
+
+// ---------- Diario di gioco ----------
+// Ogni volta che un gioco passa in corso, viene finito, messo in pausa o ripreso, l'evento finisce in g.log con la data.
+// Le date di aggiunta/acquisto non contano: il diario registra solo i cambi di stato da quando esiste (e quelli segnati a mano).
+const DY_KIND = {
+  start:  { lbl: 'Iniziato', ic: '▶', c: 'var(--orange)' },
+  resume: { lbl: 'Ripreso', ic: '↻', c: 'var(--orange)' },
+  replay: { lbl: 'Rigiocato', ic: '↻', c: 'var(--blue)' },
+  finish: { lbl: 'Finito', ic: '✓', c: 'var(--green)' },
+  pause:  { lbl: 'In pausa', ic: '⏸', c: 'var(--sub)' },
+};
+const dyKind = e => e.k || (e.s === 'completed' ? 'finish' : e.s === 'backlog' ? 'pause' : e.f === 'completed' ? 'replay' : 'start');
+const itDateS = s => { try { return parseDay(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: parseDay(s).getFullYear() === new Date().getFullYear() ? undefined : '2-digit' }); } catch { return s; } };
+function diaryLog(g, from, s) {
+  if (from === null && s !== 'playing') return; // un gioco aggiunto già finito (o in lista) non dice quando è stato giocato
+  const log = g.log ||= [], now = Date.now(), last = log[log.length - 1];
+  // un ripensamento entro 10 minuti corregge l'evento invece di aggiungerne un altro
+  if (last && now - last.t < 10 * 60e3 && !last.man) { log.pop(); if (s === last.f) return; from = last.f; }
+  const k = s === 'completed' ? 'finish' : s === 'backlog' ? 'pause' : from === 'completed' ? 'replay' : log.some(e => e.s === 'playing') && from === 'backlog' ? 'resume' : 'start';
+  log.push({ s, f: from, k, d: today(), t: now });
+}
+// i giochi già in corso quando nasce il diario entrano con la loro data di inizio
+function diarySeed() {
+  if (S.settings.diarySeed) return;
+  for (const g of S.games) if (g.status === 'playing' && !g.sample && !(g.log || []).length) { g.log = [{ s: 'playing', f: 'backlog', k: 'start', d: g.startedAt || today(), t: Date.now(), seed: 1 }]; g.mt = Date.now(); }
+  S.settings.diarySeed = 1; save();
+}
+const dyDate = d => parseDay(d);
+// intervalli di gioco: da un inizio/ripresa fino a fine o pausa (o fino a oggi se ancora in corso)
+function dySpans(g) {
+  const out = []; let open = null;
+  for (const e of (g.log || []).slice().sort((a, b) => a.d.localeCompare(b.d) || a.t - b.t)) {
+    if (e.s === 'playing') { if (!open) open = e.d; }
+    else if (open) { out.push({ a: open, b: e.d, done: e.s === 'completed' }); open = null; }
+    else if (e.s === 'completed' && e.man) out.push({ a: e.d, b: e.d, done: true });
+  }
+  if (open) out.push({ a: open, b: today(), open: g.status === 'playing' });
+  return out;
+}
+function dyThumb(g) {
+  const u = coverSrcs(g).find(x => x[1])?.[0] || coverSrcs(g)[0]?.[0];
+  return u ? `<img src="${esc(thumb(u, 40, 56))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>${esc((g.name || '?')[0])}</span>'">` : `<span class="ph">${esc((g.name || '?')[0])}</span>`;
+}
+let dyView = { mode: 'month', y: new Date().getFullYear(), m: new Date().getMonth(), day: '' };
+function openDiary() {
+  haptic(); diarySeed();
+  openSheet(`<header><span style="min-width:60px"></span><h3>Diario di gioco</h3><button class="b" data-act="close">Fine</button></header>
+    <div class="dy"><div class="tseg" id="dyMode">${[['month', 'Mese'], ['year', 'Anno'], ['all', 'Tutto']].map(([k, l]) => `<button data-mode="${k}">${l}</button>`).join('')}</div><div id="dyBody"></div></div>`, sh => {
+    const draw = () => { $('#dyBody', sh).innerHTML = diaryHTML(); sh.querySelectorAll('#dyMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === dyView.mode)); };
+    draw();
+    sh.onclick = e => {
+      const t = e.target;
+      if (t.closest('[data-act=close]')) return closeSheet();
+      const md = t.closest('[data-mode]'); if (md) { dyView.mode = md.dataset.mode; dyView.day = ''; haptic(); return draw(); }
+      const nv = t.closest('[data-nav]'); if (nv) { const d = +nv.dataset.nav; if (dyView.mode === 'month') { dyView.m += d; if (dyView.m < 0) { dyView.m = 11; dyView.y--; } if (dyView.m > 11) { dyView.m = 0; dyView.y++; } } else dyView.y += d; dyView.day = ''; haptic(); return draw(); }
+      const mo = t.closest('[data-month]'); if (mo) { dyView.mode = 'month'; dyView.m = +mo.dataset.month; dyView.day = ''; return draw(); }
+      const dd = t.closest('[data-day]'); if (dd) { dyView.day = dyView.day === dd.dataset.day ? '' : dd.dataset.day; haptic(); return draw(); }
+      const ev = t.closest('[data-ev]'); if (ev) { const [u, i] = ev.dataset.ev.split('|'); const g = findGame(u); if (g) openDiaryEntry(g, +i, openDiary); return; }
+      const op = t.closest('[data-open]'); if (op) { closeSheet(); setTimeout(() => openDetail({ uid: op.dataset.open }), 200); }
+    };
+  });
+}
+function diaryHTML() {
+  const v = dyView, td = today(), MN = i => new Date(2000, i, 1).toLocaleDateString('it-IT', { month: 'long' });
+  const evs = []; for (const g of S.games) (g.log || []).forEach((e, i) => evs.push({ g, e, i }));
+  const first = evs.reduce((a, x) => !a || x.e.d < a ? x.e.d : a, '');
+  let from, to, label, prevOk = true, nextOk = true;
+  if (v.mode === 'month') { from = `${v.y}-${String(v.m + 1).padStart(2, '0')}-01`; const end = new Date(v.y, v.m + 1, 0); to = `${v.y}-${String(v.m + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`; label = `${MN(v.m)} ${v.y}`; nextOk = to < td; prevOk = !first || from > first; }
+  else if (v.mode === 'year') { from = `${v.y}-01-01`; to = `${v.y}-12-31`; label = String(v.y); nextOk = to < td; prevOk = !first || from > first; }
+  else { from = first || td; to = td; label = 'Da quando c\'è il diario'; }
+  const inP = d => d >= from && d <= to;
+  const pe = evs.filter(x => inP(x.e.d) && (!v.day || x.e.d === v.day)).sort((a, b) => b.e.d.localeCompare(a.e.d) || b.e.t - a.e.t);
+  const allP = evs.filter(x => inP(x.e.d));
+  const fin = allP.filter(x => x.e.s === 'completed'), st = allP.filter(x => x.e.s === 'playing');
+  const spans = []; for (const g of S.games) for (const sp of dySpans(g)) if (sp.a <= to && sp.b >= from) spans.push({ g, ...sp });
+  const daysIn = new Set(); spans.forEach(sp => { for (let d = dyDate(sp.a > from ? sp.a : from), e = dyDate(sp.b < to ? sp.b : to); d <= e; d.setDate(d.getDate() + 1)) daysIn.add(+d); });
+  const hrs = fin.reduce((a, x) => a + (+x.g.hours || 0), 0);
+  let h = `<div class="nav">${v.mode === 'all' ? '<span></span>' : `<button data-nav="-1" ${prevOk ? '' : 'disabled'} aria-label="Precedente">‹</button>`}<b>${esc(label)}</b>${v.mode === 'all' ? '<span></span>' : `<button data-nav="1" ${nextOk ? '' : 'disabled'} aria-label="Successivo">›</button>`}</div>
+    <div class="tiles"><div><b>${new Set(st.map(x => x.g.uid)).size}</b><span>iniziati</span></div><div><b>${fin.length}</b><span>finiti</span></div><div><b>${new Set(spans.map(x => x.g.uid)).size}</b><span>giocati</span></div><div><b>${hrs ? Math.round(hrs) : daysIn.size}</b><span>${hrs ? 'ore (finiti)' : 'giorni di gioco'}</span></div></div>`;
+  if (!evs.length) return h + `<div class="empty">Il diario parte da oggi.<br>Ogni volta che metti un gioco <b>in corso</b>, lo <b>finisci</b>, lo metti in pausa o lo riprendi, viene segnato qui con la data.<br><br>Per un gioco giocato in passato, apri la sua scheda e tocca <b>Diario → Segna nel diario</b>.</div>`;
+  if (v.mode === 'month') {
+    const d0 = new Date(v.y, v.m, 1), off = (d0.getDay() + 6) % 7, n = new Date(v.y, v.m + 1, 0).getDate();
+    const byDay = {}; allP.forEach(x => (byDay[x.e.d] ||= []).push(x));
+    h += `<div class="cal">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${'<button class="out" tabindex="-1"></button>'.repeat(off)}`;
+    for (let i = 1; i <= n; i++) {
+      const ds = `${v.y}-${String(v.m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, xs = byDay[ds] || [];
+      const fx = xs.find(x => x.e.s === 'completed') || xs[0];
+      h += `<button data-day="${ds}" class="${ds === td ? 'td' : ''} ${daysIn.has(+dyDate(ds)) ? 'play' : ''} ${v.day === ds ? 'sel' : ''}" ${ds > td ? 'disabled style="opacity:.35"' : ''}>${i}${xs.length ? `<i>${xs.slice(0, 3).map(x => `<u style="background:${DY_KIND[dyKind(x.e)].c}"></u>`).join('')}</i>` : ''}${fx ? (() => { const u = coverSrcs(fx.g).find(c => c[1])?.[0]; return u ? `<img src="${esc(thumb(u, 44, 30))}" alt="" loading="lazy" onerror="this.remove()">` : ''; })() : ''}</button>`;
+    }
+    h += '</div>';
+  } else if (v.mode === 'year') {
+    const cm = new Date().getMonth(), cy = new Date().getFullYear();
+    h += `<div class="yr">${Array.from({ length: 12 }, (_, m) => { const p = `${v.y}-${String(m + 1).padStart(2, '0')}`; const xs = allP.filter(x => x.e.d.startsWith(p)); const f = xs.filter(x => x.e.s === 'completed').length, s2 = xs.filter(x => x.e.s === 'playing').length;
+      return `<button data-month="${m}" class="${v.y === cy && m === cm ? 'now' : ''}" ${v.y > cy || (v.y === cy && m > cm) ? 'disabled style="opacity:.35"' : ''}><b>${MN(m).slice(0, 3)}</b><span>${f || s2 ? `${s2 ? `▶ ${s2}` : ''}${f && s2 ? ' · ' : ''}${f ? `✓ ${f}` : ''}` : '—'}</span></button>`; }).join('')}</div>`;
+  }
+  if (spans.length && !v.day) {
+    const A = +dyDate(from), B = +dyDate(to) + 864e5, W = B - A;
+    h += `<h4>Cosa hai giocato</h4><div class="gantt">${spans.sort((a, b) => a.a.localeCompare(b.a)).map(sp => {
+      const a = Math.max(A, +dyDate(sp.a)), b = Math.min(B, +dyDate(sp.b) + 864e5);
+      return `<div class="gr" data-open="${esc(sp.g.uid)}"><span>${esc(sp.g.name)}</span><div><i class="${sp.done ? 'done' : sp.open ? 'open' : ''}" style="left:${((a - A) / W * 100).toFixed(2)}%;width:${((b - a) / W * 100).toFixed(2)}%" title="${esc(itDateS(sp.a))} → ${sp.open ? 'in corso' : esc(itDateS(sp.b))}"></i></div></div>`; }).join('')}</div>`;
+  }
+  h += `<h4>${v.day ? esc(itDate(v.day)) : 'Cronologia'}</h4>`;
+  if (!pe.length) h += `<div class="empty">${v.day ? 'Niente segnato in questo giorno.' : 'Nessun evento in questo periodo.'}</div>`;
+  let lastDay = '';
+  for (const x of pe) {
+    const K = DY_KIND[dyKind(x.e)];
+    let extra = '';
+    if (x.e.s === 'completed') { const st0 = (x.g.log || []).filter(e => e.s === 'playing' && e.d <= x.e.d).pop(); if (st0) { const n = daysBetween(st0.d, x.e.d); extra = n ? ` · in ${n} ${n === 1 ? 'giorno' : 'giorni'}` : ' · in un giorno'; } }
+    if (!v.day && x.e.d !== lastDay) { h += `<div class="day">${esc(parseDay(x.e.d).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }))}</div>`; lastDay = x.e.d; }
+    h += `<button class="ev" data-ev="${esc(x.g.uid)}|${x.i}">${dyThumb(x.g)}<span><b>${esc(x.g.name)}</b><small>${esc(platName(x.g.platform || 'pc'))}${extra}${x.e.seed ? ' · già in corso' : ''}</small></span><span class="k" style="color:${K.c};background:color-mix(in srgb,${K.c} 15%,transparent)">${K.ic} ${K.lbl}</span></button>`;
+  }
+  return h;
+}
+// aggiunta o modifica a mano di un evento (data sbagliata, gioco giocato prima del diario…)
+function openDiaryEntry(g, idx, back) {
+  const e = idx != null && idx >= 0 ? g.log[idx] : null;
+  const kinds = [['start', 'Iniziato', 'playing'], ['finish', 'Finito', 'completed'], ['pause', 'Messo in pausa', 'backlog'], ['resume', 'Ripreso', 'playing'], ['replay', 'Rigiocato', 'playing']];
+  const k0 = e ? dyKind(e) : g.status === 'completed' ? 'finish' : 'start';
+  const list = (g.log || []).map((x, i) => ({ x, i })).sort((a, b) => b.x.d.localeCompare(a.x.d));
+  openSheet(`<header><button class="b" data-act="back">‹ Indietro</button><h3>${e ? 'Modifica' : 'Segna nel diario'}</h3><span style="min-width:60px"></span></header>
+    <div class="dy">
+      <div class="ev" style="pointer-events:none">${dyThumb(g)}<span><b>${esc(g.name)}</b><small>${esc(platName(g.platform || 'pc'))}</small></span></div>
+      <div class="box" style="margin-top:8px">
+        <div class="line"><span>Cosa</span><select id="dyK">${kinds.map(([k, l]) => `<option value="${k}" ${k === k0 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div class="line"><span>Quando</span><input type="date" id="dyD" value="${esc(e ? e.d : today())}" max="${today()}"></div>
+      </div>
+      <button class="pill" data-act="dySave" style="width:100%;margin-top:14px">${e ? 'Salva' : 'Aggiungi al diario'}</button>
+      ${e ? '<button class="btn" data-act="dyDel" style="color:var(--red);width:100%;margin-top:6px">Togli dal diario</button>' : ''}
+      ${!e && list.length ? `<h4>Già nel diario</h4>${list.map(({ x, i }) => { const K = DY_KIND[dyKind(x)]; return `<button class="ev" data-ev="${i}"><span><b style="color:${K.c}">${K.ic} ${K.lbl}</b><small>${esc(itDate(x.d))}</small></span></button>`; }).join('')}` : ''}
+    </div>`, sh => {
+    sh.onclick = ev => {
+      const a = ev.target.closest('[data-act]')?.dataset.act;
+      const evb = ev.target.closest('[data-ev]'); if (evb) return openDiaryEntry(g, +evb.dataset.ev, back);
+      if (a === 'back') return back ? back() : closeSheet();
+      if (a === 'dySave') {
+        const k = $('#dyK', sh).value, d = $('#dyD', sh).value || today(), s2 = kinds.find(x => x[0] === k)[2];
+        g.log ||= [];
+        if (e) Object.assign(e, { k, s: s2, d, man: 1, seed: 0 }); else g.log.push({ k, s: s2, f: '', d, t: Date.now(), man: 1 });
+        g.log.sort((a2, b2) => a2.d.localeCompare(b2.d) || a2.t - b2.t);
+        g.mt = Date.now(); save(); haptic(); toast(e ? 'Diario aggiornato' : 'Segnato nel diario');
+        return back ? back() : closeSheet();
+      }
+      if (a === 'dyDel') { g.log.splice(idx, 1); g.mt = Date.now(); save(); toast('Tolto dal diario'); return back ? back() : closeSheet(); }
+    };
+  });
+}
+$('#btnDiary').onclick = openDiary;
+
 // ---------- Chiedi a Claude: apre semplicemente una nuova chat (app di Claude o sito) ----------
 function openAsk() { haptic(); window.open('https://claude.ai/new', '_blank', 'noopener'); }
 $('#btnAsk').onclick = openAsk;
@@ -4753,6 +4940,7 @@ function renderDetail(fx = {}) {
       <div class="line"><span>Negozio</span><select data-field="store"><option value="">Non indicato</option>${storesFor(g.platform).map(s => `<option ${s === g.store ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
       ${g.startedAt ? `<div class="line"><span>Iniziato il</span><input type="date" data-field="startedAt" value="${esc(g.startedAt)}"></div>` : ''}
       ${g.finishedAt ? `<div class="line"><span>Finito il</span><input type="date" data-field="finishedAt" value="${esc(g.finishedAt)}"></div>` : ''}
+      <div class="line"><span>Diario</span><button class="dylink" data-diary="${esc(g.uid)}">${(g.log || []).length ? (g.log || []).slice(-2).map(e => `${DY_KIND[dyKind(e)].ic} ${itDateS(e.d)}`).join(' · ') : 'Segna nel diario'}</button></div>
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
     if (g.status === 'playing' || g.prog?.length) h += progBoxHTML(g);
@@ -5142,6 +5330,8 @@ $('#main').onchange = e => {
 const D = $('#detail');
 D.onclick = e => {
   const t = e.target, g = cur?.uid && findGame(cur.uid);
+  const dyb = t.closest('[data-diary]');
+  if (dyb && g) { openDiaryEntry(g, null, () => { closeSheet(); renderDetail(); }); return; }
   const st = t.closest('[data-status]');
   if (st && g) {
     const prev = g.status, s = st.dataset.status; if (prev === s) return; haptic();
@@ -5565,7 +5755,7 @@ async function enrichLibrary() { mark('arricchimento libreria');
   } else {
     S.games = SAMPLES.map(([id, name, status, rating, hours, platform]) => {
       const g = newGame({ sample: true, name, steamId: id, platform, store: platform === 'pc' ? 'Steam' : platform === 'switch' ? 'Nintendo eShop' : 'Copia fisica', rating, hours, addedAt: Date.now() - Math.random() * 2e9 });
-      setStatus(g, status); g.medals = medalsFor(g, null).filter(m => m.ok).map(m => m.id); return g;
+      setStatus(g, status, { nolog: 1 }); g.medals = medalsFor(g, null).filter(m => m.ok).map(m => m.id); return g;
     });
     save();
   }
