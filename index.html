@@ -341,6 +341,18 @@ body.covered #main,body.covered #top{visibility:hidden}
 .dy .day{font-size:12.5px;font-weight:700;color:var(--sub);margin:12px 4px 6px;text-transform:capitalize}
 .dy .empty{background:var(--card);border-radius:16px;padding:18px;text-align:center;color:var(--sub);font-size:14px;line-height:1.5}
 .dylink{color:var(--accent);font-weight:600;font-size:15px;text-align:right}
+
+/* ricerca avanzata */
+.adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
+.adv h3{margin:0 0 10px;font:800 18px var(--round)}
+.adv .ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){.adv .ag{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.adv label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--sub);min-width:0}
+.adv select{height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);padding:0 10px;font:600 15px var(--round);width:100%;min-width:0}
+.adv .presets{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}
+.adv .presets button{flex:none;border-radius:16px;padding:7px 12px;background:var(--card2);color:var(--ink);font:600 13px var(--round)}
+.adv .acts{display:flex;gap:8px;margin-top:12px}.adv .acts .pill{flex:1}
+.advmore{display:block;margin:20px auto}
 /* notizie */
 .about .abintro{margin:0 0 10px;font-size:16px;line-height:1.5}
 .about .abpart{margin-top:12px}.about .abpart h4{margin:0 0 4px;font:700 14px var(--round);color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
@@ -1348,7 +1360,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.5 · 29 dicembre 2026';
+const APP_VERSION = '10.6 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4414,6 +4426,66 @@ function exRow(x, n, src) {
     <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}</span></div>`;
 }
 const exLists = {};
+// ---------- Ricerca avanzata (genere, stile, anni, piattaforma…) su file statici per anno, da IGDB ----------
+const ADV_G = [[32, 'Indie'], [31, 'Avventura'], [12, 'Gioco di ruolo'], [5, 'Sparatutto'], [8, 'Platform'], [25, 'Hack and slash'], [9, 'Rompicapo'], [10, 'Corse'], [4, 'Picchiaduro'],
+  [14, 'Sport'], [15, 'Strategia'], [16, 'Strategia a turni'], [11, 'Strategia in tempo reale'], [24, 'Tattico'], [13, 'Simulazione'], [2, 'Punta e clicca'], [34, 'Visual novel'],
+  [33, 'Arcade'], [7, 'Musicale'], [35, 'Carte e da tavolo'], [36, 'MOBA'], [26, 'Quiz'], [30, 'Flipper']];
+const ADV_T = [[23, 'Stealth'], [19, 'Horror'], [21, 'Survival'], [38, 'Open world'], [17, 'Fantasy'], [18, 'Fantascienza'], [1, 'Azione'], [20, 'Thriller'], [43, 'Mistero'],
+  [22, 'Storico'], [39, 'Guerra'], [31, 'Drammatico'], [27, 'Commedia'], [33, 'Sandbox'], [44, 'Romantico'], [40, 'Party'], [41, '4X'], [28, 'Gestionale'], [35, 'Per bambini']];
+const ADV_P = [['pc', 'PC'], ['ps5', 'PS5'], ['ps4', 'PS4'], ['xsx', 'Xbox Series'], ['xone', 'Xbox One'], ['switch2', 'Switch 2'], ['switch', 'Switch'], ['ps3', 'PS3'], ['x360', 'Xbox 360'],
+  ['ps2', 'PS2'], ['ps1', 'PS1'], ['psp', 'PSP'], ['vita', 'PS Vita'], ['wiiu', 'Wii U'], ['wii', 'Wii'], ['gc', 'GameCube'], ['n64', 'N64'], ['snes', 'SNES'], ['nes', 'NES'], ['n3ds', '3DS'], ['ds', 'DS'], ['gba', 'GBA'], ['md', 'Mega Drive'], ['dc', 'Dreamcast'], ['ios', 'iPhone/iPad'], ['android', 'Android']];
+const ADV_Y0 = 1980, ADV_Y1 = new Date().getFullYear() + 1;
+const ADV0 = () => ({ g: '', g2: '', t: '', p: '', m: '', v: '', y0: String(new Date().getFullYear()), y1: String(new Date().getFullYear()), sort: 'pop' });
+const advGet = () => ({ ...ADV0(), ...(S.settings.adv || {}) });
+const advSet = o => { S.settings.adv = { ...advGet(), ...o }; save(); };
+function advHTML() {
+  const a = advGet(), yrs = []; for (let y = ADV_Y1; y >= ADV_Y0; y--) yrs.push(y);
+  const sel = (k, lbl, opts, any = 'Tutti') => `<label>${lbl}<select data-adv="${k}"><option value="">${any}</option>${opts.map(([v, l]) => `<option value="${v}" ${String(a[k]) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const y = new Date().getFullYear();
+  const presets = [[`Indie del ${y}`, { g: 32, y0: y, y1: y }], [`Indie del ${y - 1}`, { g: 32, y0: y - 1, y1: y - 1 }], ['Stealth di sempre', { t: 23, y0: ADV_Y0, y1: ADV_Y1, sort: 'pop' }],
+    ['Horror recenti', { t: 19, y0: y - 3, y1: y }], ['GDR più votati', { g: 12, y0: ADV_Y0, y1: y, v: 85, sort: 'vote' }], [`In arrivo nel ${y + 1}`, { y0: y + 1, y1: y + 1, sort: 'hype' }], ['Coop', { m: 3, y0: y - 5, y1: y }]];
+  return `<div class="adv"><h3>🔎 Ricerca avanzata</h3>
+    <div class="presets">${presets.map(([l, o]) => `<button data-advp='${esc(JSON.stringify(o))}'>${esc(l)}</button>`).join('')}</div>
+    <div class="ag">
+      ${sel('g', 'Genere', ADV_G)}
+      ${sel('t', 'Stile o tema', ADV_T)}
+      ${sel('g2', 'Anche genere', ADV_G, 'Nessun altro')}
+      ${sel('p', 'Piattaforma', ADV_P, 'Tutte')}
+      ${sel('y0', 'Dall\'anno', yrs.map(v => [v, v]), 'Qualsiasi')}
+      ${sel('y1', 'All\'anno', yrs.map(v => [v, v]), 'Qualsiasi')}
+      ${sel('m', 'Modalità', [[1, 'Giocatore singolo'], [2, 'Multigiocatore'], [3, 'Cooperativa'], [5, 'MMO'], [4, 'Schermo condiviso']], 'Tutte')}
+      ${sel('v', 'Voto minimo', [[60, '60+'], [70, '70+'], [80, '80+'], [85, '85+'], [90, '90+']], 'Qualsiasi')}
+      ${sel('sort', 'Ordina per', [['pop', 'Più popolari'], ['vote', 'Voto più alto'], ['new', 'Più recenti'], ['old', 'Più vecchi'], ['hype', 'Più attesi']], 'Più popolari').replace('<option value="">Più popolari</option>', '')}
+    </div>
+    <div class="acts"><button class="pill" data-act="advGo">Cerca</button><button class="pill soft" data-act="advReset">Azzera</button></div></div>`;
+}
+document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); });
+async function advRun() {
+  const a = advGet();
+  let y0 = +a.y0 || ADV_Y0, y1 = +a.y1 || ADV_Y1; if (y0 > y1) [y0, y1] = [y1, y0];
+  browse = { adv: true, loading: true, title: 'Ricerca avanzata', sub: '', games: [], shown: 120 }; renderSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  const files = await Promise.all(Array.from({ length: y1 - y0 + 1 }, (_, i) => exploreGet(`explore/discover/${y0 + i}.json`)));
+  if (!browse?.adv) return;
+  const nm = (L, v) => L.find(x => String(x[0]) === String(v))?.[1] || '';
+  let list = files.flat().filter(Boolean).filter(x =>
+    (!a.g || (x.g || []).includes(+a.g)) && (!a.g2 || (x.g || []).includes(+a.g2)) && (!a.t || (x.t || []).includes(+a.t)) &&
+    (!a.p || (x.p || []).includes(a.p)) && (!a.m || (x.m || []).includes(+a.m)) && (!a.v || (x.v || 0) >= +a.v && x.r >= 3));
+  const sorts = { pop: (x, z) => (z.r * 3 + (z.h || 0)) - (x.r * 3 + (x.h || 0)), vote: (x, z) => ((z.r >= 5 ? z.v : 0) - (x.r >= 5 ? x.v : 0)) || z.r - x.r, new: (x, z) => (z.d || 0) - (x.d || 0), old: (x, z) => (x.d || 0) - (z.d || 0), hype: (x, z) => (z.h || 0) - (x.h || 0) || z.r - x.r };
+  list.sort(sorts[a.sort] || sorts.pop);
+  const bits = [nm(ADV_G, a.g), nm(ADV_G, a.g2), nm(ADV_T, a.t), nm(ADV_P, a.p), nm([[1, 'giocatore singolo'], [2, 'multigiocatore'], [3, 'cooperativa'], [5, 'MMO'], [4, 'schermo condiviso']], a.m), a.v ? `voto ${a.v}+` : ''].filter(Boolean);
+  const per = y0 === y1 ? `del ${y0}` : y0 === ADV_Y0 && y1 >= ADV_Y1 - 1 ? 'di sempre' : `dal ${y0} al ${y1}`;
+  const ok = files.some(Boolean);
+  browse = { adv: true, title: (bits.join(' · ') || 'Tutti i giochi') + ' ' + per, sub: ok ? `${list.length} ${list.length === 1 ? 'gioco' : 'giochi'}` : 'I dati per la ricerca avanzata non sono ancora pronti: riprova tra poco.', games: list, shown: 120 };
+  exLists.adv = list; renderSearch();
+}
+function advResHTML() {
+  const b = browse;
+  if (b.loading) return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>Ricerca avanzata</h2><p>Cerco…</p></div></div><div class="spin"></div>`;
+  return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>${esc(b.title)}</h2><p>${esc(b.sub)}</p></div></div>
+    ${b.games.length ? `<div class="sgrid">${b.games.slice(0, b.shown).map((x, n) => exRow(x, n, 'adv')).join('')}</div>${b.games.length > b.shown ? `<button class="pill soft advmore" data-act="advMore">Mostra altri ${Math.min(120, b.games.length - b.shown)}</button>` : ''}`
+      : `<p class="empty">Nessun gioco con questi filtri. Prova ad allargare gli anni o togliere un filtro.</p>`}`;
+}
+
 function exOpen(x) {
   return openDetail({ name: x.n, igdb: x.s, igdbCover: x.c, released: x.y ? String(x.y) : '', platform: x.p?.[0] || 'pc', platforms: x.p || [] });
 }
@@ -4518,9 +4590,9 @@ function browseHTML() {
 function renderSearch() {
   const main = $('#main');
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
-  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browseHTML(); hydrate(main); return; }
+  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
-    main.innerHTML = `<div id="explore"></div>
+    main.innerHTML = `${advHTML()}<div id="explore"></div>
       <div id="recs"></div>
       <div class="empty" style="padding-top:30px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
       <p>Anche solo l'inizio del nome, in italiano o in inglese. Aggiungi la console per filtrare (“zelda switch”).</p>
@@ -5274,6 +5346,10 @@ $('#main').onclick = e => {
   const exg = t.closest('[data-exg]'); if (exg) return openBrowse('genre', exg.dataset.exg);
   const exs = t.closest('[data-exs]'); if (exs) { if (searchQ.trim()) { searchQ = ''; const qi = $('#q'); if (qi) qi.value = ''; } return openBrowse('saga', exs.dataset.exs); }
   if (t.closest('[data-exback]')) { browse = null; return renderSearch(); }
+  if (t.closest('[data-act=advGo]')) return advRun();
+  if (t.closest('[data-act=advReset]')) { advSet(ADV0()); return renderSearch(); }
+  if (t.closest('[data-act=advMore]') && browse?.adv) { browse.shown += 120; renderSearch(); return; }
+  const advp = t.closest('[data-advp]'); if (advp) { advSet({ ...ADV0(), ...JSON.parse(advp.dataset.advp) }); return advRun(); }
   const cm = t.closest('[data-calm]'); if (cm && browse?.cal) { let m = browse.m + +cm.dataset.calm, y = browse.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } Object.assign(browse, { m, y, day: 0 }); return renderSearch(); }
   const cd = t.closest('[data-calday]'); if (cd && browse?.cal) { const d = +cd.dataset.calday; browse.day = browse.day === d ? 0 : d; renderSearch(); return $('.callist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   const cp = t.closest('[data-calp]'); if (cp && browse?.cal) { browse.plat = cp.dataset.calp; browse.day = 0; return renderSearch(); }
