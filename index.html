@@ -24,31 +24,33 @@
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);
   --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-/* ---------- Skin Pastello: rosa e azzurro confetto, tutto morbido (statica) ---------- */
-:root[data-theme=pastel]{color-scheme:light;--bg:#fdf3f8;--card:rgba(255,255,255,.78);--card2:#f3eaf6;--ink:#4b3f63;--sub:#9188a8;--line:#ecdcec;--bar:rgba(253,243,248,.86);
-  --accent:#e2709f;--blue:#6aa8dc;--green:#6cc4a1;--orange:#f2a65a;--red:#e8667a;--tint:var(--accent);--tint-ink:#d65a8f;--tint-btn:#e2709f;--tint-soft:rgba(242,160,196,.22)}
-:root[data-theme=pastel] body{background:#fdf3f8}
+/* ---------- Skin Pastello: rosa e azzurro pastello pieni, niente bianco (statica) ---------- */
+:root[data-theme=pastel]{color-scheme:light;--bg:#c7d9f0;--card:#e9d3e6;--card2:#d6c4e3;--ink:#2c3557;--sub:#5d6789;--line:#b9b3d6;--bar:rgba(178,203,234,.9);
+  --accent:#d25b92;--blue:#4f86c6;--green:#3f9f7e;--orange:#d98a3d;--red:#d24f66;--tint:var(--accent);--tint-ink:#c04a82;--tint-btn:#d25b92;--tint-soft:rgba(210,91,146,.2)}
+:root[data-theme=pastel] body{background:#c7d9f0}
 :root[data-theme=pastel] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
-  background:radial-gradient(120% 70% at 0% 0%,#ffd9e8 0%,transparent 60%),radial-gradient(110% 70% at 100% 15%,#d4ecff 0%,transparent 60%),radial-gradient(120% 80% at 30% 100%,#e6dcff 0%,transparent 60%),#fdf3f8}
-:root[data-theme=pastel] .top{background:linear-gradient(rgba(255,240,247,.92),rgba(240,247,255,.86));border-bottom:1px solid #f0dcea}
-:root[data-theme=pastel] .top h1,:root[data-theme=pastel] .ctitle{background:linear-gradient(90deg,#e2709f,#9b8de0 55%,#6aa8dc);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme=pastel] .box,:root[data-theme=pastel] .ncard,:root[data-theme=pastel] .tvbox,:root[data-theme=pastel] .tvwrap,:root[data-theme=pastel] .adv,:root[data-theme=pastel] .devstory{background:rgba(255,255,255,.8);box-shadow:0 1px 0 #fff inset,0 6px 20px rgba(200,150,190,.16)}
-:root[data-theme=pastel] .tabs{background:rgba(255,246,251,.92);border-top:1px solid #f0dcea}
-:root[data-theme=pastel] .tabs button[aria-selected=true]{color:#d65a8f}
-:root[data-theme=pastel] .cover{box-shadow:0 0 0 1px rgba(226,112,159,.18),0 6px 14px rgba(160,120,180,.22)}
-:root[data-theme=pastel] .pf button.on,:root[data-theme=pastel] .tseg button.on,:root[data-theme=pastel] .gsize button.on{background:linear-gradient(135deg,#f6a5c8,#a9cff2);color:#fff}
-:root[data-theme=pastel] .pill,:root[data-theme=pastel] .btn.primary{background:linear-gradient(135deg,#ee87b4,#8fbfea);color:#fff}
-:root[data-theme=pastel] .pill.soft{background:#f7e6f0;color:#c9558a}
-:root[data-theme=pastel] input,:root[data-theme=pastel] select,:root[data-theme=pastel] textarea{background:#f6eef8;color:var(--ink)}
-:root[data-theme=pastel] .search{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px #efdcea}:root[data-theme=pastel] #q{background:transparent;box-shadow:none}
-:root[data-theme=pastel] .toast,:root[data-theme=pastel].fx .toast{background:#fff;color:var(--ink);box-shadow:0 0 0 1px #f2d5e5,0 10px 30px rgba(200,140,180,.3)}
-:root[data-theme=pastel] .badge,:root[data-theme=pastel] .tabs .n{background:#ee87b4}
-:root[data-theme=pastel] .tchip.story{background:#dcecfb;color:#4d86ba}
-:root[data-theme=pastel] .tchip.full{background:#fde5ef;color:#c9558a}
-:root[data-theme=pastel] .tchip.comp{background:#ebe3fb;color:#7d68c4}
-:root[data-theme=pastel] .askbtn{background:linear-gradient(135deg,#f3a0c4,#98c6ee);box-shadow:0 2px 10px rgba(226,112,159,.3)}
-:root[data-theme=pastel] .shopban{background:linear-gradient(110deg,#f7b6d2,#c9b8f0 55%,#a9d3f5);color:#4b3f63;box-shadow:0 8px 22px rgba(200,150,200,.3)}:root[data-theme=pastel] .shopban small{color:#6c5f85}
-:root[data-theme=pastel] ::selection{background:#f6c1d8;color:#4b3f63}
+  background:radial-gradient(120% 70% at 0% 0%,#f2bfd6 0%,transparent 62%),radial-gradient(110% 70% at 100% 20%,#a9c8ec 0%,transparent 62%),radial-gradient(120% 80% at 30% 100%,#c6b8ea 0%,transparent 62%),#c7d9f0}
+:root[data-theme=pastel] .top{background:linear-gradient(rgba(240,190,214,.95),rgba(178,203,234,.9));border-bottom:1px solid #b3a7d3}
+:root[data-theme=pastel] .top h1,:root[data-theme=pastel] .ctitle{color:#2c3557}
+:root[data-theme=pastel] .box,:root[data-theme=pastel] .ncard,:root[data-theme=pastel] .tvbox,:root[data-theme=pastel] .tvwrap,:root[data-theme=pastel] .adv,:root[data-theme=pastel] .devstory{background:linear-gradient(160deg,#f0cfe1,#d3dcf3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 6px 18px rgba(80,70,140,.16)}
+:root[data-theme=pastel] .tabs{background:rgba(178,203,234,.95);border-top:1px solid #a5b9de}
+:root[data-theme=pastel] .tabs button{color:#5d6789}:root[data-theme=pastel] .tabs button[aria-selected=true]{color:#c04a82}
+:root[data-theme=pastel] .cover{box-shadow:0 0 0 1px rgba(60,60,120,.15),0 6px 14px rgba(60,60,120,.25)}
+:root[data-theme=pastel] .pf button,:root[data-theme=pastel] .tseg,:root[data-theme=pastel] .gsize{background:#d7c9e8}
+:root[data-theme=pastel] .pf button.on,:root[data-theme=pastel] .tseg button.on,:root[data-theme=pastel] .gsize button.on{background:linear-gradient(135deg,#e07fac,#6f9fd6);color:#fff}
+:root[data-theme=pastel] .pill,:root[data-theme=pastel] .btn.primary{background:linear-gradient(135deg,#d9679c,#5f93d0);color:#fff}
+:root[data-theme=pastel] .pill.soft{background:#e7c3d8;color:#a83c70}
+:root[data-theme=pastel] input,:root[data-theme=pastel] select,:root[data-theme=pastel] textarea{background:#dccbe6;color:var(--ink)}
+:root[data-theme=pastel] .search{background:#e6c9dc;box-shadow:inset 0 0 0 1px #c9a9c6}:root[data-theme=pastel] #q{background:transparent;box-shadow:none}:root[data-theme=pastel] #q::placeholder{color:#6f6a8f}
+:root[data-theme=pastel] .toast,:root[data-theme=pastel].fx .toast{background:#2c3557;color:#f4dbe8;box-shadow:0 10px 30px rgba(44,53,87,.35)}
+:root[data-theme=pastel] .badge,:root[data-theme=pastel] .tabs .n{background:#d25b92}
+:root[data-theme=pastel] .tchip.story{background:#b6cff0;color:#2f5f99}
+:root[data-theme=pastel] .tchip.full{background:#f0c0d6;color:#a3386b}
+:root[data-theme=pastel] .tchip.comp{background:#d2c4f0;color:#5b47a6}
+:root[data-theme=pastel] .askbtn{background:linear-gradient(135deg,#d9679c,#5f93d0);box-shadow:0 2px 10px rgba(80,70,140,.3)}
+:root[data-theme=pastel] .shopban{background:linear-gradient(110deg,#d9679c,#9a85d6 55%,#5f93d0);color:#fff;box-shadow:0 8px 22px rgba(80,70,140,.3)}:root[data-theme=pastel] .shopban small{color:rgba(255,255,255,.85)}
+:root[data-theme=pastel] .sheet,:root[data-theme=pastel] #sheet{background:#dccfea}
+:root[data-theme=pastel] ::selection{background:#e7a6c6;color:#2c3557}
 /* ---------- Skin Horror: villa abbandonata, macchina da scrivere, sangue secco (tutto fermo, niente animazioni) ---------- */
 :root[data-theme=horror]{color-scheme:dark;--bg:#0a0807;--card:#15100e;--card2:#211915;--ink:#ece1cc;--sub:#9c8b76;--line:#3a2a22;--bar:rgba(10,8,7,.9);
   --accent:#c4161c;--blue:#7d9bb0;--green:#4f8a3c;--orange:#c9a14a;--red:#d01f26;--tint:var(--accent);--tint-ink:#e0484d;--tint-btn:#8e0f14;
@@ -1398,7 +1400,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.0 · 29 dicembre 2026';
+const APP_VERSION = '11.1 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1783,7 +1785,7 @@ function applyTheme(animate) {
   const go = () => {
     if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
     const dark = t === 'dark' || t === 'rgb' || t === 'horror' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    $('#themeColor').content = t === 'rgb' ? '#05050a' : t === 'horror' ? '#0a0807' : t === 'pastel' ? '#ffeef6' : dark ? '#000000' : '#f2f2f7';
+    $('#themeColor').content = t === 'rgb' ? '#05050a' : t === 'horror' ? '#0a0807' : t === 'pastel' ? '#efc2d8' : dark ? '#000000' : '#f2f2f7';
     $('#btnTheme').innerHTML = ICONS[t];
     $('#btnTheme').setAttribute('aria-label', 'Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro', rgb: 'LED RGB', horror: 'horror', pastel: 'pastello' }[t]);
     if (cur) paintTint();
