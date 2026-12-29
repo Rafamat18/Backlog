@@ -304,20 +304,6 @@ body.covered #main,body.covered #top{visibility:hidden}
 @media (max-width:380px){.askbtn span{display:none}.askbtn{padding:0 9px}}
 .dnav .dask{margin:0 0 0 auto;pointer-events:auto}
 :root[data-theme=horror] .askbtn{background:linear-gradient(135deg,#8e0f14,#5a0a0d);box-shadow:0 0 0 1px #6b1a16}
-.ask .chat{display:flex;flex-direction:column;gap:10px;margin:6px 0 12px}
-.ask .msg{padding:10px 13px;border-radius:16px;line-height:1.5;max-width:92%;white-space:normal;word-wrap:break-word}
-.ask .msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
-.ask .msg.ai{align-self:flex-start;background:var(--card2);border-bottom-left-radius:5px}
-.ask .msg.ai p{margin:0 0 8px}.ask .msg.ai p:last-child{margin:0}.ask .msg.ai ul{margin:4px 0 8px;padding-left:20px}
-.ask .msg.err{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--ink)}
-.ask .sugg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.ask .sugg button{border:0;border-radius:16px;padding:7px 12px;background:var(--card2);color:var(--ink);font:600 13px var(--round);text-align:left}
-.ask .comp{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:0;background:var(--bg2,var(--card));padding:8px 0 calc(8px + var(--sb,0px))}
-.ask textarea{flex:1;min-height:44px;max-height:140px;resize:none;border-radius:14px;border:0;padding:11px 13px;font:16px/1.35 var(--round);background:var(--card2);color:var(--ink)}
-.ask .send{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:var(--accent);color:#fff;font-size:20px}
-.ask .opts{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub);margin-top:2px}
-.ask .opts label{display:flex;gap:6px;align-items:center}
-.ask .typing{display:inline-block;width:28px;text-align:left}.ask .typing::after{content:'…';animation:askdots 1.2s steps(3) infinite;display:inline-block;overflow:hidden;vertical-align:bottom;width:0}
-@keyframes askdots{to{width:1.2em}}
 /* notizie */
 .about .abintro{margin:0 0 10px;font-size:16px;line-height:1.5}
 .about .abpart{margin-top:12px}.about .abpart h4{margin:0 0 4px;font:700 14px var(--round);color:var(--sub);text-transform:uppercase;letter-spacing:.03em}
@@ -1283,7 +1269,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <section class="layer" id="detail" aria-modal="true" role="dialog" hidden></section>
 <div class="dnav" id="dnav" hidden>
   <button id="dBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Indietro</button>
-  <button class="askbtn dask" id="dAsk" aria-label="Chiedi a Claude su questo gioco"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.4 0 .7.3.8.7l.9 3.6a4.3 4.3 0 0 0 3.1 3.1l3.6.9a.8.8 0 0 1 0 1.6l-3.6.9a4.3 4.3 0 0 0-3.1 3.1l-.9 3.6a.8.8 0 0 1-1.6 0l-.9-3.6a4.3 4.3 0 0 0-3.1-3.1l-3.6-.9a.8.8 0 0 1 0-1.6l3.6-.9a4.3 4.3 0 0 0 3.1-3.1l.9-3.6c.1-.4.4-.7.8-.7Z"/><path d="M19 1.8c.2 0 .4.1.4.3l.3 1.1c.1.4.4.7.8.8l1.1.3a.4.4 0 0 1 0 .8l-1.1.3c-.4.1-.7.4-.8.8l-.3 1.1a.4.4 0 0 1-.8 0l-.3-1.1a1.2 1.2 0 0 0-.8-.8l-1.1-.3a.4.4 0 0 1 0-.8l1.1-.3c.4-.1.7-.4.8-.8l.3-1.1c0-.2.2-.3.4-.3Z" opacity=".7"/></svg><span>Chiedi a Claude</span></button>
+  <button class="askbtn dask" id="dAsk" aria-label="Chiedi a Claude"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6c.4 0 .7.3.8.7l.9 3.6a4.3 4.3 0 0 0 3.1 3.1l3.6.9a.8.8 0 0 1 0 1.6l-3.6.9a4.3 4.3 0 0 0-3.1 3.1l-.9 3.6a.8.8 0 0 1-1.6 0l-.9-3.6a4.3 4.3 0 0 0-3.1-3.1l-3.6-.9a.8.8 0 0 1 0-1.6l3.6-.9a4.3 4.3 0 0 0 3.1-3.1l.9-3.6c.1-.4.4-.7.8-.7Z"/><path d="M19 1.8c.2 0 .4.1.4.3l.3 1.1c.1.4.4.7.8.8l1.1.3a.4.4 0 0 1 0 .8l-1.1.3c-.4.1-.7.4-.8.8l-.3 1.1a.4.4 0 0 1-.8 0l-.3-1.1a1.2 1.2 0 0 0-.8-.8l-1.1-.3a.4.4 0 0 1 0-.8l1.1-.3c.4-.1.7-.4.8-.8l.3-1.1c0-.2.2-.3.4-.3Z" opacity=".7"/></svg><span>Chiedi a Claude</span></button>
 </div>
 
 <style>
@@ -1325,7 +1311,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.2 · 29 dicembre 2026';
+const APP_VERSION = '10.3 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3865,111 +3851,8 @@ function render(opts = {}) { mark('disegno pagina');
 
 
 
-// ---------- Chiedi a Claude ----------
-// Con una chiave API Anthropic salvata su questo dispositivo la chat è dentro l'app; senza chiave la domanda (con il contesto
-// della libreria) si apre già scritta nell'app o nel sito di Claude, da rivedere e inviare.
-const ASK_KEY = 'anthropicKey', ASK_MODEL = 'claude-sonnet-5-5';
-const askKey = () => { try { return localStorage.getItem(ASK_KEY) || ''; } catch { return ''; } };
-let askChat = [], askBusy = false, askCtx = true;
-function gameLine(g, extra) {
-  const t = timeOf(g, 'main'), f = timeOf(g, 'extra');
-  return `${g.name} (${platName(g.platform || 'pc')}${t ? `, storia ~${roundH(t)}h${f && f !== t ? `, per finirlo ~${roundH(f)}h` : ''}` : ''}${g.rating ? `, mio voto ${g.rating}/5` : ''}${g.hours ? `, giocato ${Math.round(g.hours)}h` : ''}${extra || ''})`;
-}
-function askContext(max = 11000) {
-  const by = k => S.games.filter(g => g.status === k);
-  const where = cur ? 'la scheda di un gioco' : tab === 'news' ? 'le notizie' : tab === 'search' ? 'la ricerca' : STATUS[tab]?.title;
-  const g = cur && (cur.uid ? findGame(cur.uid) : cur.preview);
-  let s = `Contesto dalla mia app "Backlog" (la mia collezione di videogiochi). Oggi è ${new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}. Sto guardando ${where}.\n`;
-  if (g) {
-    const i = cur.info || g.info || {};
-    s += `\nGioco aperto: ${gameLine(g)}${g.status ? ` · stato: ${STATUS_LBL[g.status] || g.status}` : ' · non è nella mia libreria'}${(i.genres || []).length ? ` · generi: ${i.genres.slice(0, 3).join(', ')}` : ''}${i.released ? ` · uscito: ${String(i.released).slice(0, 10)}` : ''}${(i.developers || []).length ? ` · sviluppatore: ${i.developers[0]}` : ''}.\n`;
-    if (i.description) s += `Descrizione: ${String(i.description).slice(0, 600)}\n`;
-  }
-  const play = by('playing'), back = by('backlog'), done = by('completed').sort((a, b) => String(b.finishedAt || '').localeCompare(String(a.finishedAt || '')));
-  if (play.length) s += `\nIn corso (${play.length}): ${play.map(x => gameLine(x)).join('; ')}.\n`;
-  if (back.length) s += `\nDa giocare (${back.length}): ${back.slice(0, 150).map(x => gameLine(x)).join('; ')}${back.length > 150 ? '; …' : ''}.\n`;
-  if (done.length) s += `\nCompletati (${done.length}), i più recenti: ${done.slice(0, 50).map(x => gameLine(x, x.finishedAt ? `, finito ${String(x.finishedAt).slice(0, 7)}` : '')).join('; ')}.\n`;
-  return s.length > max ? s.slice(0, max) + '…' : s;
-}
-function askSuggestions() {
-  const g = cur && (cur.uid ? findGame(cur.uid) : cur.preview);
-  if (g) return [`Vale la pena giocare ${g.name}? Cosa devo sapere prima di iniziare (senza spoiler)?`, `Consigli per iniziare ${g.name}`, `Giochi simili a ${g.name} che potrebbero piacermi`, `In che ordine conviene giocare la serie di ${g.name}?`];
-  if (tab === 'backlog') return ['Cosa gioco stasera? Ho circa 2 ore', 'Consigliami un ordine per smaltire il backlog', 'Quali giochi del backlog sono più corti?', 'Che gioco del backlog si adatta a una pausa natalizia?'];
-  if (tab === 'playing') return ['Quale dei giochi in corso conviene finire prima?', 'Consigli per non mollare i giochi lasciati a metà'];
-  if (tab === 'completed') return ['Cosa dicono di me i giochi che ho finito?', 'Dai giochi completati, cosa dovrei giocare dopo?', 'Fammi un riassunto del mio anno da giocatore'];
-  if (tab === 'news') return ['Quali sono le notizie più importanti di oggi?', 'Ci sono novità sui giochi della mia libreria?'];
-  return ['Consigliami un gioco nuovo in base ai miei gusti', 'Quali uscite dei prossimi mesi potrebbero piacermi?'];
-}
-const askMd = t => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
-  .split(/\n{2,}/).map(b => /^(\s*[-•*] .+\n?)+$/.test(b) ? `<ul>${b.trim().split('\n').map(l => `<li>${l.replace(/^\s*[-•*] /, '')}</li>`).join('')}</ul>` : /^(\s*\d+[.)] .+\n?)+$/.test(b) ? `<ol>${b.trim().split('\n').map(l => `<li>${l.replace(/^\s*\d+[.)] /, '')}</li>`).join('')}</ol>` : `<p>${b.replace(/\n/g, '<br>')}</p>`).join('');
-function openAsk() {
-  haptic();
-  const key = askKey();
-  const draw = () => {
-    const sh = $('#sheet'); const box = sh.querySelector('.chat'); if (!box) return;
-    box.innerHTML = askChat.map(m => `<div class="msg ${m.role === 'user' ? 'me' : m.err ? 'ai err' : 'ai'}">${m.role === 'user' ? esc(m.text).replace(/\n/g, '<br>') : m.text ? askMd(m.text) : '<span class="typing"></span>'}</div>`).join('');
-    sh.querySelector('.sugg').hidden = askChat.length > 0;
-    box.lastElementChild?.scrollIntoView({ block: 'end', behavior: 'smooth' });
-  };
-  openSheet(`<header><button class="b" data-act="askNew">${askChat.length ? 'Nuova' : ''}</button><h3>Chiedi a Claude</h3><button class="b" data-act="close">Fine</button></header>
-    <div class="ask">
-      ${key ? '' : `<p class="small" style="margin:0 0 10px">La domanda si apre già scritta nell'app di Claude (o sul sito), con le informazioni sulla tua libreria: la rivedi e la invii da lì. Per chattare direttamente qui dentro, aggiungi una chiave API in Impostazioni → Claude.</p>`}
-      <div class="chat"></div>
-      <div class="sugg">${askSuggestions().map(q => `<button data-askq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <div class="comp"><textarea id="askIn" rows="1" placeholder="${cur ? 'Chiedi qualcosa su questo gioco…' : 'Chiedi qualcosa sui tuoi giochi…'}"></textarea><button class="send" data-act="askSend" aria-label="Invia">↑</button></div>
-      <div class="opts"><label><input type="checkbox" id="askCtx" ${askCtx ? 'checked' : ''}> Includi la mia libreria${cur ? ' e il gioco aperto' : ''}</label>${key ? `<span>${ASK_MODEL.replace('claude-', 'Claude ').replace(/-(\d)-(\d)$/, ' $1.$2').replace('sonnet', 'Sonnet')}</span>` : ''}</div>
-    </div>`, sh => {
-    draw();
-    const ta = $('#askIn', sh);
-    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
-    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); send(); } });
-    $('#askCtx', sh).onchange = e => { askCtx = e.target.checked; };
-    sh.onclick = e => {
-      const q = e.target.closest('[data-askq]'); if (q) { ta.value = q.dataset.askq; send(); return; }
-      const a = e.target.closest('[data-act]')?.dataset.act;
-      if (a === 'askSend') send();
-      if (a === 'askNew') { askChat = []; draw(); ta.focus(); }
-      if (a === 'close') closeSheet();
-    };
-    setTimeout(() => ta.focus(), 350);
-    async function send() {
-      const text = ta.value.trim(); if (!text || askBusy) return;
-      ta.value = ''; ta.style.height = '';
-      if (!askKey()) {
-        const prompt = (askCtx ? askContext(11500) + '\nLa mia domanda: ' : '') + text + '\n\nRispondi in italiano.';
-        window.open('https://claude.ai/new?q=' + encodeURIComponent(prompt), '_blank');
-        return;
-      }
-      askChat.push({ role: 'user', text }); const out = { role: 'assistant', text: '' }; askChat.push(out); draw();
-      askBusy = true;
-      try {
-        const r = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-api-key': askKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-          body: JSON.stringify({ model: ASK_MODEL, max_tokens: 1500, stream: true,
-            system: 'Sei Claude, dentro "Backlog", l\'app personale di videogiochi dell\'utente. Rispondi in italiano, in modo breve e concreto (adatto a un telefono). Niente spoiler di trama a meno che l\'utente li chieda esplicitamente. Quando consigli giochi, preferisci quelli già nella sua libreria se adatti e dillo.' + (askCtx ? '\n\n' + askContext(12000) : ''),
-            messages: askChat.filter(m => m !== out && !m.err).map(m => ({ role: m.role, content: m.text })) }),
-        });
-        if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 401 ? 'La chiave API non è valida.' : r.status === 429 ? 'Troppe richieste: riprova tra poco.' : r.status === 400 && /credit/i.test(j?.error?.message || '') ? 'Credito API esaurito sul tuo account Anthropic.' : j?.error?.message || 'Errore ' + r.status); }
-        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', last = 0;
-        for (;;) {
-          const { done, value } = await rd.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          let k; while ((k = buf.indexOf('\n')) >= 0) {
-            const line = buf.slice(0, k).trim(); buf = buf.slice(k + 1);
-            if (!line.startsWith('data:')) continue;
-            try { const ev = JSON.parse(line.slice(5)); if (ev.type === 'content_block_delta' && ev.delta?.text) out.text += ev.delta.text; if (ev.type === 'error') throw new Error(ev.error?.message || 'errore'); } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; }
-          }
-          if (performance.now() - last > 80) { last = performance.now(); draw(); }
-        }
-        draw();
-      } catch (e) {
-        out.text = 'Non sono riuscito a rispondere: ' + (e.message || 'errore di rete') + ''; out.err = true; draw();
-      }
-      askBusy = false;
-    }
-  });
-}
+// ---------- Chiedi a Claude: apre semplicemente una nuova chat (app di Claude o sito) ----------
+function openAsk() { haptic(); window.open('https://claude.ai/new', '_blank', 'noopener'); }
 $('#btnAsk').onclick = openAsk;
 $('#dAsk').onclick = openAsk;
 
@@ -5048,10 +4931,6 @@ function openSettings() {
       <li>Copia la chiave in fondo alla pagina e incollala qui sopra.</li></ol>
       <p class="small">Il piano gratuito basta per uso personale. La chiave resta solo su questo dispositivo.</p></div>
     ${syncBoxHTML()}
-    <div class="box"><h3>Claude</h3>
-      <p class="small" style="margin:0 0 8px">Senza chiave, "Chiedi a Claude" apre la domanda nell'app o sul sito di Claude. Con una chiave API Anthropic personale puoi chattare qui dentro: la chiave resta solo su questo dispositivo, non si sincronizza e non finisce su GitHub. L'uso con la chiave si paga a consumo sul tuo account della Console Anthropic.</p>
-      ${askKey() ? `<p class="small">✓ Chiave salvata su questo dispositivo (…${esc(askKey().slice(-4))})</p><button class="pill" data-act="askKeyDel">Rimuovi la chiave</button>`
-        : `<input class="inp" id="askKeyIn" type="password" autocomplete="off" placeholder="sk-ant-…" style="margin-bottom:8px"><button class="pill" data-act="askKeySave">Salva la chiave</button>`}</div>
     <div class="box"><h3>Prestazioni</h3><p class="small" style="margin:0 0 6px">Blocchi della pagina più lunghi di un quarto di secondo da quando hai aperto l'app. Se l'app si blocca, fai uno screenshot di questo riquadro.</p>
       ${perfLog.length ? `<ol style="font-size:13px;padding-left:18px">${perfLog.slice(0, 12).map(x => `<li><b>${(x.ms / 1000).toFixed(1)} s</b> · ${esc(STATUS[x.tab]?.title || x.tab)} · ${new Date(x.at).toLocaleTimeString('it-IT')}<br><span style="color:var(--sub)">${esc(x.what)}</span></li>`).join('')}</ol>` : '<p class="small">Nessun blocco registrato.</p>'}</div>
     <div class="box"><h3>Backup e altri dispositivi</h3>
@@ -5059,11 +4938,6 @@ function openSettings() {
       <button class="btn" id="exp" style="color:var(--accent)">Esporta le liste</button>
       <label class="btn" style="cursor:pointer;color:var(--accent)">Importa da file<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
     <p class="note">Giochi da Wikidata e Wikipedia · tempi da HowLongToBeat (PlayMyData, CC BY 4.0) · artwork da Steam, Wikipedia e libretro-thumbnails${S.settings.rawgKey ? ' · extra da RAWG' : ''}.<br>Versione ${APP_VERSION}</p>`, sh => {
-    sh.addEventListener('click', e => {
-      const a = e.target.closest('[data-act]')?.dataset.act;
-      if (a === 'askKeySave') { const v = ($('#askKeyIn', sh)?.value || '').trim(); if (!/^sk-ant-/.test(v)) { toast('La chiave deve iniziare con sk-ant-'); return; } try { localStorage.setItem(ASK_KEY, v); } catch {} toast('Chiave salvata su questo dispositivo'); openSettings(); }
-      if (a === 'askKeyDel') { try { localStorage.removeItem(ASK_KEY); } catch {} toast('Chiave rimossa'); openSettings(); }
-    });
     $('#fxSeg', sh).onclick = e => {
       const b = e.target.closest('[data-fx]'); if (!b) return;
       S.settings.fx = b.dataset.fx === '1'; save(); applyFx(); haptic();
