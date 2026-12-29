@@ -346,6 +346,15 @@ body.covered #main,body.covered #top{visibility:hidden}
 .exsagasel span{font:800 15px var(--round);white-space:nowrap}.exsagasel select{flex:1;min-width:0;height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);padding:0 10px;font:600 15px var(--round)}
 .dsagabar{margin:0 0 16px}
 .exkind{font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.devlink{color:var(--accent);font:inherit;font-weight:700;padding:0;background:none;text-align:left}
+.tvdev .devlink{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.devhead{display:flex;gap:16px;align-items:center;margin:0 0 14px}.devhead h2{margin:0;font:800 28px var(--round)}.devhead p{margin:4px 0 2px;color:var(--sub)}
+.devlogo{flex:none;width:84px;height:84px;border-radius:18px;background:#fff;display:grid;place-items:center;padding:10px}.devlogo img{max-width:100%;max-height:100%;object-fit:contain}
+.devstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.devstats div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center}
+.devstats b{display:block;font:800 18px var(--round)}.devstats span{font-size:11.5px;color:var(--sub)}
+.devstory{background:var(--card);border-radius:16px;padding:14px 16px;margin:12px 0}.devstory h4{margin:0 0 8px;font:800 17px var(--round)}.devstory p{line-height:1.55;margin:0 0 10px}
+.devstory summary{color:var(--accent);font-weight:700;cursor:pointer;margin-bottom:8px}
+.devh{margin:20px 2px 4px;font:800 19px var(--round)}
 /* ricerca avanzata */
 .adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
 .adv h3{margin:0 0 10px;font:800 18px var(--round)}
@@ -1364,7 +1373,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.8 · 29 dicembre 2026';
+const APP_VERSION = '10.9 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4361,7 +4370,7 @@ function tableViewHTML(all, list) {
     const c4 = tab === 'playing' ? h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main') : h(g, 'main');
     return `<tr data-open="${esc(g.uid)}">
       <td class="tvg"><div class="tvgi"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen)}</small></span></div></td>
-      <td>${platSmart(`class="tvpl" data-pl="${esc(g.uid)}" aria-label="Piattaforma di ${esc(g.name)}"`, g, g.info)}</td><td class="tvdev">${esc(devOf(g)) || '<span class="tvna">—</span>'}</td><td>${yearOf(g, g.info) || '<span class="tvna">—</span>'}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
+      <td>${platSmart(`class="tvpl" data-pl="${esc(g.uid)}" aria-label="Piattaforma di ${esc(g.name)}"`, g, g.info)}</td><td class="tvdev">${devOf(g) ? `<button class="devlink" data-dev="${esc(devOf(g))}">${esc(devOf(g))}</button>` : '<span class="tvna">—</span>'}</td><td>${yearOf(g, g.info) || '<span class="tvna">—</span>'}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
       <td><select class="tvst st-${g.status}" data-st="${esc(g.uid)}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS_LBL).map(([k, l]) => `<option value="${k}" ${k === g.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`;
   };
   // righe a gruppi: prima 50, le altre quando ci si avvicina scorrendo (400 righe tutte insieme bloccavano Safari)
@@ -4603,10 +4612,87 @@ async function loadSagaBox(me) {
   hydrate(box);
 }
 // dalla scheda di un gioco alla scheda dell'intera saga (in Cerca)
-function openSagaFromDetail(name) {
-  closeDetail(); tab = 'search'; searchQ = ''; const qi = $('#q'); if (qi) qi.value = '';
+function goSearchTab() {
+  tab = 'search'; searchQ = ''; const qi = $('#q'); if (qi) qi.value = '';
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'search'));
-  render(); openBrowse('saga', name);
+  render();
+}
+function openSagaFromDetail(name) { closeDetail(); goSearchTab(); openBrowse('saga', name); }
+// ---------- Schede delle software house ----------
+const COUNTRY = { 392: 'Giappone', 840: 'Stati Uniti', 826: 'Regno Unito', 124: 'Canada', 250: 'Francia', 276: 'Germania', 752: 'Svezia', 616: 'Polonia', 380: 'Italia', 410: 'Corea del Sud',
+  156: 'Cina', 724: 'Spagna', 528: 'Paesi Bassi', 246: 'Finlandia', 203: 'Repubblica Ceca', 36: 'Australia', 208: 'Danimarca', 578: 'Norvegia', 804: 'Ucraina', 643: 'Russia', 76: 'Brasile',
+  158: 'Taiwan', 40: 'Austria', 756: 'Svizzera', 56: 'Belgio', 372: 'Irlanda', 554: 'Nuova Zelanda', 348: 'Ungheria', 703: 'Slovacchia', 112: 'Bielorussia', 688: 'Serbia', 642: 'Romania', 300: 'Grecia', 620: 'Portogallo', 32: 'Argentina', 484: 'Messico', 702: 'Singapore', 344: 'Hong Kong', 376: 'Israele', 792: 'Turchia', 233: 'Estonia', 440: 'Lituania', 191: 'Croazia', 705: 'Slovenia', 100: 'Bulgaria', 152: 'Cile', 356: 'India', 360: 'Indonesia', 764: 'Thailandia', 704: 'Vietnam', 710: 'Sudafrica' };
+const DEV_SUFFIX = /\s*,?\s*\b(inc|ltd|llc|co|corp|corporation|gmbh|s\.?a|s\.?r\.?l|k\.?k|limited|company|games|studios?|entertainment|interactive|software|productions?|digital)\.?$/i;
+async function devFor(name) {
+  let n = String(name || '').trim();
+  for (let i = 0; i < 4 && n; i++) {
+    const k = tkey(n); if (k.length < 2) break;
+    const sh = await exploreGet(`explore/devs/${tshard(k)}.json`) || {};
+    if (sh[k]) return sh[k];
+    const m = n.replace(DEV_SUFFIX, ''); if (m === n) break; n = m;
+  }
+  return null;
+}
+const devWikiCache = {};
+async function devWiki(name) {
+  return devWikiCache[name] ||= (async () => {
+    for (const lang of ['it', 'en']) {
+      try {
+        const d = await (await fetch(`https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&action=query&list=search&srlimit=6&srsearch=${encodeURIComponent(name + (lang === 'it' ? ' azienda videogiochi' : ' video game company'))}`)).json();
+        const core = tkey(name.replace(DEV_SUFFIX, ''));
+        const hit = (d?.query?.search || []).find(x => tkey(x.title.replace(/\s*\([^)]*\)\s*$/, '').replace(DEV_SUFFIX, '')) === core);
+        if (!hit) continue;
+        const e = await (await fetch(`https://${lang}.wikipedia.org/w/api.php?format=json&origin=*&action=query&prop=extracts&explaintext=1&exintro=1&redirects=1&titles=${encodeURIComponent(hit.title)}`)).json();
+        const pg = Object.values(e?.query?.pages || {})[0];
+        const txt = (pg?.extract || '').trim();
+        if (txt.length > 60) return { lang, text: txt, url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, '_'))}` };
+      } catch {}
+    }
+    return null;
+  })();
+}
+async function openDev(name) {
+  browse = { dev: true, loading: true, title: name, games: [] }; renderSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  const d = await devFor(name);
+  if (!browse?.dev || browse.title !== name) return;
+  const core = tkey(name.replace(DEV_SUFFIX, ''));
+  const mine = S.games.filter(g => !g.sample && [g.developer, ...(g.info?.developers || [])].some(x => x && tkey(String(x).replace(DEV_SUFFIX, '')) === core));
+  const games = (d?.games || []).slice();
+  // giochi della libreria che IGDB non elenca
+  for (const g of mine) if (!games.some(x => (g.igdb && x.s === g.igdb) || sameTitle(x.n, g.origName || g.name))) games.push({ n: g.name, s: g.igdb || '', c: g.igdbCover || '', y: +String(g.released || '').slice(0, 4) || 0, p: [g.platform], r: 0, v: 0, uid: g.uid });
+  games.sort((a, b) => (b.y || 0) - (a.y || 0));
+  browse = { dev: true, title: d?.name || name, d, games, mine, wiki: null };
+  exLists.dev = games; renderSearch();
+  const w = await devWiki(d?.name || name);
+  if (browse?.dev && browse.title === (d?.name || name)) { browse.wiki = w || false; const box = $('#devStory'); if (box) box.outerHTML = devStoryHTML(); }
+}
+function devStoryHTML() {
+  const b = browse, w = b.wiki, ds = b.d?.ds;
+  if (w === null && !ds) return '<div class="devstory" id="devStory"><h4>La storia</h4><p class="slim">Cerco su Wikipedia…</p></div>';
+  const text = w ? w.text : ds || '';
+  if (!text) return '<div id="devStory"></div>';
+  const paras = text.split(/\n+/).filter(x => x.trim().length > 20);
+  return `<div class="devstory" id="devStory"><h4>La storia</h4>${paras.slice(0, 2).map(x => `<p>${esc(x)}</p>`).join('')}
+    ${paras.length > 2 ? `<details><summary>Continua a leggere</summary>${paras.slice(2).map(x => `<p>${esc(x)}</p>`).join('')}</details>` : ''}
+    <p class="note">${w ? `Da <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia${w.lang === 'en' ? ' (in inglese)' : ''}</a>` : 'Da IGDB (in inglese)'}</p></div>`;
+}
+function devHTML() {
+  const b = browse;
+  if (b.loading) return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button><div><h2>${esc(b.title)}</h2><p>Carico la scheda…</p></div></div><div class="spin"></div>`;
+  const d = b.d || {}, games = b.games, done = b.mine.filter(g => g.status === 'completed').length;
+  const facts = [d.fy ? `Fondata nel ${d.fy}` : '', COUNTRY[d.co] || '', d.pa ? `Fa parte di ${esc(d.pa)}` : ''].filter(Boolean);
+  const best = games.filter(x => x.r >= 10 && x.v).sort((a, z) => z.v - a.v)[0];
+  const yrs = games.map(x => x.y).filter(Boolean);
+  return `<div class="exhead"><button class="pill soft" data-exback>‹ Indietro</button></div>
+    <div class="devhead">${d.lg ? `<span class="devlogo"><img src="https://images.igdb.com/igdb/image/upload/t_logo_med/${esc(d.lg)}.png" alt="" onerror="this.parentNode.remove()"></span>` : ''}
+      <div><h2>${esc(b.title)}</h2>${facts.length ? `<p>${facts.join(' · ')}</p>` : ''}${d.w ? `<a class="slim" href="${esc(d.w)}" target="_blank" rel="noopener">Sito ufficiale ↗</a>` : ''}</div></div>
+    <div class="devstats"><div><b>${games.length}</b><span>giochi</span></div><div><b>${yrs.length ? `${Math.min(...yrs)}–${Math.max(...yrs) > new Date().getFullYear() ? 'oggi' : Math.max(...yrs)}` : '—'}</b><span>attività</span></div><div><b>${b.mine.length}</b><span>nella tua libreria</span></div><div><b>${done}</b><span>finiti da te</span></div></div>
+    ${best ? `<p class="slim">Il più apprezzato: <b>${esc(best.n)}</b> (${best.y}) · ${best.v}/100</p>` : ''}
+    ${devStoryHTML()}
+    ${b.mine.length ? `<h4 class="devh">Nella tua libreria</h4><div class="sgrid">${b.mine.map(g => `<div class="sc"><div class="scw"><button class="scv" data-open="${esc(g.uid)}">${coverHTML(g)}</button></div><b class="sct">${esc(g.name)}</b><span class="scs"><span>${esc(STATUS_LBL[g.status] || '')}</span></span></div>`).join('')}</div>` : ''}
+    <h4 class="devh">Tutti i giochi</h4>
+    ${games.length ? `<div class="sgrid">${games.map((x, n) => x.uid ? '' : exRow(x, n, 'dev')).join('')}</div>` : '<p class="empty">Nessun gioco trovato per questa software house.</p>'}
+    <p class="note">Giochi e dati da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornati ogni notte.</p>`;
 }
 async function openBrowse(kind, val) {
   if (kind === 'genre') { const ge = await exploreGet('explore/genres.json'); const g = ge?.[+val]; if (!g) return; browse = { title: g.name, sub: 'I più giocati di sempre in questo genere', games: g.games }; }
@@ -4621,7 +4707,7 @@ function browseHTML() {
 function renderSearch() {
   const main = $('#main');
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
-  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browseHTML(); hydrate(main); return; }
+  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browse.dev ? devHTML() : browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
     main.innerHTML = `${advHTML()}<div id="explore"></div>
       <div id="recs"></div>
@@ -5027,7 +5113,8 @@ function renderDetail(fx = {}) {
   ].join('');
   let h = `<div class="hero2"><img alt="" id="heroImg"><div class="hgrad"></div><div class="htop"><span class="pchip" style="background:${PLAT[pk]?.color || '#555'}">${esc(platName(pk))}</span></div></div><div class="dbody">
     <div class="dhead2"><div class="hcase ${p.real?.box3d ? 'has3d' : ''}">${p.real?.box3d ? `<img class="b3dimg" alt="" src="${esc(p.real.box3d)}" onerror="this.parentNode.classList.remove('has3d');this.remove()">` : ''}<div class="casef k-${hcs.kind}" style="--cc:${hcs.c || 'var(--tint)'}">${coverHTML(p, bandHTML(p))}</div></div>
-      <div class="dtit"><h2>${esc(title)}</h2><p>${esc([i?.developers?.[0] || p.developer, i?.publishers?.[0] && i.publishers[0] !== i?.developers?.[0] ? i.publishers[0] : ''].filter(Boolean).join(' · ') || g?.store || '')}</p>
+      <div class="dtit"><h2>${esc(title)}</h2><p>${(() => { const dv = i?.developers?.[0] || p.developer, pb = i?.publishers?.[0] && i.publishers[0] !== i?.developers?.[0] ? i.publishers[0] : '';
+        return dv || pb ? [dv ? `<button class="devlink" data-dev="${esc(dv)}">${esc(dv)} ›</button>` : '', pb ? esc(pb) : ''].filter(Boolean).join(' · ') : esc(g?.store || ''); })()}</p>
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
   if (i) h += aboutBoxHTML(i);
@@ -5361,6 +5448,7 @@ $('#main').onclick = e => {
   const t = e.target;
   if (lpFired) { lpFired = false; return; }
   if (t.closest('select.tvst, select.tvpl')) return;
+  const dvb = t.closest('[data-dev]'); if (dvb) { if (tab !== 'search') goSearchTab(); return openDev(dvb.dataset.dev); }
   if (t.closest('[data-act=pick]')) { const l = S.games.filter(g => g.status === 'backlog'); const g = l[Math.floor(Math.random() * l.length)]; if (g) { toast('🎲 ' + g.name); openDetail({ uid: g.uid }); } return; }
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
@@ -5441,6 +5529,7 @@ const D = $('#detail');
 D.onclick = e => {
   const t = e.target, g = cur?.uid && findGame(cur.uid);
   const dsg = t.closest('[data-dsaga]'); if (dsg) { openSagaFromDetail(dsg.dataset.dsaga); return; }
+  const dvb = t.closest('[data-dev]'); if (dvb) { closeDetail(); goSearchTab(); openDev(dvb.dataset.dev); return; }
   const dyb = t.closest('[data-diary]');
   if (dyb && g) { openDiaryEntry(g, null, () => { closeSheet(); renderDetail(); }); return; }
   const st = t.closest('[data-status]');
