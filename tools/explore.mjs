@@ -196,6 +196,32 @@ try {
   console.log('Ricerca avanzata:', idx.reduce((s, x) => s + x[1], 0), 'giochi');
 } catch (e) { console.log('Ricerca avanzata non riuscita:', e.message); }
 
+
+// ---------- software house: scheda con storia (descrizione IGDB), dati e giochi sviluppati ----------
+try {
+  await mkdir('explore/devs', { recursive: true });
+  const CF = ['name', 'slug', 'description', 'country', 'start_date', 'logo.image_id', 'parent.name', 'websites.url', ...GF.split(',').map(f => 'developed.' + f), 'developed.game_type'].join(',');
+  const devs = {}; let lastC = 0, nC = 0;
+  for (;;) {
+    const cs = await q('companies', `fields ${CF}; where id > ${lastC} & developed != null; sort id asc; limit 500;`);
+    if (!cs.length) break;
+    lastC = cs[cs.length - 1].id;
+    for (const c of cs) {
+      const gs = (c.developed || []).filter(g => g.name && isMain(g) && ![1, 2, 5, 6, 7, 11, 12, 13, 14].includes(g.game_type ?? 0) && (g.first_release_date || g.total_rating_count));
+      const pop = gs.reduce((a, g) => a + (g.total_rating_count || 0), 0);
+      if (gs.length < 2 || pop < 15) continue;
+      const k = tkey(c.name); if (!k) continue;
+      const d = { name: c.name, slug: c.slug, pop, ...(c.description ? { ds: c.description } : {}), ...(c.country ? { co: c.country } : {}),
+        ...(c.start_date ? { fy: new Date(c.start_date * 1000).getUTCFullYear() } : {}), ...(c.logo?.image_id ? { lg: c.logo.image_id } : {}),
+        ...(c.parent?.name ? { pa: c.parent.name } : {}), ...((c.websites || [])[0]?.url ? { w: c.websites[0].url } : {}),
+        games: gs.map(row).sort((a, b) => (b.y || 0) - (a.y || 0)) };
+      const o = (devs[tshard(k)] ||= {}); if (!o[k] || o[k].pop < pop) o[k] = d; nC++;
+    }
+  }
+  for (const [k, o] of Object.entries(devs)) await writeFile(`explore/devs/${k}.json`, JSON.stringify(o));
+  console.log('Software house:', nC);
+} catch (e) { console.log('Software house non riuscite:', e.message); }
+
 await writeFile('explore/trending.json', JSON.stringify({ updated: new Date().toISOString(), charts: trending }));
 if (calendar.length) await writeFile('explore/calendar.json', JSON.stringify({ updated: new Date().toISOString(), games: calendar }));
 await writeFile('explore/genres.json', JSON.stringify(genreOut));
