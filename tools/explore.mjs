@@ -127,6 +127,40 @@ const sh = {};
 for (const s of sagas) { const k = tkey(s.name); if (!k) continue; const o = (sh[tshard(k)] ||= {}); if (!o[k] || o[k].pop < s.pop) o[k] = s; }
 for (const [k, o] of Object.entries(sh)) await writeFile(`explore/sagas/${k}.json`, JSON.stringify(o));
 
+
+// ---------- ricerca avanzata: un file per anno con generi, temi, modalità e sviluppatore ----------
+// l'app li legge per filtrare (es. indie del 2026, stealth dal 2015 al 2020) senza chiavi
+await mkdir('explore/discover', { recursive: true });
+try {
+  const DF = GF + ',genres,themes,game_modes,hypes,involved_companies.developer,involved_companies.company.name';
+  const yNow = new Date().getUTCFullYear();
+  const idx = [];
+  for (let y = 1980; y <= yNow + 1; y++) {
+    const a = Date.UTC(y, 0, 1) / 1000, b = Date.UTC(y + 1, 0, 1) / 1000;
+    const base = `where first_release_date >= ${a} & first_release_date < ${b} & version_parent = null & parent_game = null & cover != null`;
+    const seen = new Map();
+    const pages = y >= yNow - 6 ? 3 : y >= 2000 ? 2 : 1;
+    for (let off = 0; off < pages * 500; off += 500) {
+      const gs = await q('games', `fields ${DF}; ${base} & total_rating_count > 0; sort total_rating_count desc; limit 500; offset ${off};`);
+      gs.forEach(g => seen.set(g.id, g)); if (gs.length < 500) break;
+    }
+    // giochi recenti o in arrivo: anche quelli senza voti ma seguiti (hypes), spesso gli indie
+    if (y >= yNow - 3) for (let off = 0; off < 1000; off += 500) {
+      const gs = await q('games', `fields ${DF}; ${base} & hypes > 0; sort hypes desc; limit 500; offset ${off};`);
+      gs.forEach(g => seen.has(g.id) || seen.set(g.id, g)); if (gs.length < 500) break;
+    }
+    const out = [...seen.values()].filter(g => !(g.themes || []).includes(42)).map(g => {
+      const r = row(g);
+      const dv = (g.involved_companies || []).find(c => c.developer)?.company?.name || '';
+      return { ...r, d: g.first_release_date || 0, g: g.genres || [], t: g.themes || [], m: g.game_modes || [], h: g.hypes || 0, ...(dv ? { dv } : {}) };
+    }).sort((x, z) => (z.r * 3 + z.h) - (x.r * 3 + x.h));
+    await writeFile(`explore/discover/${y}.json`, JSON.stringify(out));
+    idx.push([y, out.length]);
+  }
+  await writeFile('explore/discover/index.json', JSON.stringify({ updated: new Date().toISOString(), years: idx }));
+  console.log('Ricerca avanzata:', idx.reduce((s, x) => s + x[1], 0), 'giochi');
+} catch (e) { console.log('Ricerca avanzata non riuscita:', e.message); }
+
 await writeFile('explore/trending.json', JSON.stringify({ updated: new Date().toISOString(), charts: trending }));
 if (calendar.length) await writeFile('explore/calendar.json', JSON.stringify({ updated: new Date().toISOString(), games: calendar }));
 await writeFile('explore/genres.json', JSON.stringify(genreOut));
