@@ -345,6 +345,7 @@ body.covered #main,body.covered #top{visibility:hidden}
 .exsagasel{display:flex;align-items:center;gap:10px;margin:6px 0 18px;padding:10px 14px;border-radius:16px;background:var(--card)}
 .exsagasel span{font:800 15px var(--round);white-space:nowrap}.exsagasel select{flex:1;min-width:0;height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);padding:0 10px;font:600 15px var(--round)}
 .dsagabar{margin:0 0 16px}
+.exkind{font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 /* ricerca avanzata */
 .adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
 .adv h3{margin:0 0 10px;font:800 18px var(--round)}
@@ -1363,7 +1364,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.7 · 29 dicembre 2026';
+const APP_VERSION = '10.8 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4426,7 +4427,7 @@ function exRow(x, n, src) {
   const tags = (x.p || []).slice(0, 3).map(k => platTag(k)).join('') + ((x.p || []).length > 3 ? `<span class="ptag">+${x.p.length - 3}</span>` : '');
   const owned = S.games.find(g => (g.igdb && g.igdb === x.s) || sameTitle(g.origName || g.name, x.n));
   return `<div class="sc"><div class="scw"><button class="scv" data-ex="${src}:${n}" aria-label="${esc(x.n)}">${imgChainHTML([igCover(x.c)])}<span class="scph">${esc(x.n)}</span></button>${owned ? ownedChip(owned) : ''}</div>
-    <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}</span></div>`;
+    <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}${x.k ? `<span class="exkind">${esc(x.k)}</span>` : ''}</span></div>`;
 }
 const exLists = {};
 // ---------- Ricerca avanzata (genere, stile, anni, piattaforma…) su file statici per anno, da IGDB ----------
