@@ -342,6 +342,9 @@ body.covered #main,body.covered #top{visibility:hidden}
 .dy .empty{background:var(--card);border-radius:16px;padding:18px;text-align:center;color:var(--sub);font-size:14px;line-height:1.5}
 .dylink{color:var(--accent);font-weight:600;font-size:15px;text-align:right}
 
+.exsagasel{display:flex;align-items:center;gap:10px;margin:6px 0 18px;padding:10px 14px;border-radius:16px;background:var(--card)}
+.exsagasel span{font:800 15px var(--round);white-space:nowrap}.exsagasel select{flex:1;min-width:0;height:40px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);padding:0 10px;font:600 15px var(--round)}
+.dsagabar{margin:0 0 16px}
 /* ricerca avanzata */
 .adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
 .adv h3{margin:0 0 10px;font:800 18px var(--round)}
@@ -1360,7 +1363,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.6 · 29 dicembre 2026';
+const APP_VERSION = '10.7 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4459,7 +4462,7 @@ function advHTML() {
     </div>
     <div class="acts"><button class="pill" data-act="advGo">Cerca</button><button class="pill soft" data-act="advReset">Azzera</button></div></div>`;
 }
-document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); });
+document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); if (e.target.matches?.('[data-exsagasel]') && e.target.value) openBrowse('saga', e.target.value); });
 async function advRun() {
   const a = advGet();
   let y0 = +a.y0 || ADV_Y0, y1 = +a.y1 || ADV_Y1; if (y0 > y1) [y0, y1] = [y1, y0];
@@ -4502,7 +4505,7 @@ async function showExplore() {
     h += `<p class="sect">${esc(c.title)}</p><div class="exrow">${c.games.slice(0, 20).map((x, n) => `<button class="exitem" data-ex="${c.key}:${n}" aria-label="${esc(x.n)}"><i class="exrank">${n + 1}</i>${imgChainHTML([igCover(x.c)])}<span>${esc(x.n)}</span></button>`).join('')}</div>`;
   }
   if (ge?.length) h += `<p class="sect">Esplora per genere</p><div class="pf wrap exchips">${ge.map((g, n) => `<button data-exg="${n}">${esc(g.name)}</button>`).join('')}</div>`;
-  if (sa?.length) h += `<p class="sect">Saghe famose</p><div class="exsagas">${sa.slice(0, 24).map((s, n) => `<button class="exsaga" data-exs="${esc(s.name)}"><span class="exstack">${s.games.slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><b>${esc(s.name)}</b><small>${s.n} giochi</small></button>`).join('')}</div>`;
+  if (sa?.length) h += `<label class="exsagasel"><span>📚 Saghe famose</span><select data-exsagasel><option value="">Scegli una saga…</option>${sa.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${x.n})</option>`).join('')}</select></label>`;
   if (h) { box.innerHTML = h + (tr?.updated ? `<p class="note">Classifiche e saghe da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornate ogni notte.</p>` : ''); hydrate(box); }
 }
 // ---------- Calendario delle uscite ----------
@@ -4568,14 +4571,41 @@ async function sagaFor(name) {
   if (sh[k]) return sh[k];
   return null;
 }
-// durante la ricerca: se il testo è il nome di una saga, si propone l'intera saga
+// la saga di un gioco: si prova il titolo intero e poi via via più corto ("silent hill 2" → "silent hill"),
+// accettando la saga solo se contiene davvero quel gioco (o se il nome cercato è proprio quello della saga)
+async function sagaOfGame(name, slug) {
+  const words = tkey(String(name || '').replace(/\s+(saga|serie|series)$/i, '')).split(' ').filter(Boolean);
+  for (let n = words.length; n >= 1; n--) {
+    const k = words.slice(0, n).join(' '); if (k.length < 4) break;
+    const sg = await sagaFor(k); if (!sg) continue;
+    if (n === words.length || sg.games.some(x => (slug && x.s === slug) || sameTitle(x.n, name))) return sg;
+  }
+  return null;
+}
+// durante la ricerca: se il testo è il nome di una saga (o di un suo gioco), si propone l'intera saga
 async function showSagaHint(q) {
-  const s = await sagaFor(q) || await sagaFor(q.replace(/\s+(saga|serie|series)$/i, ''));
+  const s = await sagaOfGame(q) || (searchRes?.[0] ? await sagaOfGame(searchRes[0].enName || searchRes[0].name) : null);
   const box = $('#sagahint'); if (!box || searchQ.trim() !== q) return;
   if (!s) { box.innerHTML = ''; return; }
   exLists.saga = s.games;
   box.innerHTML = `<button class="exsagabar" data-exs="${esc(s.name)}"><span class="exstack">${s.games.slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><span><b>Tutta la saga: ${esc(s.name)}</b><small>${s.games.length} giochi in ordine di uscita</small></span><i>›</i></button>`;
   hydrate(box);
+}
+
+async function loadSagaBox(me) {
+  const p = me.uid ? findGame(me.uid) : me.preview; if (!p) return;
+  const sg = await sagaOfGame(p.origName || p.enName || p.name, p.igdb) || (p.origName && p.origName !== p.name ? await sagaOfGame(p.name, p.igdb) : null);
+  const box = $('#dsaga'); if (!box || cur !== me || !sg) return;
+  let pos = p.igdb ? sg.games.findIndex(x => x.s === p.igdb) : -1; if (pos < 0) pos = sg.games.findIndex(x => sameTitle(x.n, p.origName || p.name));
+  const own = sg.games.filter(x => S.games.some(g => (g.igdb && g.igdb === x.s) || sameTitle(g.origName || g.name, x.n))).length;
+  box.innerHTML = `<button class="exsagabar dsagabar" data-dsaga="${esc(sg.name)}"><span class="exstack">${sg.games.filter((_, n) => n !== pos).slice(0, 3).map(x => imgChainHTML([igCover(x.c)])).join('')}</span><span><b>Saga: ${esc(sg.name)}</b><small>${pos >= 0 ? `capitolo ${pos + 1} di ${sg.games.length}` : `${sg.games.length} giochi`}${own ? ` · ne hai ${own}` : ''}</small></span><i>›</i></button>`;
+  hydrate(box);
+}
+// dalla scheda di un gioco alla scheda dell'intera saga (in Cerca)
+function openSagaFromDetail(name) {
+  closeDetail(); tab = 'search'; searchQ = ''; const qi = $('#q'); if (qi) qi.value = '';
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === 'search'));
+  render(); openBrowse('saga', name);
 }
 async function openBrowse(kind, val) {
   if (kind === 'genre') { const ge = await exploreGet('explore/genres.json'); const g = ge?.[+val]; if (!g) return; browse = { title: g.name, sub: 'I più giocati di sempre in questo genere', games: g.games }; }
@@ -5000,6 +5030,7 @@ function renderDetail(fx = {}) {
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
   if (i) h += aboutBoxHTML(i);
+  h += '<div id="dsaga"></div>';
 
   if (g) {
     const idx = ORDER.indexOf(g.status), from = cur.segFrom ?? idx;
@@ -5060,6 +5091,7 @@ function renderDetail(fx = {}) {
   bindStage();
   loadPrices(cur);
   if ($('#aboutBox', el)) loadAbout(cur);
+  loadSagaBox(cur);
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
   if ($('#trailBox', el)) loadTrailer(cur);
@@ -5407,6 +5439,7 @@ $('#main').onchange = e => {
 const D = $('#detail');
 D.onclick = e => {
   const t = e.target, g = cur?.uid && findGame(cur.uid);
+  const dsg = t.closest('[data-dsaga]'); if (dsg) { openSagaFromDetail(dsg.dataset.dsaga); return; }
   const dyb = t.closest('[data-diary]');
   if (dyb && g) { openDiaryEntry(g, null, () => { closeSheet(); renderDetail(); }); return; }
   const st = t.closest('[data-status]');
