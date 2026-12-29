@@ -104,19 +104,53 @@ genreOut.sort((a, b) => b.games.reduce((s, x) => s + x.r, 0) - a.games.reduce((s
 console.log('Generi:', genreOut.length);
 
 // ---------- saghe (collections di IGDB) ----------
-const sagas = [];
+// oltre ai capitoli principali entrano remake, remaster, versioni ampliate, porting, espansioni autonome e
+// raccolte (se contengono almeno due giochi della saga): affiancano gli originali, non li sostituiscono
+const SF = GF + ',game_type,remakes,remasters,bundles,expanded_games,standalone_expansions,ports';
+const gtOf = g => g.game_type ?? 0;
+const KIND = { 3: 'raccolta', 4: 'espansione', 8: 'remake', 9: 'remaster', 10: 'versione ampliata', 11: 'porting' };
+const sagaRaw = [];
 let last = 0;
 for (;;) {
-  const cs = await q('collections', `fields name,slug,games.${GF.split(',').join(',games.')}; where id > ${last}; sort id asc; limit 200;`);
+  const cs = await q('collections', `fields name,slug,games.${SF.split(',').join(',games.')}; where id > ${last}; sort id asc; limit 200;`);
   if (!cs.length) break;
   last = cs[cs.length - 1].id;
   for (const c of cs) {
-    const gs = (c.games || []).filter(g => g.name && isMain(g) && (g.first_release_date || g.total_rating_count));
-    if (gs.length < 2) continue;
-    const pop = gs.reduce((s, g) => s + (g.total_rating_count || 0), 0);
+    const all = (c.games || []).filter(g => g.name);
+    const main = all.filter(g => isMain(g) && [0, 8, 9, 10, 11, 4].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
+    if (main.filter(g => gtOf(g) === 0).length < 2 && main.length < 2) continue;
+    const pop = main.reduce((s, g) => s + (g.total_rating_count || 0), 0);
     if (pop < 40) continue;
-    sagas.push({ name: c.name, slug: c.slug, pop, games: gs.map(row).sort((a, b) => (a.y || 9999) - (b.y || 9999)) });
+    // remake, remaster ecc. dentro la collection anche se hanno un "genitore" (sono versioni di un altro gioco)
+    const extra = all.filter(g => !main.includes(g) && [4, 8, 9, 10, 11].includes(gtOf(g)) && (g.first_release_date || g.total_rating_count));
+    sagaRaw.push({ name: c.name, slug: c.slug, pop, games: [...main, ...extra] });
   }
+}
+// i rifacimenti non sempre stanno nella collection: si seguono i collegamenti dei giochi della saga
+const want = new Set(), bundleCount = new Map();
+for (const s of sagaRaw) {
+  const have = new Set(s.games.map(g => g.id));
+  for (const g of s.games) {
+    for (const k of ['remakes', 'remasters', 'expanded_games', 'standalone_expansions']) for (const x of g[k] || []) if (!have.has(x)) want.add(x);
+    for (const x of g.bundles || []) { const key = s.slug + ':' + x; bundleCount.set(key, (bundleCount.get(key) || 0) + 1); }
+  }
+}
+for (const [key, n] of bundleCount) if (n >= 2) want.add(+key.split(':').pop());
+const extraById = new Map(), ids = [...want];
+for (let k = 0; k < ids.length; k += 500) {
+  const gs = await q('games', `fields ${SF}; where id = (${ids.slice(k, k + 500).join(',')}); limit 500;`);
+  for (const g of gs) if (g.name && (g.first_release_date || g.total_rating_count)) extraById.set(g.id, g);
+}
+console.log('Rifacimenti e raccolte collegati:', extraById.size);
+const sagas = [];
+for (const s of sagaRaw) {
+  const have = new Map(s.games.map(g => [g.id, g]));
+  for (const g of s.games) {
+    for (const k of ['remakes', 'remasters', 'expanded_games', 'standalone_expansions']) for (const x of g[k] || []) { const e = extraById.get(x); if (e && !have.has(x)) have.set(x, e); }
+    for (const x of g.bundles || []) { const e = extraById.get(x); if (e && !have.has(x) && (bundleCount.get(s.slug + ':' + x) || 0) >= 2) have.set(x, e); }
+  }
+  const rows = [...have.values()].map(g => { const r = row(g), kd = KIND[gtOf(g)]; return kd ? { ...r, k: kd } : r; });
+  sagas.push({ name: s.name, slug: s.slug, pop: s.pop, games: rows.sort((a, b) => (a.y || 9999) - (b.y || 9999) || (a.k ? 1 : 0) - (b.k ? 1 : 0)) });
 }
 sagas.sort((a, b) => b.pop - a.pop);
 console.log('Saghe:', sagas.length);
