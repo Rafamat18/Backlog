@@ -382,7 +382,7 @@ body.covered #main,body.covered #top{visibility:hidden}
 .tv tbody tr{cursor:pointer}.tv tbody tr:active,.tv tbody tr:hover{background:var(--card2)}
 .tv tbody tr:last-child td{border-bottom:0}
 .tvg{min-width:220px;max-width:300px;width:300px}.tvgi{display:flex;align-items:center;gap:10px;min-width:0}
-.tv{table-layout:fixed}.tv th:nth-child(1){width:300px}.tv th:nth-child(2){width:96px}.tv th:nth-child(3){width:120px}.tv th:nth-child(n+4):nth-child(-n+6){width:110px}.tv th:nth-child(7){width:150px}
+.tv{table-layout:fixed}.tv th:nth-child(1){width:300px}.tv th:nth-child(2){width:120px}.tv th:nth-child(3){width:150px}.tv th:nth-child(4){width:64px}.tv th:nth-child(5){width:120px}.tv th:nth-child(n+6):nth-child(-n+8){width:110px}.tv th:nth-child(9){width:150px}.tv td.tvdev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv td{overflow:hidden;text-overflow:ellipsis}.tvmore td{text-align:center;color:var(--sub);padding:18px}
 .tvc{width:64px;flex:none}.tvc .cover{aspect-ratio:16/10;border-radius:8px}.tvc .cover .pt{display:none}
 .tvgi>span:last-child{min-width:0;display:flex;flex-direction:column;white-space:normal}.tvg b{font:800 15px/1.2 var(--round)}.tvg small{color:var(--sub);font-size:12px}
@@ -1348,7 +1348,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '10.4 · 29 dicembre 2026';
+const APP_VERSION = '10.5 · 29 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4304,6 +4304,7 @@ function tvMore(main) {
   }, { rootMargin: '900px 0px' });
   tvIO.observe(more);
 }
+const devOf = g => String(g.developer || (g.info?.developers || [])[0] || '').split(',')[0].trim();
 function tableViewHTML(all, list) {
   const dk = durGet().kind;
   const mine = S.games.filter(g => !g.sample);
@@ -4328,9 +4329,9 @@ function tableViewHTML(all, list) {
         : `<div class="tvbox tvtimes"><small>Tempo che serve</small><div><span class="tchip story big"><i>📖</i>${fmtH(roundH(all.reduce((a, g) => a + needOf(g, 'main'), 0)))}</span><em>solo storia</em></div><div><span class="tchip full big"><i>🏁</i>${fmtH(roundH(all.reduce((a, g) => a + (needOf(g, FULL) || needOf(g, 'main')), 0)))}</span><em>per finirli</em></div>${all.some(g => timeIsEst(g)) ? (n => `<span>~ = stima per ${n} ${n === 1 ? 'gioco' : 'giochi'}</span>`)(all.filter(g => timeIsEst(g)).length) : ''}</div>`}
       <div class="tvbox tvwide"><small>Libreria completata</small><b>${pct}%</b><span>${done} di ${tot} giochi</span><i class="tvbar"><i style="width:${pct}%"></i></i></div>
     </div>${recs}`;
-  const cols = tab === 'completed' ? ['Gioco', 'Piattaforma', 'Finito il', 'Durata', 'Ore giocate', 'Voto', 'Stato']
-    : tab === 'playing' ? ['Gioco', 'Piattaforma', 'Iniziato il', 'Tempo stimato', 'Trama', 'Mancano', 'Stato']
-    : ['Gioco', 'Piattaforma', 'Aggiunto il', '📖 Storia', '🏁 Per finirlo', 'Completista', 'Stato'];
+  const cols = tab === 'completed' ? ['Gioco', 'Piattaforma', 'Sviluppatore', 'Anno', 'Finito il', 'Durata', 'Ore giocate', 'Voto', 'Stato']
+    : tab === 'playing' ? ['Gioco', 'Piattaforma', 'Sviluppatore', 'Anno', 'Iniziato il', 'Tempo stimato', 'Trama', 'Mancano', 'Stato']
+    : ['Gioco', 'Piattaforma', 'Sviluppatore', 'Anno', 'Aggiunto il', '📖 Storia', '🏁 Per finirlo', 'Completista', 'Stato'];
   const d = x => x ? IT_DFS.format(new Date(typeof x === 'number' ? x : parseDay(x))) : '—';
   const h = (g, k) => { const v = timeOf(g, k); if (!v) return '<span class="tvna">—</span>'; const e = timeIsEst(g, k);
     const cls = k === 'main' ? 'story' : k === FULL ? 'full' : 'comp';
@@ -4343,8 +4344,8 @@ function tableViewHTML(all, list) {
     else { c3 = d(g.addedAt); c5 = h(g, 'extra'); c6 = h(g, 'comp'); }
     const c4 = tab === 'playing' ? h(g, dk === 'comp' ? 'comp' : dk === 'extra' ? 'extra' : 'main') : h(g, 'main');
     return `<tr data-open="${esc(g.uid)}">
-      <td class="tvg"><div class="tvgi"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen || g.developer || '')}</small></span></div></td>
-      <td>${platSmart(`class="tvpl" data-pl="${esc(g.uid)}" aria-label="Piattaforma di ${esc(g.name)}"`, g, g.info)}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
+      <td class="tvg"><div class="tvgi"><span class="tvc">${coverHTML(g)}</span><span><b>${esc(g.name)}</b><small>${esc(gen)}</small></span></div></td>
+      <td>${platSmart(`class="tvpl" data-pl="${esc(g.uid)}" aria-label="Piattaforma di ${esc(g.name)}"`, g, g.info)}</td><td class="tvdev">${esc(devOf(g)) || '<span class="tvna">—</span>'}</td><td>${yearOf(g, g.info) || '<span class="tvna">—</span>'}</td><td>${c3}</td><td>${c4}</td><td>${c5}</td><td>${c6}</td>
       <td><select class="tvst st-${g.status}" data-st="${esc(g.uid)}" aria-label="Stato di ${esc(g.name)}">${Object.entries(STATUS_LBL).map(([k, l]) => `<option value="${k}" ${k === g.status ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`;
   };
   // righe a gruppi: prima 50, le altre quando ci si avvicina scorrendo (400 righe tutte insieme bloccavano Safari)
