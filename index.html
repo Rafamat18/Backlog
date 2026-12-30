@@ -1401,7 +1401,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.6 · 30 dicembre 2026';
+const APP_VERSION = '11.7 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -5153,7 +5153,7 @@ function renderDetail(fx = {}) {
       <p style="font-size:13px">${esc(i ? (i.tba ? 'Da annunciare' : itDate(i.released)) : itDate(p.released))}</p></div></div>
     ${hstats ? `<div class="hstats">${hstats}</div>` : ''}`;
   if (i) h += aboutBoxHTML(i);
-  h += '<div id="dsaga"></div>';
+  h += '<div id="dsaga"></div><div id="dshots"></div>';
 
   if (g) {
     const idx = ORDER.indexOf(g.status), from = cur.segFrom ?? idx;
@@ -5189,8 +5189,6 @@ function renderDetail(fx = {}) {
     h += `<div class="box"><h3>Informazioni</h3>${i.genres.length ? `<div class="chips">${i.genres.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="facts">${facts.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
     // la descrizione ora è in alto, nel riquadro "Di cosa parla"
-    const shotsAll = i.shots.length ? i.shots.map(x => rawgImg(x, 640)) : (p.shotsRetro || []);
-    if (shotsAll.length) h += `<div class="box" style="background:none;padding:0"><h3>Immagini</h3><div class="shots">${shotsAll.map((s, n) => `<button data-shot="${n}" aria-label="Screenshot ${n + 1}"><img alt="" loading="lazy" src="${esc(rawgImg(s, 640))}"></button>`).join('')}</div></div>`;
     const links = (Array.isArray(i.links) ? i.links : []).map(([t, u]) => ['Apri su ' + t, u]);
     if (i.website) links.push(['Sito ufficiale', i.website]);
     if (i.steamId && !links.some(l => /steam/i.test(l[0]))) links.unshift(['Apri su Steam', `https://store.steampowered.com/app/${i.steamId}`]);
@@ -5214,7 +5212,7 @@ function renderDetail(fx = {}) {
   bindStage();
   loadPrices(cur);
   if ($('#aboutBox', el)) loadAbout(cur);
-  loadSagaBox(cur);
+  loadSagaBox(cur); loadShots(cur);
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
   if ($('#trailBox', el)) loadTrailer(cur);
@@ -5259,9 +5257,37 @@ function bindStage() {
   st.onpointerup = end; st.onpointercancel = end;
 }
 
+
+// ---------- Galleria di immagini senza spoiler ----------
+// Da IGDB: i primi screenshot caricati per il gioco (di solito quelli promozionali, dell'inizio) e gli artwork ufficiali.
+// Se mancano, gli screenshot di RAWG (con la chiave) o quelli dei giochi retrò.
+const igdbShotShards = {};
+async function loadShots(me) {
+  const p = me.uid ? findGame(me.uid) : me.preview; if (!p) return;
+  const i = me.info || p.info || {};
+  let list = [];
+  const slug = p.igdb || i.igdb;
+  if (slug) {
+    const k = igdbKey(slug);
+    igdbShotShards[k] ||= fetch(`igdbshots/${k}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const row = (await igdbShotShards[k])[slug];
+    if (row) {
+      const [ss = [], aw = []] = row;
+      list = [...ss.map(id => ({ sm: igdbCover(id, 'screenshot_big'), big: igdbCover(id, '1080p'), k: 's' })), ...aw.map(id => ({ sm: igdbCover(id, 'screenshot_big'), big: igdbCover(id, '1080p'), k: 'a' }))];
+    }
+  }
+  if (!list.length && (i.shots || []).length) list = i.shots.slice(0, 8).map(u => ({ sm: rawgImg(u, 640), big: rawgImg(u, 1920), k: 's' }));
+  if (!list.length && (p.shotsRetro || []).length) list = p.shotsRetro.map(u => ({ sm: u, big: u, k: 's' }));
+  const box = $('#dshots'); if (!box || cur !== me) return;
+  me.shotList = list;
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="box" style="background:none;padding:0"><h3>Immagini dal gioco</h3><div class="shots">${list.map((x, n) => `<button data-shot="${n}" aria-label="${x.k === 'a' ? 'Artwork' : 'Screenshot'} ${n + 1}"><img alt="" loading="lazy" decoding="async" src="${esc(x.sm)}" onerror="this.parentNode.remove()"></button>`).join('')}</div>
+    <p class="note" style="margin-top:6px">Immagini ufficiali e promozionali, scelte per non rovinarti la storia.</p></div>`;
+}
+
 // ---------- Visualizzatore immagini ----------
 function openViewer(n) {
-  const list = cur?.info?.shots?.length ? cur.info.shots : (((cur?.uid && findGame(cur.uid)) || cur?.preview || {}).shotsRetro || []);
+  const list = cur?.shotList?.length ? cur.shotList.map(x => x.big) : cur?.info?.shots?.length ? cur.info.shots : (((cur?.uid && findGame(cur.uid)) || cur?.preview || {}).shotsRetro || []);
   const v = document.createElement('div'); v.className = 'viewer'; v.id = 'viewer';
   v.innerHTML = list.map(s => `<div><img alt="" src="${esc(rawgImg(s, 1920))}"></div>`).join('');
   const x = document.createElement('button'); x.className = 'vclose'; x.textContent = '✕'; x.setAttribute('aria-label', 'Chiudi');
