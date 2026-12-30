@@ -229,6 +229,12 @@ body.covered #main,body.covered #top{visibility:hidden}
 .lfh{margin:12px 0 8px;font:800 13px var(--round);color:var(--sub)}
 .pf.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 .lfreset{margin-top:12px;color:var(--accent);font:700 14px var(--round);background:none;padding:0}
+/* opzione "solo copertine": via titoli, sottotitoli, tempi e badge (non vale per la tabella) */
+.gsize .gsep{width:1px;margin:5px 3px;background:var(--line)}
+.grid.conly{row-gap:12px}
+.grid.conly .card .name,.grid.conly .card .sub,.grid.conly .cover .star,.grid.conly .cover .plat{display:none!important}
+.grid.gs-list.conly{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px}
+.grid.gs-list.conly .card{display:block;padding:0;background:none}.grid.gs-list.conly .card .cover{width:auto}
 .grid.gs-s{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px 10px}
 .grid.gs-s .card .name{font-size:12px;min-height:2.4em}.grid.gs-s .card .sub{display:none}
 .grid.gs-s .cover .star,.grid.gs-s .cover .plat{transform:scale(.8);transform-origin:top left}
@@ -1411,7 +1417,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.10 · 30 dicembre 2026';
+const APP_VERSION = '11.11 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4261,7 +4267,7 @@ function lfPanelHTML(all, lf) {
   const n = lf.genres.length + lf.decades.length + (lf.rating !== 'all' ? 1 : 0);
   const chip = (attr, val, on, label, c) => `<button ${attr}="${esc(val)}" class="${on ? 'on' : ''}">${esc(label)}${c ? ` <small>${c}</small>` : ''}</button>`;
   return `<div class="lfbar"><button class="lfbtn ${lf.open ? 'open' : ''}" data-lf="toggle">Filtri${n ? ` <b>${n}</b>` : ''} <i>›</i></button>
-      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.map(([k, t]) => `<button data-gsize="${k}" class="${gridSize() === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}</div></div>
+      <div class="gsize" role="group" aria-label="Dimensione">${GRID_SIZES.map(([k, t]) => `<button data-gsize="${k}" class="${gridSize() === k ? 'on' : ''}" aria-label="${t}" title="${t}">${GS_ICON[k]}</button>`).join('')}${gridSize() !== 'table' ? `<i class="gsep"></i><button data-conly class="${S.settings.coversOnly ? 'on' : ''}" aria-pressed="${S.settings.coversOnly ? 'true' : 'false'}" aria-label="Solo copertine" title="Solo copertine (senza scritte)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="9.5" cy="9" r="1.8"/><path d="m5 18 4.5-4.5 3 3 2.5-2.5 4 4"/></svg></button>` : ''}</div></div>
     ${lf.open ? `<div class="lfpanel">
       ${genres.length ? `<p class="lfh">Genere</p><div class="pf wrap">${genres.map(([x, c]) => chip('data-lfg', x, lf.genres.includes(x), cap(x), c)).join('')}</div>` : '<p class="small">I generi compaiono quando le schede dei giochi sono state caricate.</p>'}
       ${decs.length > 1 ? `<p class="lfh">Anno di uscita</p><div class="pf wrap">${decs.map(d => chip('data-lfd', d, lf.decades.includes(d), DECADE_NAME[d], dcnt.get(d))).join('')}</div>` : ''}
@@ -4344,7 +4350,7 @@ function renderList(opts = {}) { mark('disegno lista');
     ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
-    ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}">${list.map(cardHTML).join('')}</div>`}
+    ${gridSize() === 'table' ? tableViewHTML(all, list) : `<div class="grid gs-${gridSize()}${S.settings.coversOnly ? ' conly' : ''}">${list.map(cardHTML).join('')}</div>`}
     ${list.length ? '' : '<p class="empty">Nessun gioco con questo filtro.</p>'}`;
   hydrate(main);
   if (gridSize() === 'table') tvMore(main); else { tvIO?.disconnect(); tvRest = []; }
@@ -5586,6 +5592,7 @@ $('#main').onclick = e => {
   const nlb = t.closest('[data-nlang]'); if (nlb) { newsLang = nlb.dataset.nlang; S.settings.newsLang = newsLang; save(); return renderNews(); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const dub = t.closest('[data-dur]'); if (dub) { durSet({ range: dub.dataset.dur }); return renderList(); }
+  if (t.closest('[data-conly]')) { S.settings.coversOnly = !S.settings.coversOnly; save(); haptic(); toast(S.settings.coversOnly ? 'Solo copertine' : 'Copertine con titoli'); return renderList({ noExit: true }); }
   const gsb = t.closest('[data-gsize]'); if (gsb) { S.settings.gridSize = gsb.dataset.gsize; save(); return renderList({ noExit: true }); }
   const lfb = t.closest('[data-lf]'); if (lfb) { if (lfb.dataset.lf === 'toggle') lfSet({ open: !lfGet().open }); else lfSet({ genres: [], decades: [], rating: 'all' }); return renderList({ noExit: true }); }
   const lfg = t.closest('[data-lfg]'); if (lfg) { const v = lfg.dataset.lfg, a = lfGet().genres; lfSet({ genres: a.includes(v) ? a.filter(x => x !== v) : [...a, v] }); return renderList(); }
