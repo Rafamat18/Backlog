@@ -118,6 +118,25 @@
 :root[data-theme=rgb] .cover{box-shadow:0 0 0 1px rgba(123,43,255,.35),0 6px 14px rgba(0,0,0,.55)!important}
 :root[data-theme=rgb] .cab,:root[data-theme=rgb] .plank{box-shadow:0 6px 12px rgba(0,0,0,.4)!important}
 :root[data-theme=rgb] .ibtn{filter:none!important;text-shadow:0 0 6px rgba(0,229,255,.6)}
+/* skin RGB animata, leggera: solo strati a parte che si muovono con transform (lavoro della GPU, niente ridisegni).
+   Le barre in alto e in basso non sono sfocate, così lo sfondo che si muove non le fa ricalcolare a ogni fotogramma. */
+.rgbfx{display:none}
+:root[data-theme=rgb] .rgbfx{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+:root[data-theme=rgb] .rgbfx .aura{position:absolute;left:50%;top:50%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;opacity:.34;
+  background:conic-gradient(from 0deg,#ff004c,#ffb800,#00ff9d,#00c3ff,#7b2bff,#ff2bd6,#ff004c);border-radius:50%;
+  -webkit-mask:radial-gradient(closest-side,#000 20%,transparent 72%);mask:radial-gradient(closest-side,#000 20%,transparent 72%);animation:rgbspin 50s linear infinite;will-change:transform}
+.rgbled{display:none}
+:root[data-theme=rgb] .rgbled{display:block;position:fixed;left:0;right:0;height:2px;z-index:7;pointer-events:none;overflow:hidden;contain:strict}
+:root[data-theme=rgb] .rgbled.t{top:0}:root[data-theme=rgb] .rgbled.b{bottom:var(--tabsH,64px)}
+:root[data-theme=rgb] .rgbled b{position:absolute;inset:0 auto 0 0;width:200%;background:linear-gradient(90deg,#ff004c,#ffb800,#00ff9d,#00c3ff,#7b2bff,#ff2bd6,#ff004c,#ffb800,#00ff9d,#00c3ff,#7b2bff,#ff2bd6,#ff004c);animation:rgbslide 6s linear infinite;will-change:transform}
+:root[data-theme=rgb] .top::after,:root[data-theme=rgb] .tabs::before{display:none}
+:root[data-theme=rgb] .top,:root[data-theme=rgb] .tabs,:root[data-theme=rgb].fx .top.scrolled{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-theme=rgb] .top.scrolled,:root[data-theme=rgb] .tabs{background:rgba(6,6,12,.985)!important}
+:root[data-theme=rgb] body::before{opacity:.75}
+:root[data-theme=rgb]:has(.shop3d.open) .rgbfx *,:root[data-theme=rgb]:has(.shop3d.open) .rgbled b,:root[data-theme=rgb] body.pushed .rgbfx *{animation-play-state:paused}
+@keyframes rgbspin{to{transform:rotate(360deg)}}
+@keyframes rgbslide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){:root[data-theme=rgb] .rgbfx *,:root[data-theme=rgb] .rgbled b{animation:none}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1401,7 +1420,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.4 · 30 dicembre 2026';
+const APP_VERSION = '11.5 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1781,6 +1800,13 @@ function setStatus(g, s, opt = {}) {
 }
 
 // ---------- Tema ----------
+function rgbLayers(on) {
+  if (!on) { document.querySelectorAll('.rgbfx,.rgbled').forEach(e => e.remove()); return; }
+  if (document.querySelector('.rgbfx')) return;
+  document.body.insertAdjacentHTML('beforeend', '<div class="rgbfx" aria-hidden="true"><i class="aura"></i></div><div class="rgbled t" aria-hidden="true"><b></b></div><div class="rgbled b" aria-hidden="true"><b></b></div>');
+  const tb = document.querySelector('.tabs');
+  if (tb && !rgbLayers.ro) { rgbLayers.ro = new ResizeObserver(() => document.documentElement.style.setProperty('--tabsH', tb.offsetHeight + 'px')); rgbLayers.ro.observe(tb); }
+}
 function applyTheme(animate) {
   const t = S.settings.theme || 'auto';
   const go = () => {
@@ -1790,6 +1816,7 @@ function applyTheme(animate) {
     $('#btnTheme').innerHTML = ICONS[t];
     $('#btnTheme').setAttribute('aria-label', 'Tema: ' + { auto: 'automatico', light: 'chiaro', dark: 'scuro', rgb: 'LED RGB', horror: 'horror', pastel: 'pastello' }[t]);
     if (cur) paintTint();
+    rgbLayers(t === 'rgb');
   };
   try { localStorage.setItem('backlog-theme', JSON.stringify(t)); } catch {}
   if (animate && document.startViewTransition && motionOK()) document.startViewTransition(go); else go();
