@@ -69,7 +69,19 @@ try {
 console.log('Trailer:', vids.size);
 
 // tutti i giochi con copertina, più quelli senza copertina ma con i tempi di gioco
-const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date,aggregated_rating,aggregated_rating_count,rating,rating_count')).filter(g => g.cover || ttb.has(g.id));
+// screenshot e artwork (per la galleria senza spoiler della scheda): si tengono solo gli id delle immagini
+const shotsOf = new Map();
+const games = (await all('games', 'slug,cover.image_id,total_rating_count,first_release_date,aggregated_rating,aggregated_rating_count,rating,rating_count,hypes,screenshots.image_id,artworks.image_id')).filter(g => {
+  const yr = g.first_release_date ? new Date(g.first_release_date * 1000).getUTCFullYear() : 0;
+  if (g.slug && (g.screenshots?.length || g.artworks?.length) && (g.total_rating_count || g.hypes || yr >= 2023)) {
+    // i primi screenshot caricati (id più bassi) sono di solito quelli promozionali, dell'inizio del gioco: niente spoiler
+    const ss = (g.screenshots || []).filter(x => x.image_id).sort((a, b) => a.id - b.id).slice(0, 8).map(x => x.image_id);
+    const aw = (g.artworks || []).filter(x => x.image_id).sort((a, b) => a.id - b.id).slice(0, 2).map(x => x.image_id);
+    shotsOf.set(g.slug, aw.length ? [ss, aw] : [ss]);
+  }
+  delete g.screenshots; delete g.artworks;
+  return g.cover || ttb.has(g.id);
+});
 console.log('Giochi salvati:', games.length);
 
 const shards = {};
@@ -90,5 +102,11 @@ for (const g of games) {
 await rm('igdb', { recursive: true, force: true });
 await mkdir('igdb', { recursive: true });
 for (const [k, v] of Object.entries(shards)) await writeFile(`igdb/${k}.json`, JSON.stringify(v));
+const sshards = {};
+for (const [slug, v] of shotsOf) (sshards[key(slug)] ||= {})[slug] = v;
+await rm('igdbshots', { recursive: true, force: true });
+await mkdir('igdbshots', { recursive: true });
+for (const [k, v] of Object.entries(sshards)) await writeFile(`igdbshots/${k}.json`, JSON.stringify(v));
+console.log('Gallerie di immagini:', shotsOf.size);
 await writeFile('igdb/meta.json', JSON.stringify({ updated: new Date().toISOString(), games: games.length, timeToBeat: ttb.size }));
 console.log('Fatto:', Object.keys(shards).length, 'file');
