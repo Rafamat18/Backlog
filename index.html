@@ -176,16 +176,18 @@ img{display:block}
 .fx .btn,.fx .linkrow,.fx .lfbtn,.fx .tvrec{transition:opacity .25s,transform .4s var(--ios-spring)}
 /* navigazione a pila: la scheda entra da destra e la lista arretra un po' scurendosi */
 .fx .layer{transition:transform .5s var(--ios);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
-.fx #main,.fx #top{transition:transform .5s var(--ios),filter .5s var(--ios),border-radius .5s var(--ios)}
-.fx body.pushed #main,.fx body.pushed #top{transform:translateX(-26%);filter:brightness(.78)}
+.fx #main,.fx #top{transition:transform .5s var(--ios),border-radius .5s var(--ios)}
+.fx body.pushed #main,.fx body.pushed #top{transform:translateX(-26%)}
+.fx body::after{content:"";position:fixed;inset:0;z-index:5;background:#000;opacity:0;pointer-events:none;transition:opacity .5s var(--ios)}
+.fx body.pushed::after{opacity:.22}.fx body.sheeted::after{opacity:.15}.fx body.covered::after{opacity:0;transition:none}
 .fx body.dragging #main,.fx body.dragging #top,.fx .layer.dragging{transition:none}
 body.covered #main,body.covered #top{visibility:hidden}
 /* fogli: la pagina dietro rimpicciolisce con gli angoli arrotondati, come le schede modali di iOS */
 .fx .sheet{transition:transform .5s var(--ios);border-radius:12px 12px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
 .fx .sheet.dragging{transition:none}
 .fx .scrim{transition:opacity .45s var(--ios)}
-.fx body.sheeted #main{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px;overflow:hidden;filter:brightness(.85)}
-.fx body.sheeted #top{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px 12px 0 0;filter:brightness(.85)}
+.fx body.sheeted #main{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px;overflow:hidden}
+.fx body.sheeted #top{transform:scale(.94) translateY(calc(var(--st) + 12px));border-radius:12px 12px 0 0}
 .fx .sheet .grab{width:36px;height:5px;background:color-mix(in srgb,var(--sub) 45%,transparent);margin:0 auto 8px;cursor:grab}
 /* avviso in alto, a forma di pillola come la Dynamic Island */
 .fx .toast{top:calc(var(--st) + 8px);bottom:auto;background:#000;color:#fff;border-radius:999px;padding:11px 20px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.35);transform:translate(-50%,-14px) scale(.55);transition:transform .6s var(--ios-spring),opacity .25s}
@@ -1417,7 +1419,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.11 · 31 dicembre 2026';
+const APP_VERSION = '11.12 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4879,6 +4881,7 @@ function findGame(uid) { return S.games.find(g => g.uid === uid); }
 
 function openDetail(ref) {
   cur = { uid: ref.uid || null, preview: ref.uid ? null : ref, info: null, err: '', expanded: false, tint: null, flipped: 0, segFrom: null };
+  openDetail.uid = cur.uid; openDetail.sig = listSig();
   const g = cur.uid && findGame(cur.uid);
   if (g && g.info) cur.info = g.info;
   if (g && g.tint) cur.tint = g.tint;
@@ -4919,8 +4922,12 @@ async function fetchDetail() {
 function closeDetail() {
   const el = $('#detail'); clearTimeout(openDetail.cv); document.body.classList.remove('covered'); el.classList.remove('open'); $('#dnav').hidden = true; document.body.classList.remove('pushed');
   setTimeout(() => { if (!el.classList.contains('open')) { el.hidden = true; el.innerHTML = ''; } }, 520);
-  cur = null; render();
+  cur = null;
+  // la lista dietro si ridisegna solo se nel frattempo è cambiato qualcosa che vi si vede
+  if (listSig() !== openDetail.sig) render();
 }
+// impronta di ciò che la lista mostra: quanti giochi ci sono e tutto il gioco aperto (tranne le informazioni lunghe)
+function listSig() { const g = openDetail.uid && findGame(openDetail.uid); return S.games.length + '|' + (g ? JSON.stringify(g, (k, v) => k === 'info' || k === 'log' ? undefined : v) : ''); }
 function medalsFor(g, i) { return MEDALS.map(([id, sym, name, test]) => ({ id, sym, name, ok: !!test(g, i) })); }
 function checkMedals(g) {
   return [];
@@ -5285,7 +5292,7 @@ function renderDetail(fx = {}) {
   bindStage();
   loadPrices(cur);
   if ($('#aboutBox', el)) loadAbout(cur);
-  loadSagaBox(cur); loadShots(cur);
+  { const me = cur; setTimeout(() => { if (cur === me) { loadSagaBox(me); loadShots(me); } }, me.extrasOnce ? 0 : 420); me.extrasOnce = 1; }
   if ($('#plotBox', el)) loadPlot(cur);
   if ($('#factBox', el)) loadFacts(cur);
   if ($('#trailBox', el)) loadTrailer(cur);
