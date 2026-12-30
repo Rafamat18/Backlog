@@ -1411,7 +1411,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.8 · 30 dicembre 2026';
+const APP_VERSION = '11.9 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -1424,7 +1424,7 @@ const PLATS = [
   ['ps5', 'PS5', /playstation ?5/i, '#0070d1'], ['ps4', 'PS4', /playstation ?4/i, '#0070d1'], ['ps3', 'PS3', /playstation ?3/i, '#0070d1'],
   ['ps2', 'PS2', /playstation ?2/i, '#0070d1'], ['ps1', 'PS1', /^playstation( \(console\))?$|^ps1$/i, '#0070d1'], ['vita', 'PS Vita', /vita/i, '#0070d1'], ['psp', 'PSP', /^psp$|playstation portable/i, '#0070d1'],
   ['xsx', 'Xbox Series', /xbox series/i, '#107c10'], ['xone', 'Xbox One', /xbox one/i, '#107c10'], ['x360', 'Xbox 360', /xbox 360/i, '#107c10'], ['xbox', 'Xbox', /^xbox$/i, '#107c10'],
-  ['switch', 'Switch', /switch/i, '#e60012'], ['wiiu', 'Wii U', /wii u/i, '#0a9ad6'], ['wii', 'Wii', /^wii$/i, '#8e8e93'], ['gc', 'GameCube', /gamecube/i, '#5b4fc9'],
+  ['switch2', 'Switch 2', /switch ?2/i, '#e60012'], ['switch', 'Switch', /switch/i, '#e60012'], ['wiiu', 'Wii U', /wii u/i, '#0a9ad6'], ['wii', 'Wii', /^wii$/i, '#8e8e93'], ['gc', 'GameCube', /gamecube/i, '#5b4fc9'],
   ['n64', 'N64', /nintendo 64/i, '#4a4a4f'], ['snes', 'SNES', /^snes$|super nintendo|super famicom/i, '#6e6e73'], ['nes', 'NES', /^nes$|^nintendo entertainment system|^family computer|famicom/i, '#c4161c'],
   ['gba', 'GBA', /game boy advance/i, '#4b3f9e'], ['gbc', 'GB Color', /game boy colou?r/i, '#7a4fbb'], ['gb', 'Game Boy', /^game boy$/i, '#6e6e73'],
   ['n3ds', '3DS', /3ds/i, '#ce181e'], ['ds', 'DS', /nintendo dsi?$|^dsi?$/i, '#6e6e73'],
@@ -1440,7 +1440,7 @@ const platTag = (k, cls = 'ptag') => `<span class="${cls}" style="background:${P
 const STORES_PC = ['Steam', 'Epic Games', 'GOG', 'EA app', 'Ubisoft Connect', 'Battle.net', 'Xbox / Game Pass', 'Rockstar', 'Riot', 'itch.io', 'Amazon Games', 'Copia fisica', 'Altro'];
 function storesFor(k) {
   if (['pc', 'mac', 'linux'].includes(k)) return STORES_PC;
-  if (['switch', 'wiiu', 'n3ds'].includes(k)) return ['Nintendo eShop', 'Copia fisica', 'Altro'];
+  if (['switch', 'switch2', 'wiiu', 'n3ds'].includes(k)) return ['Nintendo eShop', 'Copia fisica', 'Altro'];
   if (['ps5', 'ps4', 'ps3', 'vita'].includes(k)) return ['PlayStation Store', 'Copia fisica', 'PS Plus', 'Altro'];
   if (['xsx', 'xone', 'x360'].includes(k)) return ['Microsoft Store', 'Copia fisica', 'Game Pass', 'Altro'];
   if (k === 'ios') return ['App Store', 'Apple Arcade', 'Altro'];
@@ -6007,7 +6007,7 @@ D.addEventListener('touchend', e => { if (!fxOn() && sx !== null && e.changedTou
 // così i giochi appena usciti prendono da soli i tempi HLTB/IGDB quando compaiono nei dati aggiornati ogni settimana
 const ttbWeak = t => !t || !t.main || t.est || t.few || (t.src === 'igdb' && (t.count || 0) < 20);
 // anno minimo sensato per la console: un gioco su PS5 non può essere quello del 2001 (es. Silent Hill 2 → il remake)
-const PLAT_FLOOR = { ps5: 2020, xsx: 2020, ps4: 2013, xone: 2013, switch: 2017 };
+const PLAT_FLOOR = { ps5: 2020, xsx: 2020, ps4: 2013, xone: 2013, switch: 2017, switch2: 2025 };
 async function fixTimes(g) { mark('tempi');
   if (!g.info) return;
   g.ttbV = 6; g.ttbChk = Date.now();
