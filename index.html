@@ -1401,7 +1401,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.3 · 29 dicembre 2026';
+const APP_VERSION = '11.4 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -3991,7 +3991,7 @@ function dySpans(g) {
 }
 function dyThumb(g) {
   const u = coverSrcs(g).find(x => x[1])?.[0] || coverSrcs(g)[0]?.[0];
-  return u ? `<img src="${esc(thumb(u, 40, 56))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>${esc((g.name || '?')[0])}</span>'">` : `<span class="ph">${esc((g.name || '?')[0])}</span>`;
+  return u ? `<img src="${esc(thumb(u, 0, 120))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>${esc((g.name || '?')[0])}</span>'">` : `<span class="ph">${esc((g.name || '?')[0])}</span>`;
 }
 let dyView = { mode: 'month', y: new Date().getFullYear(), m: new Date().getMonth(), day: '' };
 function openDiary() {
@@ -4037,7 +4037,7 @@ function diaryHTML() {
     for (let i = 1; i <= n; i++) {
       const ds = `${v.y}-${String(v.m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, xs = byDay[ds] || [];
       const fx = xs.find(x => x.e.s === 'completed') || xs[0];
-      h += `<button data-day="${ds}" class="${ds === td ? 'td' : ''} ${daysIn.has(+dyDate(ds)) ? 'play' : ''} ${v.day === ds ? 'sel' : ''}" ${ds > td ? 'disabled style="opacity:.35"' : ''}>${i}${xs.length ? `<i>${xs.slice(0, 3).map(x => `<u style="background:${DY_KIND[dyKind(x.e)].c}"></u>`).join('')}</i>` : ''}${fx ? (() => { const u = coverSrcs(fx.g).find(c => c[1])?.[0]; return u ? `<img src="${esc(thumb(u, 44, 30))}" alt="" loading="lazy" onerror="this.remove()">` : ''; })() : ''}</button>`;
+      h += `<button data-day="${ds}" class="${ds === td ? 'td' : ''} ${daysIn.has(+dyDate(ds)) ? 'play' : ''} ${v.day === ds ? 'sel' : ''}" ${ds > td ? 'disabled style="opacity:.35"' : ''}>${i}${xs.length ? `<i>${xs.slice(0, 3).map(x => `<u style="background:${DY_KIND[dyKind(x.e)].c}"></u>`).join('')}</i>` : ''}${fx ? (() => { const u = coverSrcs(fx.g).find(c => c[1])?.[0]; return u ? `<img src="${esc(thumb(u, 0, 240))}" alt="" loading="lazy" onerror="this.remove()">` : ''; })() : ''}</button>`;
     }
     h += '</div>';
   } else if (v.mode === 'year') {
