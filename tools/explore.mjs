@@ -169,7 +169,7 @@ await mkdir('explore/discover', { recursive: true });
 try {
   const DF = GF + ',genres,themes,game_modes,hypes,involved_companies.developer,involved_companies.company.name';
   const yNow = new Date().getUTCFullYear();
-  const idx = [];
+  const idx = [], sugg = new Map();
   for (let y = 1980; y <= yNow + 1; y++) {
     const a = Date.UTC(y, 0, 1) / 1000, b = Date.UTC(y + 1, 0, 1) / 1000;
     const base = `where first_release_date >= ${a} & first_release_date < ${b} & version_parent = null & parent_game = null & cover != null`;
@@ -190,8 +190,21 @@ try {
       return { ...r, d: g.first_release_date || 0, g: g.genres || [], t: g.themes || [], m: g.game_modes || [], h: g.hypes || 0, ...(dv ? { dv } : {}) };
     }).sort((x, z) => (z.r * 3 + z.h) - (x.r * 3 + x.h));
     await writeFile(`explore/discover/${y}.json`, JSON.stringify(out));
+    for (const x of out) if (!sugg.has(x.s)) sugg.set(x.s, x);
     idx.push([y, out.length]);
   }
+  // suggerimenti mentre si scrive: per ogni parola del titolo (dalla terza lettera in su) il gioco finisce nel file delle sue prime due lettere
+  await mkdir('explore/suggest', { recursive: true });
+  const SW = new Set(['the', 'of', 'and', 'a', 'an', 'to', 'in', 'on', 'for', 'il', 'la', 'di']);
+  const sg = {};
+  for (const x of sugg.values()) {
+    const words = [...new Set(tkey(x.n).split(' ').filter(w => w.length >= 2 && !SW.has(w)))];
+    const keys = new Set(words.map(w => w.slice(0, 2)));
+    const r = [x.n, x.s, x.c || '', x.y || 0, (x.r || 0) * 3 + (x.h || 0), x.p?.slice(0, 4) || []];
+    for (const k of keys) (sg[k.replace(/[^a-z0-9]/g, '_')] ||= []).push(r);
+  }
+  for (const [k, v] of Object.entries(sg)) await writeFile(`explore/suggest/${k}.json`, JSON.stringify(v.sort((a, b) => b[4] - a[4])));
+  console.log('Suggerimenti:', sugg.size);
   await writeFile('explore/discover/index.json', JSON.stringify({ updated: new Date().toISOString(), years: idx }));
   console.log('Ricerca avanzata:', idx.reduce((s, x) => s + x[1], 0), 'giochi');
 } catch (e) { console.log('Ricerca avanzata non riuscita:', e.message); }
