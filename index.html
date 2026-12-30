@@ -1411,7 +1411,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.9 · 30 dicembre 2026';
+const APP_VERSION = '11.10 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4687,12 +4687,14 @@ async function sagaFor(name) {
 // accettando la saga solo se contiene davvero quel gioco (o se il nome cercato è proprio quello della saga)
 async function sagaOfGame(name, slug) {
   const words = tkey(String(name || '').replace(/\s+(saga|serie|series)$/i, '')).split(' ').filter(Boolean);
+  // tra le saghe possibili si sceglie la più ampia: "Zelda: Ocarina of Time" va nella saga di Zelda, non nella raccolta delle sue versioni
+  let best = null;
   for (let n = words.length; n >= 1; n--) {
     const k = words.slice(0, n).join(' '); if (k.length < 4) break;
     const sg = await sagaFor(k); if (!sg) continue;
-    if (n === words.length || sg.games.some(x => (slug && x.s === slug) || sameTitle(x.n, name))) return sg;
+    if ((n === words.length || sg.games.some(x => (slug && x.s === slug) || sameTitle(x.n, name))) && (!best || sg.games.length > best.games.length)) best = sg;
   }
-  return null;
+  return best;
 }
 // durante la ricerca: se il testo è il nome di una saga (o di un suo gioco), si propone l'intera saga
 async function showSagaHint(q) {
