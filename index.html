@@ -213,6 +213,7 @@ body.covered #main,body.covered #top{visibility:hidden}
   <span class="ctitle" id="ctitle" aria-hidden="true">Backlog</span>
   <h1 id="title">Backlog</h1>
   <label class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Filtra per nome, genere o negozio" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+  <div id="qsugg" class="qsugg" role="listbox" hidden></div>
 </header>
 
 <style>
@@ -383,6 +384,15 @@ body.covered #main,body.covered #top{visibility:hidden}
 .devstory{background:var(--card);border-radius:16px;padding:14px 16px;margin:12px 0}.devstory h4{margin:0 0 8px;font:800 17px var(--round)}.devstory p{line-height:1.55;margin:0 0 10px}
 .devstory summary{color:var(--accent);font-weight:700;cursor:pointer;margin-bottom:8px}
 .devh{margin:20px 2px 4px;font:800 19px var(--round)}
+/* Cerca più snella + suggerimenti mentre si scrive */
+.squick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 14px}.squick .pill{padding:8px 14px;font-size:14px}
+#exsel{display:contents}.exselq{height:36px;border-radius:18px;border:0;background:var(--card2);color:var(--ink);padding:0 12px;font:600 14px var(--round);max-width:46vw}
+.qsugg{position:absolute;left:calc(12px + var(--sl,0px));right:calc(12px + var(--sr,0px));top:calc(100% - 6px);z-index:9;max-width:640px;margin:0 auto;background:linear-gradient(var(--card),var(--card)),var(--bg);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.28),0 0 0 .5px var(--line);overflow:hidden;max-height:min(60vh,460px);overflow-y:auto}
+.qsugg button{display:flex;align-items:center;gap:11px;width:100%;padding:8px 12px;background:none;color:var(--ink);text-align:left;border-bottom:.5px solid var(--line)}
+.qsugg button:last-child{border-bottom:0}.qsugg button.on,.qsugg button:hover{background:var(--card2)}
+.qsugg img,.qsugg .ph{flex:none;width:32px;height:43px;border-radius:5px;object-fit:cover;background:var(--card2);display:grid;place-items:center;font-size:16px}
+.qsugg b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qsugg b mark{background:none;color:var(--accent);font-weight:800}
+.qsugg small{color:var(--sub);font-size:12.5px}.qsugg .own{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--green)}
 /* ricerca avanzata */
 .adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
 .adv h3{margin:0 0 10px;font:800 18px var(--round)}
@@ -1401,7 +1411,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.7 · 30 dicembre 2026';
+const APP_VERSION = '11.8 · 30 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4474,6 +4484,63 @@ function exRow(x, n, src) {
     <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}${x.k ? `<span class="exkind">${esc(x.k)}</span>` : ''}</span></div>`;
 }
 const exLists = {};
+
+// ---------- Suggerimenti mentre si scrive (file statici da IGDB, per le prime due lettere di ogni parola) ----------
+const suggShards = {};
+let suggSeq = 0, suggList = [], suggOn = -1;
+function suggHide() { const b = $('#qsugg'); if (b) { b.hidden = true; b.innerHTML = ''; } suggList = []; suggOn = -1; }
+async function suggUpdate() {
+  const q = $('#q').value.trim(), box = $('#qsugg');
+  if (tab !== 'search' || q.length < 2 || document.activeElement !== $('#q')) return suggHide();
+  const seq = ++suggSeq;
+  const toks = tkey(q.replace(/\b(ps[1-5]|switch|xbox|pc)\b/gi, '')).split(' ').filter(Boolean); if (!toks.length) return suggHide();
+  const k = toks[0].slice(0, 2).replace(/[^a-z0-9]/g, '_');
+  suggShards[k] ||= exploreGet(`explore/suggest/${k}.json`).then(x => (x || []).map(r => ({ r, w: tkey(r[0]).split(' ') })));
+  const rows = await suggShards[k] || [];
+  const sa = await exploreGet('explore/sagas-top.json') || [];
+  if (seq !== suggSeq) return;
+  // le parole scritte devono comparire nel titolo nello stesso ordine (l'ultima può essere solo l'inizio di una parola)
+  const hit = w => { let at = -1; for (let n = 0; n < toks.length; n++) { const t = toks[n], last = n === toks.length - 1;
+    const j = w.findIndex((x, m) => m > at && (x === t || (x.startsWith(t) && (last || t.length >= 3)))); if (j < 0) return false; at = j; } return true; };
+  const res = [];
+  for (const x of rows) { if (hit(x.w)) { res.push(x); if (res.length >= 80) break; } }
+  const qk = toks.join(' ');
+  const sc = x => (x.r[4] + 1) * (tkey(x.r[0]).startsWith(qk) ? 2 : 1);
+  res.sort((a, b) => sc(b) - sc(a));
+  const sagas = sa.filter(x => { const w = tkey(x.name).split(' '); return hit(w); }).slice(0, 1);
+  suggList = [...sagas.map(x => ({ saga: x.name, n: x.n })), ...res.slice(0, 7).map(x => ({ row: x.r }))];
+  suggOn = -1;
+  if (!suggList.length) return suggHide();
+  const mark = name => { let out = esc(name); for (const t of toks) out = out.replace(new RegExp(`(^|[^\\p{L}\\d])(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'iu'), '$1<mark>$2</mark>'); return out; };
+  box.innerHTML = suggList.map((x, n) => x.saga
+    ? `<button data-sug="${n}" role="option"><span class="ph">📚</span><span><b>Tutta la saga: ${mark(x.saga)}</b><small>${x.n} giochi</small></span></button>`
+    : (() => { const [nm, slug, c, y, , p] = x.row; const own = S.games.some(g => g.igdb === slug || sameTitle(g.origName || g.name, nm));
+      return `<button data-sug="${n}" role="option">${c ? `<img src="${esc(igdbCover(c, 'cover_small'))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>🎮</span>'">` : '<span class="ph">🎮</span>'}<span style="min-width:0"><b>${mark(nm)}</b><small>${[y || '', (p || []).slice(0, 3).map(platName).join(', ')].filter(Boolean).join(' · ')}</small></span>${own ? '<span class="own">✓ ce l\'hai</span>' : ''}</button>`; })()).join('');
+  box.hidden = false;
+}
+function suggPick(n) {
+  const x = suggList[n]; if (!x) return;
+  suggHide(); $('#q').blur();
+  if (x.saga) { searchQ = ''; $('#q').value = ''; return openBrowse('saga', x.saga); }
+  exOpen({ n: x.row[0], s: x.row[1], c: x.row[2], y: x.row[3], p: x.row[5] });
+}
+{
+  const q = $('#q'), box = $('#qsugg');
+  let tmr = 0;
+  q.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(suggUpdate, 90); });
+  q.addEventListener('focus', () => { if (tab === 'search') suggUpdate(); });
+  q.addEventListener('blur', () => setTimeout(suggHide, 180));
+  q.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); suggOn = Math.max(-1, Math.min(suggList.length - 1, suggOn + (e.key === 'ArrowDown' ? 1 : -1))); box.querySelectorAll('button').forEach((b, n) => b.classList.toggle('on', n === suggOn)); }
+    else if (e.key === 'Enter') { if (suggOn >= 0) { e.preventDefault(); suggPick(suggOn); } else { suggHide(); q.blur(); } }
+    else if (e.key === 'Escape') suggHide();
+  });
+  box.addEventListener('pointerdown', e => e.preventDefault()); // non togliere il fuoco al campo prima del tocco
+  box.addEventListener('click', e => { const b = e.target.closest('[data-sug]'); if (b) suggPick(+b.dataset.sug); });
+  window.addEventListener('scroll', () => { if (!box.hidden && document.activeElement !== q) suggHide(); }, { passive: true });
+}
+
 // ---------- Ricerca avanzata (genere, stile, anni, piattaforma…) su file statici per anno, da IGDB ----------
 const ADV_G = [[32, 'Indie'], [31, 'Avventura'], [12, 'Gioco di ruolo'], [5, 'Sparatutto'], [8, 'Platform'], [25, 'Hack and slash'], [9, 'Rompicapo'], [10, 'Corse'], [4, 'Picchiaduro'],
   [14, 'Sport'], [15, 'Strategia'], [16, 'Strategia a turni'], [11, 'Strategia in tempo reale'], [24, 'Tattico'], [13, 'Simulazione'], [2, 'Punta e clicca'], [34, 'Visual novel'],
@@ -4507,7 +4574,7 @@ function advHTML() {
     </div>
     <div class="acts"><button class="pill" data-act="advGo">Cerca</button><button class="pill soft" data-act="advReset">Azzera</button></div></div>`;
 }
-document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); if (e.target.matches?.('[data-exsagasel]') && e.target.value) openBrowse('saga', e.target.value); });
+document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); if (e.target.matches?.('[data-exsagasel]') && e.target.value) openBrowse('saga', e.target.value); if (e.target.matches?.('[data-exgsel]') && e.target.value !== '') openBrowse('genre', e.target.value); });
 async function advRun() {
   const a = advGet();
   let y0 = +a.y0 || ADV_Y0, y1 = +a.y1 || ADV_Y1; if (y0 > y1) [y0, y1] = [y1, y0];
@@ -4542,15 +4609,15 @@ async function showExplore() {
   const [tr, ge, sa] = await Promise.all([exploreGet('explore/trending.json'), exploreGet('explore/genres.json'), exploreGet('explore/sagas-top.json')]);
   if (!$('#explore') || searchQ.trim().length >= 2 || browse) return;
   let h = '';
-  for (const c of tr?.charts || []) {
+  for (const c of (tr?.charts || []).slice(0, 4)) {
     // "I più attesi": fuori i giochi già usciti nel frattempo (hanno una data passata o già delle recensioni)
     if (c.key === 'wanted') c.games = c.games.filter(x => !(x.d && x.d * 1000 <= Date.now()) && (x.r || 0) < 3);
     if (!c.games.length) continue;
     exLists[c.key] = c.games;
     h += `<p class="sect">${esc(c.title)}</p><div class="exrow">${c.games.slice(0, 20).map((x, n) => `<button class="exitem" data-ex="${c.key}:${n}" aria-label="${esc(x.n)}"><i class="exrank">${n + 1}</i>${imgChainHTML([igCover(x.c)])}<span>${esc(x.n)}</span></button>`).join('')}</div>`;
   }
-  if (ge?.length) h += `<p class="sect">Esplora per genere</p><div class="pf wrap exchips">${ge.map((g, n) => `<button data-exg="${n}">${esc(g.name)}</button>`).join('')}</div>`;
-  if (sa?.length) h += `<label class="exsagasel"><span>📚 Saghe famose</span><select data-exsagasel><option value="">Scegli una saga…</option>${sa.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${x.n})</option>`).join('')}</select></label>`;
+  const sel = $('#exsel');
+  if (sel) sel.innerHTML = `${ge?.length ? `<select class="exselq" data-exgsel aria-label="Esplora per genere"><option value="">🎭 Generi</option>${ge.map((g, n) => `<option value="${n}">${esc(g.name)}</option>`).join('')}</select>` : ''}${sa?.length ? `<select class="exselq" data-exsagasel aria-label="Saghe famose"><option value="">📚 Saghe</option>${sa.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select>` : ''}`;
   if (h) { box.innerHTML = h + (tr?.updated ? `<p class="note">Classifiche e saghe da <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>, aggiornate ogni notte.</p>` : ''); hydrate(box); }
 }
 // ---------- Calendario delle uscite ----------
@@ -4744,11 +4811,9 @@ function renderSearch() {
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
   if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browse.dev ? devHTML() : browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
-    main.innerHTML = `${advHTML()}<div id="explore"></div>
-      <div id="recs"></div>
-      <div class="empty" style="padding-top:30px">${big(ICONS.search)}<h2>Cerca un gioco</h2>
-      <p>Anche solo l'inizio del nome, in italiano o in inglese. Aggiungi la console per filtrare (“zelda switch”).</p>
-      <button class="pill soft" data-act="manual">Aggiungi a mano</button></div>`;
+    main.innerHTML = `<div class="squick"><button class="pill soft" data-act="advToggle">🔎 Ricerca avanzata</button><button class="pill soft" data-act="cal">📅 Uscite</button><span id="exsel"></span></div>
+      ${S.settings.advOpen ? advHTML() : ''}<div id="recs"></div><div id="explore"></div>
+      <p class="slim" style="text-align:center;margin:24px 0 8px">Non lo trovi? <button class="more" data-act="manual">Aggiungilo a mano</button></p>`;
     showRecs(); showExplore();
     return;
   }
@@ -5528,6 +5593,8 @@ $('#main').onclick = e => {
   const exg = t.closest('[data-exg]'); if (exg) return openBrowse('genre', exg.dataset.exg);
   const exs = t.closest('[data-exs]'); if (exs) { if (searchQ.trim()) { searchQ = ''; const qi = $('#q'); if (qi) qi.value = ''; } return openBrowse('saga', exs.dataset.exs); }
   if (t.closest('[data-exback]')) { browse = null; return renderSearch(); }
+  if (t.closest('[data-act=advToggle]')) { S.settings.advOpen = !S.settings.advOpen; save(); return renderSearch(); }
+  if (t.closest('[data-act=cal]')) return openCalendar();
   if (t.closest('[data-act=advGo]')) return advRun();
   if (t.closest('[data-act=advReset]')) { advSet(ADV0()); return renderSearch(); }
   if (t.closest('[data-act=advMore]') && browse?.adv) { browse.shown += 120; renderSearch(); return; }
