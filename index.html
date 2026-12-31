@@ -1432,7 +1432,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.14 · 31 dicembre 2026';
+const APP_VERSION = '11.15 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4511,7 +4511,7 @@ const igCover = c => c ? `https://images.igdb.com/igdb/image/upload/t_cover_big/
 function exRow(x, n, src) {
   const tags = (x.p || []).slice(0, 3).map(k => platTag(k)).join('') + ((x.p || []).length > 3 ? `<span class="ptag">+${x.p.length - 3}</span>` : '');
   const owned = S.games.find(g => (g.igdb && g.igdb === x.s) || sameTitle(g.origName || g.name, x.n));
-  return `<div class="sc"><div class="scw"><button class="scv" data-ex="${src}:${n}" aria-label="${esc(x.n)}">${imgChainHTML([igCover(x.c)])}<span class="scph">${esc(x.n)}</span></button>${owned ? ownedChip(owned) : ''}</div>
+  return `<div class="sc"><div class="scw"><button class="scv" data-ex="${src}:${n}" aria-label="${esc(x.n)}">${imgChainHTML([igCover(x.c)])}<span class="scph">${esc(x.n)}</span></button>${owned ? ownedChip(owned) : `<div class="qa">${ORDER.map(k => `<button data-exq="${src}:${n}" data-qs="${k}" style="--qc:${STATUS[k].color}" aria-label="Aggiungi ${esc(x.n)} a ${STATUS[k].title}">${ICONS[STATUS[k].icon]}</button>`).join('')}</div>`}</div>
     <b class="sct">${esc(x.n)}</b><span class="scs">${tags}${x.y ? `<span>${x.y}</span>` : ''}${x.k ? `<span class="exkind">${esc(x.k)}</span>` : ''}</span></div>`;
 }
 const exLists = {};
@@ -5656,6 +5656,21 @@ $('#main').onclick = e => {
   if (t.closest('[data-act=fclear]')) { sf = { plat: '', genre: '', era: '', sort: 'rel' }; return renderSearch(); }
   const rcb = t.closest('[data-rec]'); if (rcb) { const r = recRes[+rcb.dataset.rec]; if (r) return openDetail({ name: r.name, wd: r.wd, steamId: r.steamId, hltbId: r.hltbId, igdb: r.igdb, igdbCover: r.igdbCover, wpCover: r.cover ? bigWiki(r.cover, 600) : '', released: r.released, platforms: r.plats, platform: r.plats?.[0] || 'pc' }); }
   const rca = t.closest('[data-addrec]'); if (rca) { const r = recRes[+rca.dataset.addrec]; if (r) return openAddMenu(r, rca); }
+  // tondini rapidi sui giochi di saghe, ricerca avanzata, software house e generi
+  const eq = t.closest('[data-exq]');
+  if (eq) {
+    const [src, n] = eq.dataset.exq.split(':'), x = exLists[src]?.[+n]; if (!x) return;
+    // piattaforma: tra quelle del gioco, quella che usi di più nella tua libreria
+    const use = {}; for (const g of S.games) use[g.platform] = (use[g.platform] || 0) + 1;
+    const s2 = eq.dataset.qs, plat = (x.p || []).slice().sort((a, b) => (use[b] || 0) - (use[a] || 0))[0] || 'pc';
+    const r = { name: x.n, igdb: x.s || '', igdbCover: x.c || '', released: x.y ? String(x.y) : '', plats: x.p || [] };
+    const coverEl = eq.closest('.scw')?.querySelector('.scv');
+    gameFromResult(r, s2, plat); flyToTab(coverEl, s2); haptic();
+    if (s2 === 'completed') confetti();
+    toast(`Aggiunto a ${STATUS[s2].title}${(x.p || []).length > 1 ? ' · ' + platName(plat) : ''}`);
+    setTimeout(() => renderSearch(), 380);
+    return;
+  }
   const qb = t.closest('[data-quick]');
   if (qb) {
     const list = qb.dataset.src === 'rec' ? recRes : searchRes; const r = list && list[+qb.dataset.quick]; if (!r) return;
