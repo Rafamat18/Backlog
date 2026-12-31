@@ -231,6 +231,14 @@ body.covered #main,body.covered #top{visibility:hidden}
 .lfh{margin:12px 0 8px;font:800 13px var(--round);color:var(--sub)}
 .pf.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 .lfreset{margin-top:12px;color:var(--accent);font:700 14px var(--round);background:none;padding:0}
+/* spostamento rapido col mouse */
+.qmv{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:3}
+.card:hover .qmv,.card:focus-visible .qmv{opacity:1;transform:none;pointer-events:auto}
+.qmv span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:30px;border-radius:9px;background:rgba(20,20,24,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:700 11px var(--round);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.qmv span:hover{background:var(--qc,#555)}
+.qmv span svg{width:15px;height:15px;flex:none}.qmv span{flex:none;justify-content:flex-start;padding:0 10px}.qmv span[data-qmv=menu]{justify-content:center;height:24px;font-size:16px}
+.qmv em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid.gs-s .qmv{flex-direction:row}.grid.gs-s .qmv span{flex:1;justify-content:center;padding:0}.grid.gs-s .qmv em{display:none}.grid.gs-s .qmv span[data-qmv=menu]{height:30px}.grid.gs-list .qmv{display:none}
 /* opzione "solo copertine": via titoli, sottotitoli, tempi e badge (non vale per la tabella) */
 .gsize .gsep{width:1px;margin:5px 3px;background:var(--line)}
 .grid.conly{row-gap:12px}
@@ -1424,7 +1432,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.13 · 31 dicembre 2026';
+const APP_VERSION = '11.14 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4436,6 +4444,7 @@ function tableViewHTML(all, list) {
   const rows = list.slice(0, 50).map(rowHTML).join('') + (list.length > 50 ? `<tr class="tvmore"><td colspan="${cols.length}">Carico gli altri ${list.length - 50} giochi…</td></tr>` : '');
   return `${head}${list.length ? `<div class="tvwrap"><table class="tv"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}`;
 }
+const HOVER_OK = matchMedia('(hover:hover) and (pointer:fine)').matches;
 function cardHTML(g) {
   let sub;
   const dk = durGet().kind, need = needOf(g, dk), est = timeIsEst(g, dk) ? '~' : '';
@@ -4448,7 +4457,9 @@ function cardHTML(g) {
   const plat = g.platform && g.platform !== 'pc' ? platTag(g.platform, 'plat') : '';
   const bar = pgv !== null ? `<span class="cpg"><i style="width:${Math.round(pgv * 100)}%"></i></span>` : '';
   const subH = sub === null ? `<span class="sub tsub">${timeChips(g, { empty: 1 })}</span>` : `<span class="sub">${esc(sub) || '&nbsp;'}</span>`;
-  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat + bar)}<span class="name">${esc(g.name)}</span>${subH}</button>`;
+  // col mouse (PC): al passaggio sulla copertina compaiono i pulsanti per spostarlo al volo
+  const qmv = HOVER_OK ? `<span class="qmv" aria-hidden="true">${ORDER.filter(k => k !== g.status).map(k => `<span data-qmv="${k}" title="Sposta in ${STATUS[k].title}" style="--qc:${STATUS[k].color}">${ICONS[STATUS[k].icon]}<em>${STATUS[k].title}</em></span>`).join('')}<span data-qmv="menu" title="Altre azioni">⋯</span></span>` : '';
+  return `<button class="card" data-open="${esc(g.uid)}">${coverHTML(g, star + plat + bar + qmv)}<span class="name">${esc(g.name)}</span>${subH}</button>`;
 }
 
 // ---------- Ricerca ----------
@@ -5602,6 +5613,18 @@ $('#main').onclick = e => {
   if (lpFired) { lpFired = false; return; }
   if (t.closest('select.tvst, select.tvpl')) return;
   const dvb = t.closest('[data-dev]'); if (dvb) { if (tab !== 'search') goSearchTab(); return openDev(dvb.dataset.dev); }
+  const qm = t.closest('[data-qmv]');
+  if (qm) {
+    const card = qm.closest('[data-open]'), g = card && findGame(card.dataset.open); if (!g) return;
+    const s2 = qm.dataset.qmv;
+    if (s2 === 'menu') return openGameMenu(g, card);
+    flyToTab(card.querySelector('.cover'), s2);
+    setStatus(g, s2); checkMedals(g); save();
+    if (s2 === 'completed') confetti();
+    toast(`${g.name} → ${STATUS[s2].title}`);
+    setTimeout(() => render(), 80);
+    return;
+  }
   if (t.closest('[data-act=pick]')) { const l = S.games.filter(g => g.status === 'backlog'); const g = l[Math.floor(Math.random() * l.length)]; if (g) { toast('🎲 ' + g.name); openDetail({ uid: g.uid }); } return; }
   const open = t.closest('[data-open]'); if (open) return openDetail({ uid: open.dataset.open });
   const vb = t.closest('[data-view]'); if (vb) { S.settings.shelf = vb.dataset.view === 'shelf'; save(); return renderList({ stagger: true }); }
