@@ -401,6 +401,11 @@ body.covered #main,body.covered #top{visibility:hidden}
 .qsugg img,.qsugg .ph{flex:none;width:32px;height:43px;border-radius:5px;object-fit:cover;background:var(--card2);display:grid;place-items:center;font-size:16px}
 .qsugg b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qsugg b mark{background:none;color:var(--accent);font-weight:800}
 .qsugg small{color:var(--sub);font-size:12.5px}.qsugg .own{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--green)}
+.recd{background:var(--card);border-radius:16px;padding:0 14px;margin:0 0 16px}
+.recd summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 0;font:800 16px var(--round);cursor:pointer}
+.recd summary::-webkit-details-marker{display:none}.recd summary small{font:500 12.5px var(--round);color:var(--sub);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recd summary i{font-style:normal;color:var(--sub);transition:transform .25s}.recd[open] summary i{transform:rotate(90deg)}
+.recd .sgrid{padding-bottom:14px}
 /* ricerca avanzata */
 .adv{background:var(--card);border-radius:18px;padding:14px;margin:4px 0 18px}
 .adv h3{margin:0 0 10px;font:800 18px var(--round)}
@@ -1419,7 +1424,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.12 · 31 dicembre 2026';
+const APP_VERSION = '11.13 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4453,7 +4458,8 @@ async function showRecs() {
   try { list = (await recommendations()).filter(r => !ownedOf(r)).slice(0, 12); } catch {}
   const box = $('#recs'); if (!box || !list.length || searchQ.trim().length >= 2) return;
   recRes = list;
-  box.innerHTML = `<p class="sect">Consigliati per te · stessa serie o stesso studio dei tuoi giochi</p><div class="sgrid">${list.map((r, n) => searchCard(r, n, 'rec')).join('')}</div>`;
+  box.innerHTML = `<details class="recd" ${S.settings.recsOpen ? 'open' : ''}><summary>⭐ Consigliati per te <small>${list.length} · stessa serie o stesso studio dei tuoi giochi</small><i>›</i></summary><div class="sgrid">${list.map((r, n) => searchCard(r, n, 'rec')).join('')}</div></details>`;
+  box.querySelector('details').addEventListener('toggle', e => { S.settings.recsOpen = e.target.open; save(); });
   hydrate(box);
 }
 function quickBtns(n, src, labels) {
@@ -4478,7 +4484,13 @@ function bestCard(r, n) {
     <div class="bt"><small>Migliore corrispondenza</small><b>${highlight(r.name, searchVariants)}</b>${alt ? `<span style="font-size:13px;opacity:.75">${esc(alt)}</span>` : ''}
       <span class="scs">${tags}${r.released ? `<span>${r.released.slice(0, 4)}</span>` : ''}</span>${owned ? ownedChip(owned) : quickBtns(n, 'res')}</div></div>`;
 }let recRes = [];
-function ownedOf(r) { return S.games.find(g => (r.wd && g.wd === r.wd) || (r.rawgId && g.rawgId === r.rawgId)); }
+// un risultato è già in libreria se coincide l'id (Wikidata, RAWG, IGDB) o il titolo; col titolo uguale serve anche l'anno vicino
+// (God of War del 2018 e quello del 2005 si chiamano allo stesso modo)
+const yrOf = x => +String(x?.released || x?.info?.released || x?.year || '').slice(0, 4) || 0;
+function ownedOf(r) {
+  return S.games.find(g => (r.wd && g.wd === r.wd) || (r.rawgId && g.rawgId === r.rawgId) || (r.igdb && g.igdb === r.igdb)) ||
+    S.games.find(g => [r.name, r.enName, r.origName].some(n => n && [g.name, g.origName, g.enName].some(m => m && sameTitle(m, n))) && (!yrOf(r) || !yrOf(g) || Math.abs(yrOf(r) - yrOf(g)) <= 1));
+}
 function resCover(r) { return r.steamId ? `${STEAM_HOSTS[0]}/${r.steamId}/library_600x900.jpg` : r.cover || (r.art ? rawgThumb(r.art) : ''); }
 // ---------- Esplora: tendenze, generi e saghe (dati IGDB scaricati ogni notte in explore/) ----------
 const exploreCache = {};
