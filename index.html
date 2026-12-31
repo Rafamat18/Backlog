@@ -1432,7 +1432,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.16 · 31 dicembre 2026';
+const APP_VERSION = '11.15 · 31 dicembre 2026';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4572,25 +4572,6 @@ function suggPick(n) {
   window.addEventListener('scroll', () => { if (!box.hidden && document.activeElement !== q) suggHide(); }, { passive: true });
 }
 
-
-// riconosce le ricerche fatte di generi/temi e anni (in italiano o inglese) e le trasforma nei filtri della ricerca avanzata
-const ADV_ALIAS = { indie: ['g', 32], 'indipendenti': ['g', 32], avventura: ['g', 31], adventure: ['g', 31], gdr: ['g', 12], rpg: ['g', 12], ruolo: ['g', 12], 'gioco di ruolo': ['g', 12], 'giochi di ruolo': ['g', 12],
-  sparatutto: ['g', 5], shooter: ['g', 5], fps: ['g', 5], platform: ['g', 8], platformer: ['g', 8], picchiaduro: ['g', 4], fighting: ['g', 4], corse: ['g', 10], racing: ['g', 10], guida: ['g', 10],
-  puzzle: ['g', 9], rompicapo: ['g', 9], strategia: ['g', 15], strategy: ['g', 15], sport: ['g', 14], simulazione: ['g', 13], simulator: ['g', 13], 'hack and slash': ['g', 25], 'visual novel': ['g', 34],
-  'punta e clicca': ['g', 2], 'point and click': ['g', 2], arcade: ['g', 33], musicale: ['g', 7], rhythm: ['g', 7], tattico: ['g', 24], tactical: ['g', 24], moba: ['g', 36], carte: ['g', 35],
-  stealth: ['t', 23], horror: ['t', 19], survival: ['t', 21], 'open world': ['t', 38], 'mondo aperto': ['t', 38], fantasy: ['t', 17], fantascienza: ['t', 18], 'sci fi': ['t', 18], scifi: ['t', 18],
-  thriller: ['t', 20], mistero: ['t', 43], mystery: ['t', 43], storico: ['t', 22], guerra: ['t', 39], war: ['t', 39], sandbox: ['t', 33], commedia: ['t', 27], romantico: ['t', 44], party: ['t', 40], gestionale: ['t', 28] };
-function filterQuery(q) {
-  let t = ' ' + tkey(q).replace(/\b(giochi|gioco|games?|videogiochi|del|dei|degli|nel|anno|anni|dal|al|di|the|of|from|to)\b/g, ' ') + ' ';
-  const out = {}; let hit = false;
-  const yr = t.match(/\b(19[89]\d|20[0-4]\d)(?:\s+(19[89]\d|20[0-4]\d))?\b/);
-  if (yr) { out.y0 = yr[1]; out.y1 = yr[2] || yr[1]; t = t.replace(yr[0], ' '); } else { out.y0 = String(ADV_Y0); out.y1 = String(ADV_Y1); }
-  for (const [k, [f, v]] of Object.entries(ADV_ALIAS).sort((a, b) => b[0].length - a[0].length)) {
-    if (t.includes(' ' + k + ' ')) { if (f === 'g' && out.g) out.g2 = v; else if (!out[f]) out[f] = v; t = t.replace(' ' + k + ' ', ' '); hit = true; }
-  }
-  return hit && !t.trim() ? out : null; // solo se non restano altre parole (altrimenti è il nome di un gioco)
-}
-
 // ---------- Ricerca avanzata (genere, stile, anni, piattaforma…) su file statici per anno, da IGDB ----------
 const ADV_G = [[32, 'Indie'], [31, 'Avventura'], [12, 'Gioco di ruolo'], [5, 'Sparatutto'], [8, 'Platform'], [25, 'Hack and slash'], [9, 'Rompicapo'], [10, 'Corse'], [4, 'Picchiaduro'],
   [14, 'Sport'], [15, 'Strategia'], [16, 'Strategia a turni'], [11, 'Strategia in tempo reale'], [24, 'Tattico'], [13, 'Simulazione'], [2, 'Punta e clicca'], [34, 'Visual novel'],
@@ -4625,10 +4606,10 @@ function advHTML() {
     <div class="acts"><button class="pill" data-act="advGo">Cerca</button><button class="pill soft" data-act="advReset">Azzera</button></div></div>`;
 }
 document.addEventListener('change', e => { const k = e.target.closest?.('[data-adv]')?.dataset.adv; if (k) advSet({ [k]: e.target.value }); if (e.target.matches?.('[data-exsagasel]') && e.target.value) openBrowse('saga', e.target.value); if (e.target.matches?.('[data-exgsel]') && e.target.value !== '') openBrowse('genre', e.target.value); });
-async function advRun(fromQ = '') {
+async function advRun() {
   const a = advGet();
   let y0 = +a.y0 || ADV_Y0, y1 = +a.y1 || ADV_Y1; if (y0 > y1) [y0, y1] = [y1, y0];
-  browse = { adv: true, q: fromQ, loading: true, title: 'Ricerca avanzata', sub: '', games: [], shown: 120 }; renderSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  browse = { adv: true, loading: true, title: 'Ricerca avanzata', sub: '', games: [], shown: 120 }; renderSearch(); window.scrollTo({ top: 0, behavior: 'smooth' });
   const files = await Promise.all(Array.from({ length: y1 - y0 + 1 }, (_, i) => exploreGet(`explore/discover/${y0 + i}.json`)));
   if (!browse?.adv) return;
   const nm = (L, v) => L.find(x => String(x[0]) === String(v))?.[1] || '';
@@ -4640,8 +4621,7 @@ async function advRun(fromQ = '') {
   const bits = [nm(ADV_G, a.g), nm(ADV_G, a.g2), nm(ADV_T, a.t), nm(ADV_P, a.p), nm([[1, 'giocatore singolo'], [2, 'multigiocatore'], [3, 'cooperativa'], [5, 'MMO'], [4, 'schermo condiviso']], a.m), a.v ? `voto ${a.v}+` : ''].filter(Boolean);
   const per = y0 === y1 ? `del ${y0}` : y0 === ADV_Y0 && y1 >= ADV_Y1 - 1 ? 'di sempre' : `dal ${y0} al ${y1}`;
   const ok = files.some(Boolean);
-  if (fromQ && searchQ.trim() !== fromQ) return;
-  browse = { adv: true, q: fromQ, title: (bits.join(' · ') || 'Tutti i giochi') + ' ' + per, sub: ok ? `${list.length} ${list.length === 1 ? 'gioco' : 'giochi'}` : 'I dati per la ricerca avanzata non sono ancora pronti: riprova tra poco.', games: list, shown: 120 };
+  browse = { adv: true, title: (bits.join(' · ') || 'Tutti i giochi') + ' ' + per, sub: ok ? `${list.length} ${list.length === 1 ? 'gioco' : 'giochi'}` : 'I dati per la ricerca avanzata non sono ancora pronti: riprova tra poco.', games: list, shown: 120 };
   exLists.adv = list; renderSearch();
 }
 function advResHTML() {
@@ -4862,7 +4842,7 @@ function browseHTML() {
 function renderSearch() {
   const main = $('#main');
   const big = ic => ic.replace('<svg', '<svg width="54" height="54"');
-  if (browse && (searchQ.trim().length < 2 || (browse.q && browse.q === searchQ.trim()))) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browse.dev ? devHTML() : browseHTML(); hydrate(main); return; }
+  if (browse && searchQ.trim().length < 2) { main.innerHTML = browse.cal ? calHTML() : browse.adv ? advResHTML() : browse.dev ? devHTML() : browseHTML(); hydrate(main); return; }
   if (searchQ.trim().length < 2) {
     main.innerHTML = `<div class="squick"><button class="pill soft" data-act="advToggle">🔎 Ricerca avanzata</button><button class="pill soft" data-act="cal">📅 Uscite</button><span id="exsel"></span></div>
       ${S.settings.advOpen ? advHTML() : ''}<div id="recs"></div><div id="explore"></div>
@@ -4901,9 +4881,6 @@ function runSearch() {
   if (searchQ.trim()) browse = null;
   const q = searchQ.trim();
   if (q.length < 2) { searchRes = null; searchErr = ''; renderSearch(); return; }
-  // "indie 2025", "stealth 2015-2020", "horror": è una ricerca per genere e anno, non per nome → ricerca avanzata
-  const fq = filterQuery(q);
-  if (fq) { searchT = setTimeout(() => { if (searchQ.trim() !== q) return; advSet({ ...ADV0(), ...fq }); advRun(q); }, 380); return; }
   searchT = setTimeout(async () => {
     const seq = ++searchSeq; searchBusy = true; renderSearch();
     try { const r = await fullSearch(q); if (seq !== searchSeq) return; searchRes = r.list.concat(r.extra); searchExtra = r.list.length; searchVariants = r.variants; searchErr = '';
@@ -5666,7 +5643,7 @@ $('#main').onclick = e => {
   const exb = t.closest('[data-ex]'); if (exb) { const [k, n] = exb.dataset.ex.split(':'); const x = exLists[k]?.[+n]; if (x) return exOpen(x); }
   const exg = t.closest('[data-exg]'); if (exg) return openBrowse('genre', exg.dataset.exg);
   const exs = t.closest('[data-exs]'); if (exs) { if (searchQ.trim()) { searchQ = ''; const qi = $('#q'); if (qi) qi.value = ''; } return openBrowse('saga', exs.dataset.exs); }
-  if (t.closest('[data-exback]')) { if (browse?.q) { searchQ = ''; $('#q').value = ''; } browse = null; return renderSearch(); }
+  if (t.closest('[data-exback]')) { browse = null; return renderSearch(); }
   if (t.closest('[data-act=advToggle]')) { S.settings.advOpen = !S.settings.advOpen; save(); return renderSearch(); }
   if (t.closest('[data-act=cal]')) return openCalendar();
   if (t.closest('[data-act=advGo]')) return advRun();
