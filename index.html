@@ -231,6 +231,10 @@ body.covered #main,body.covered #top{visibility:hidden}
 .lfh{margin:12px 0 8px;font:800 13px var(--round);color:var(--sub)}
 .pf.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 .lfreset{margin-top:12px;color:var(--accent);font:700 14px var(--round);background:none;padding:0}
+/* backlog: già usciti / in arrivo */
+.relf small{opacity:.6;font-weight:600;margin-left:2px}
+.soonb{position:absolute;left:6px;bottom:6px;z-index:2;padding:3px 8px;border-radius:9px;background:rgba(10,10,14,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 11.5px var(--round);white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
+.card:hover .soonb{opacity:0}
 /* spostamento rapido col mouse */
 .qmv{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none;z-index:3}
 .card:hover .qmv,.card:focus-visible .qmv{opacity:1;transform:none;pointer-events:auto}
@@ -1432,7 +1436,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.15 · 31 dicembre 2026';
+const APP_VERSION = '11.17 · 1 gennaio 2027';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4306,6 +4310,11 @@ function renderList(opts = {}) { mark('disegno lista');
   if (f) list = list.filter(g => norm(g.name + g.genres + g.store + g.developer + platName(g.platform)).includes(f));
   const lf = lfGet();
   list = lfApply(list, lf);
+  // Backlog: già usciti / in arrivo
+  const soonN = tab === 'backlog' ? all.filter(isSoon).length : 0;
+  const relf = tab === 'backlog' ? (S.settings.relf || 'all') : 'all';
+  if (relf === 'out') list = list.filter(g => !isSoon(g));
+  if (relf === 'soon') list = list.filter(isSoon);
   const timed = tab === 'backlog' || tab === 'playing';
   const dur = durGet();
   if (timed && dur.range !== 'all') {
@@ -4314,6 +4323,7 @@ function renderList(opts = {}) { mark('disegno lista');
   }
   let sort = S.settings.sort[tab] || 'recent';
   if (!LIST_SORTS.some(x => x[0] === sort)) sort = 'recent';
+  const soonFirst = relf === 'soon';
   const nm = (a, b) => a.name.localeCompare(b.name, 'it');
   const dk = timed ? dur.kind : 'main', need = g => (timed ? needOf(g, dk) : timeOf(g, dk)) || Infinity;
   const by = { recent: (a, b) => b.addedAt - a.addedAt, name: nm,
@@ -4324,7 +4334,7 @@ function renderList(opts = {}) { mark('disegno lista');
                color: (a, b) => (a.tint ? a.tint.h : 999) - (b.tint ? b.tint.h : 999),
                short: (a, b) => need(a) - need(b) || nm(a, b),
                long: (a, b) => { const x = need(a), y = need(b); return (y === Infinity ? -1 : y) - (x === Infinity ? -1 : x) || nm(a, b); } };
-  list.sort(by[sort]);
+  list.sort(soonFirst && (sort === 'recent' || sort === 'release') ? (a, b) => relInfo(a).key.localeCompare(relInfo(b).key) || nm(a, b) : by[sort]);
   if (timed) ensureTimes(all);
 
   // Animazione d'uscita per i giochi che lasciano la lista
@@ -4362,6 +4372,7 @@ function renderList(opts = {}) { mark('disegno lista');
   main.innerHTML = `<div class="meta"><span>${all.length} ${all.length === 1 ? 'gioco' : 'giochi'}${hours ? ` · ${Math.round(hours)} ore` : ''}</span>${vt}
     <select id="sort" aria-label="Ordina">${LIST_SORTS.filter(([k]) => k !== 'finished' || tab === 'completed').map(([k, t]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select></div>
     ${libPlats.length > 1 ? `<div class="pf" role="group" aria-label="Piattaforma">${[['all','Tutti'], ...libPlats.map(k => [k, platName(k)])].map(([k, t]) => `<button data-pf="${k}" class="${pf === k ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>` : ''}
+    ${tab === 'backlog' && (soonN || relf !== 'all') ? `<div class="pf relf" role="group" aria-label="Uscita">${[['all', 'Tutti', all.length], ['out', '🎮 Già usciti', all.length - soonN], ['soon', '📅 In arrivo', soonN]].map(([k, t, n]) => `<button data-relf="${k}" class="${relf === k ? 'on' : ''}">${t} <small>${n}</small></button>`).join('')}</div>` : ''}
     ${tab === 'backlog' && all.length ? `<button class="shopban" data-act="shop"><span class="sb-ic" aria-hidden="true">🛒</span><span><b>Entra nel negozio 3D</b><small>I tuoi ${all.length} giochi in attesa sugli scaffali, con i prezzi</small></span><i aria-hidden="true">›</i></button>` : ''}
     ${lfPanelHTML(all, lf)}
     ${timed ? durBarHTML(all, list, dur) : ''}
@@ -4445,6 +4456,17 @@ function tableViewHTML(all, list) {
   return `${head}${list.length ? `<div class="tvwrap"><table class="tv"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}`;
 }
 const HOVER_OK = matchMedia('(hover:hover) and (pointer:fine)').matches;
+// ---------- Uscito o in arrivo (lista dei desideri) ----------
+// data d'uscita dal gioco o dalle sue informazioni; solo l'anno vale come "in arrivo" se è un anno futuro
+function relInfo(g) {
+  const r = String(g.released || g.info?.released || '').trim();
+  if (!/^\d{4}/.test(r)) return { soon: false };
+  const now = new Date(), y = +r.slice(0, 4);
+  if (r.length < 7) return { soon: y > now.getFullYear(), y, label: String(y), key: r + '-12-31' };
+  const d = parseDay(r.slice(0, 10)), full = r.length >= 10;
+  return { soon: d > now, y, d, key: r.slice(0, 10), label: d.toLocaleDateString('it-IT', full ? { day: 'numeric', month: 'short', year: y === now.getFullYear() ? undefined : 'numeric' } : { month: 'short', year: 'numeric' }) };
+}
+const isSoon = g => relInfo(g).soon;
 function cardHTML(g) {
   let sub;
   const dk = durGet().kind, need = needOf(g, dk), est = timeIsEst(g, dk) ? '~' : '';
@@ -4453,7 +4475,7 @@ function cardHTML(g) {
   else if (g.status === 'backlog') sub = null;
   else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
   else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
-  const star = g.rating ? `<span class="star">★ ${g.rating}</span>` : '';
+  const star = (g.rating ? `<span class="star">★ ${g.rating}</span>` : '') + (g.status === 'backlog' && isSoon(g) ? `<span class="soonb">📅 ${esc(relInfo(g).label)}</span>` : '');
   const plat = g.platform && g.platform !== 'pc' ? platTag(g.platform, 'plat') : '';
   const bar = pgv !== null ? `<span class="cpg"><i style="width:${Math.round(pgv * 100)}%"></i></span>` : '';
   const subH = sub === null ? `<span class="sub tsub">${timeChips(g, { empty: 1 })}</span>` : `<span class="sub">${esc(sub) || '&nbsp;'}</span>`;
@@ -5632,6 +5654,7 @@ $('#main').onclick = e => {
   if (sb) { const g = findGame(sb.dataset.shelf); if (!g) return; sb.classList.add('out'); setTimeout(() => sb.classList.remove('out'), 600); return openInspector(g, sb); }
   const nkb = t.closest('[data-nkind]'); if (nkb) { newsKind = nkb.dataset.nkind; S.settings.newsKind = newsKind; save(); haptic(); return renderNews(); }
   const nlb = t.closest('[data-nlang]'); if (nlb) { newsLang = nlb.dataset.nlang; S.settings.newsLang = newsLang; save(); return renderNews(); }
+  const rfb = t.closest('[data-relf]'); if (rfb) { S.settings.relf = rfb.dataset.relf; save(); haptic(); return renderList(); }
   const pfb = t.closest('[data-pf]'); if (pfb) { S.settings.plat[tab] = pfb.dataset.pf; save(); return renderList(); }
   const dub = t.closest('[data-dur]'); if (dub) { durSet({ range: dub.dataset.dur }); return renderList(); }
   if (t.closest('[data-conly]')) { S.settings.coversOnly = !S.settings.coversOnly; save(); haptic(); toast(S.settings.coversOnly ? 'Solo copertine' : 'Copertine con titoli'); return renderList({ noExit: true }); }
