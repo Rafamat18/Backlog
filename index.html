@@ -1400,7 +1400,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <style>
 .viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;animation:fade .25s}
 .viewer div{flex:none;width:100vw;height:100%;display:grid;place-items:center;scroll-snap-align:center}
-.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer img{width:100%;height:100%;object-fit:contain}
 @keyframes fade{from{opacity:0}}
 .vclose{position:fixed;z-index:41;top:calc(var(--st) + 10px);right:calc(14px + var(--sr));width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.2);color:#fff;font-size:20px;font-weight:700}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;transition:opacity .25s}
@@ -1436,7 +1436,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.18 · 1 gennaio 2027';
+const APP_VERSION = '11.19 · 1 gennaio 2027';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -5413,11 +5413,23 @@ async function loadShots(me) {
 
 // ---------- Visualizzatore immagini ----------
 function openViewer(n) {
-  const list = cur?.shotList?.length ? cur.shotList.map(x => x.big) : cur?.info?.shots?.length ? cur.info.shots : (((cur?.uid && findGame(cur.uid)) || cur?.preview || {}).shotsRetro || []);
+  // prima si mostra la miniatura già scaricata, poi si carica l'immagine grande solo di quella in vista e delle vicine:
+  // caricarle tutte insieme in alta risoluzione bloccava Safari a metà immagine
+  const list = cur?.shotList?.length ? cur.shotList : (cur?.info?.shots?.length ? cur.info.shots : (((cur?.uid && findGame(cur.uid)) || cur?.preview || {}).shotsRetro || [])).map(u => ({ sm: rawgImg(u, 640), big: rawgImg(u, 1920) }));
   const v = document.createElement('div'); v.className = 'viewer'; v.id = 'viewer';
-  v.innerHTML = list.map(s => `<div><img alt="" src="${esc(rawgImg(s, 1920))}"></div>`).join('');
+  v.innerHTML = list.map((x, k) => `<div data-k="${k}"><img alt="" decoding="async" src="${esc(x.sm)}"></div>`).join('');
+  const done = new Set();
+  const loadBig = k => {
+    if (k < 0 || k >= list.length || done.has(k)) return; done.add(k);
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => { const el = v.children[k]?.querySelector('img'); if (!el) return; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { el.src = im.src; }); };
+    im.onerror = () => done.delete(k);
+    im.src = list[k].big;
+  };
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const k = +e.target.dataset.k; loadBig(k); loadBig(k + 1); loadBig(k - 1); } }, { root: v, threshold: 0.5 });
+  [...v.children].forEach(c => io.observe(c));
   const x = document.createElement('button'); x.className = 'vclose'; x.textContent = '✕'; x.setAttribute('aria-label', 'Chiudi');
-  x.onclick = () => { v.remove(); x.remove(); };
+  x.onclick = () => { io.disconnect(); v.remove(); x.remove(); };
   document.body.append(v, x);
   requestAnimationFrame(() => v.children[n]?.scrollIntoView({ inline: 'center' }));
 }
