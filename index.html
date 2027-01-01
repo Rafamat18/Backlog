@@ -24,6 +24,24 @@
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);
   --spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ---------- Dorso generato (quando non c'è la foto vera): un inserto stampato come quelli veri ----------
+   colore pieno preso dalla copertina, titolo nitido, in basso un riquadro con l'immagine della copertina, riflesso della custodia */
+.spine.synth::before{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.06) 35%,rgba(0,0,0,.18) 80%,rgba(0,0,0,.3)),linear-gradient(color-mix(in srgb,var(--pc) 88%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 80%,#000))!important}
+.spine.synth.k-big::before{inset:0;filter:none;transform:none;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.08) 35%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.34)),linear-gradient(color-mix(in srgb,var(--pc) 85%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 78%,#000))!important}
+.spine.synth.k-big::after{background:linear-gradient(90deg,rgba(255,255,255,.12),transparent 30%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.spine.synth .st,.spine.synth.p-switch .st{color:var(--ink,#fff)!important;text-shadow:none!important;font-weight:800;letter-spacing:.01em;bottom:calc(var(--w) + 6px)!important}
+.spine.synth .sart{position:absolute;z-index:2;left:3px;right:3px;bottom:5px;aspect-ratio:1;border-radius:1.5px;background:var(--art) center/cover no-repeat,var(--pc);box-shadow:0 0 0 .6px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.35)}
+.spine.synth.k-jewel .sart{left:4px}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .sart,.sface.k-big:is(.p-gb,.p-gbc,.p-gba) .sart{display:none}
+.spine.synth.k-big:is(.p-gb,.p-gbc,.p-gba) .st{bottom:16px!important}
+.spine.synth .sl{bottom:auto;top:6px;color:var(--ink,#fff);opacity:.85}
+.spine.synth:not(:has(.pb)) .st{top:16px}
+.spine.synth.p-switch::before{inset:3px 1.5px!important}
+/* lo stesso inserto sul dorso della scatola 3D */
+.sface::before{background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.06) 35%,rgba(0,0,0,.18) 80%,rgba(0,0,0,.3)),linear-gradient(color-mix(in srgb,var(--pc) 88%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 80%,#000))!important;filter:none!important}
+.sface.k-big::before{inset:0!important}
+.sface .sft{color:var(--ink,#fff)!important;text-shadow:none!important;bottom:calc(var(--d, 24px) + 8%)!important}
+.sface .sart{position:absolute;z-index:2;left:8%;right:8%;bottom:3%;aspect-ratio:1;border-radius:2px;background:var(--art) center/cover no-repeat;box-shadow:0 0 0 .6px rgba(0,0,0,.45)}
 /* ---------- Skin Pastello: rosa e azzurro pastello pieni, tono medio (statica) ---------- */
 :root[data-theme=pastel]{color-scheme:light;--bg:#a9b5e4;--card:rgba(236,196,224,.55);--card2:rgba(255,255,255,.28);--ink:#221c44;--sub:#4c4877;--line:rgba(60,50,120,.18);--bar:rgba(160,170,222,.9);
   --accent:#c2447f;--blue:#3d6fb8;--green:#2f8a68;--orange:#c2762c;--red:#c23c56;--tint:var(--accent);--tint-ink:#b03a74;--tint-btn:#c95a90;--tint-soft:rgba(194,68,127,.16)}
@@ -1436,7 +1454,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.20 · 1 gennaio 2027';
+const APP_VERSION = '11.21 · 2 gennaio 2027';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -2107,17 +2125,20 @@ function stStyle(g, it) {
 // costa senza foto: come quelle vere, è il bordo sinistro della copertina che continua sul dorso, con la fascia ufficiale e il titolo
 // immagine già sfocata e piccolissima, fatta dal servizio delle miniature: niente filtro blur da calcolare a ogni fotogramma
 const blurArt = src => /^https?:/.test(src || '') ? `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=60&blur=3&output=webp&q=60&maxage=1y` : src;
+const sharpArt = src => /^https?:/.test(src || '') ? `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=96&h=96&fit=cover&a=attention&output=webp&q=78&maxage=1y` : src;
 function spineArt(g) {
   const src = g.real?.front || coverSrcs(g)[0];
-  return src ? `;--art:url('${String(blurArt(src)).replace(/'/g, '%27')}')` : '';
+  return src ? `;--art:url('${String(sharpArt(src)).replace(/'/g, '%27')}')` : '';
 }
+// colore dell'inserto: il colore dominante della copertina, pieno; il titolo scuro se il colore è chiaro
+function spineInk(g) { const t = g.tint; return t && t.l > 62 ? '#15151a' : '#fff'; }
 // Dorso della scatola 3D (scheda e ispezione): la foto vera della costa se c'è, altrimenti lo stesso dorso dello scaffale
 function spineFace(p, cs, cls) {
   const okReal = p.real?.spine && p.real.spineBad !== 2;
   const src = p.real?.front || coverSrcs(p)[0] || '';
   const col = p.tint ? `hsl(${p.tint.h} ${Math.max(p.tint.s, 30)}% 36%)` : '#555';
-  const st = `--sc:${cs.c || col};--pc:${col}${src ? `;--art:url('${String(blurArt(src)).replace(/'/g, '%27')}')` : ''}`;
-  return `<div class="${cls} sface k-${cs.kind} p-${p.platform}" style="${st}">${spineBand(p.platform)}<span class="sft">${esc(p.name)}</span>${okReal ? `<img alt="" class="sfimg" src="${esc(p.real.spine)}" onerror="this.remove()">` : ''}</div>`;
+  const st = `--sc:${cs.c || col};--pc:${col};--ink:${spineInk(p)}${src ? `;--art:url('${String(sharpArt(src)).replace(/'/g, '%27')}')` : ''}`;
+  return `<div class="${cls} sface k-${cs.kind} p-${p.platform}" style="${st}">${spineBand(p.platform)}<span class="sft">${esc(p.name)}</span>${src ? '<i class="sart"></i>' : ''}${okReal ? `<img alt="" class="sfimg" src="${esc(p.real.spine)}" onerror="this.remove()">` : ''}</div>`;
 }
 function spineBand(k) {
   if (k === 'ps5') return '<span class="pb gb" style="--bb:#fff;--bc:#000"><svg viewBox="0 0 40 13"><text x="20" y="9.6" text-anchor="middle" font-style="italic" style="font-size:11px">PS5</text></svg></span>';
@@ -2133,7 +2154,7 @@ function spineEl(it, extra = '') {
   const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
   if (it.face) return `<button class="faceout k-${it.cs.kind} ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
   if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${extra}" data-room="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineImg(g.real.spine, it.H)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-  return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${extra}" data-room="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+  return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${extra}" data-room="${esc(g.uid)}" style="${st};--ink:${spineInk(g)}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span>${spineArt(g) ? '<i class="sart"></i>' : ''}</button>`;
 }
 function openRoom() {
   room = Object.assign({ sort: 'date', group: false, lights: true }, S.settings.room || {});
@@ -2991,7 +3012,7 @@ function shelfHTML(list, width) {
     const st = `--w:${it.W}px;--h:${it.H}px;--cc:${it.cs.c || it.col};--pc:${it.col}`;
     if (it.face) return `<button class="faceout k-${it.cs.kind} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}">${coverHTML(g, bandHTML(g))}</button>`;
     if (g.real?.spine && g.real.spineBad !== 2) return `<button class="spine realsp ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineImg(g.real.spine, it.H)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
-    return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span></button>`;
+    return `<button class="spine k-${it.cs.kind} p-${g.platform} ${spineArt(g) ? 'synth' : ''} ${isNew ? 'nw' : ''}" data-shelf="${esc(g.uid)}" style="${st};--ink:${spineInk(g)}${spineArt(g)}" aria-label="${esc(g.name)}, ${esc(platName(g.platform))}">${spineBand(g.platform)}<span class="st" ${stStyle(g, it)}>${esc(g.name)}</span><span class="sl">${esc(platName(g.platform))}</span>${spineArt(g) ? '<i class="sart"></i>' : ''}</button>`;
   };
   return `<div class="shelfmeta"><span>${list.length} ${list.length === 1 ? 'gioco' : 'giochi'} · ${consoles} console</span><select id="shelfSort" aria-label="Ordina lo scaffale">${ROOM_SORTS.map(([k, t]) => `<option value="${k}" ${k === shelfSort() ? 'selected' : ''}>Ordina: ${t}</option>`).join('')}</select><button class="pill" style="height:36px;padding:0 14px;font-size:14px" data-act="room">Entra nella stanza ⤢</button><button class="pill soft" style="height:36px;padding:0 14px;font-size:14px" data-act="cantina">Scendi in cantina ↓</button></div>
     <div class="cab">${rows.map(r => `<div class="shelf"><div class="books">${r.map(one).join('')}</div><div class="plank"></div></div>`).join('')}</div>
