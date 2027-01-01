@@ -1436,7 +1436,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.17 · 1 gennaio 2027';
+const APP_VERSION = '11.18 · 1 gennaio 2027';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4234,7 +4234,8 @@ function timeChips(g, opts = {}) {
 }
 // ore che servono ancora: per i giochi in corso si tolgono quelle già giocate
 // avanzamento della trama segnato a tappe: se c'è, il tempo che manca si calcola da lì invece che dalle ore giocate
-const progOf = g => { const l = g.prog || []; return l.length ? l.filter(x => x.d).length / l.length : null; };
+const PROG_ON = false; // sezione "progresso nella storia" sospesa per ora (i capitoli già segnati restano salvati)
+const progOf = g => { if (!PROG_ON) return null; const l = g.prog || []; return l.length ? l.filter(x => x.d).length / l.length : null; };
 function needOf(g, kind) {
   const t = timeOf(g, kind); if (!t) return 0;
   if (g.status !== 'playing') return t;
@@ -5295,7 +5296,7 @@ function renderDetail(fx = {}) {
       <div class="line"><span>Diario</span><button class="dylink" data-diary="${esc(g.uid)}">${(g.log || []).length ? (g.log || []).slice(-2).map(e => `${DY_KIND[dyKind(e)].ic} ${itDateS(e.d)}`).join(' · ') : 'Segna nel diario'}</button></div>
       <div class="line"><label class="filebtn">${g.customCover ? 'Cambia copertina' : 'Usa una mia copertina'}<input type="file" accept="image/*" data-cover></label>${g.customCover ? '<button class="filebtn" data-act="resetCover">Ripristina</button>' : ''}</div>
       <textarea data-field="notes" placeholder="Note personali, impressioni, dove sei arrivato…">${esc(g.notes)}</textarea></div>`;
-    if (g.status === 'playing' || g.prog?.length) h += progBoxHTML(g);
+    if (PROG_ON && (g.status === 'playing' || g.prog?.length)) h += progBoxHTML(g);
     h += hltbHTML(g, p, i);
     h += metaBoxHTML(g, p, i);
     if (g.status === 'completed' && i) h += plotBoxHTML();
