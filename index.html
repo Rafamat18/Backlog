@@ -1436,7 +1436,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:10px;background:var(-
 <script>
 {
 // ---------- Costanti ----------
-const APP_VERSION = '11.19 · 1 gennaio 2027';
+const APP_VERSION = '11.20 · 1 gennaio 2027';
 const INFO_V = 9;
 const STATUS = {
   backlog:   {title:'Backlog',    label:'Da giocare', color:'var(--blue)',   icon:'tray'},
@@ -4476,7 +4476,7 @@ function cardHTML(g) {
   else if (g.status === 'backlog') sub = null;
   else if (g.status === 'completed') sub = g.finishedAt ? 'Finito il ' + itDate(g.finishedAt) : 'Completato';
   else sub = [g.store, g.genres || g.developer].filter(Boolean).join(' · ');
-  const star = (g.rating ? `<span class="star">★ ${g.rating}</span>` : '') + (g.status === 'backlog' && isSoon(g) ? `<span class="soonb">📅 ${esc(relInfo(g).label)}</span>` : '');
+  const star = (g.rating ? `<span class="star">★ ${g.rating}</span>` : '');
   const plat = g.platform && g.platform !== 'pc' ? platTag(g.platform, 'plat') : '';
   const bar = pgv !== null ? `<span class="cpg"><i style="width:${Math.round(pgv * 100)}%"></i></span>` : '';
   const subH = sub === null ? `<span class="sub tsub">${timeChips(g, { empty: 1 })}</span>` : `<span class="sub">${esc(sub) || '&nbsp;'}</span>`;
